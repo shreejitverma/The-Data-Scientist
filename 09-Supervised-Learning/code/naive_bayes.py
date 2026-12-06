@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import Counter
 
 import numpy as np
+from scipy.optimize import linprog
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, log_loss, roc_auc_score
@@ -133,6 +134,16 @@ def gaussian_data(n: int, seed: int, rho: float, p: int = 20):
     return X + np.outer(2 * y - 1, np.linspace(0.05, 0.4, p)), y
 
 
+def separable(X: np.ndarray, y: np.ndarray) -> bool:
+    """LP feasibility: some (w, b) has s_i (w.x_i + b) >= 1 for every row."""
+    s = 2 * y - 1
+    A = -s[:, None] * np.column_stack([X, np.ones(len(y))])
+    k = X.shape[1] + 1
+    res = linprog(np.zeros(k), A_ub=A, b_ub=-np.ones(len(y)), bounds=[(None, None)] * k)
+    assert res.status in (0, 2)
+    return res.status == 0
+
+
 def example_4_learning_curves(reps: int = 20) -> None:
     """Ng and Jordan: NB converges faster; with dependent features LR has the lower asymptote."""
     table = {}
@@ -158,6 +169,12 @@ def example_4_learning_curves(reps: int = 20) -> None:
         ]
     )
     print(f"ex4 rho=0.0 n=   50 LR with C=1: {lr_c1:.3f}")
+    n_sep = {
+        rho: sum(separable(*gaussian_data(50, seed=s, rho=rho)) for s in range(reps))
+        for rho in (0.0, 0.5)
+    }
+    print(f"ex4 separable 50-row samples of {reps}: {n_sep}")
+    assert n_sep == {0.0: 20, 0.5: 17}
     ref = {
         (0.0, 50): [0.782, 0.750],
         (0.0, 200): [0.848, 0.841],

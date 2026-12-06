@@ -196,7 +196,9 @@ Complement NB matches a logistic regression with a fixed, untuned $C = 0.1$ here
 ### Example 4: fast to learn, worse in the limit
 
 Twenty Gaussian features with small mean shifts between two classes, averaged over 20 training samples per size and scored on 20,000 test rows.
-Logistic regression uses a weak fixed penalty, $C = 100$, to stand in for the unpenalized fit of Ng and Jordan: every 50-row sample is perfectly separable, so the unpenalized optimum does not exist and its accuracy would depend on where the solver stopped.
+Logistic regression uses a weak fixed penalty, $C = 100$, to stand in for the unpenalized fit of Ng and Jordan.
+A linear-programming feasibility check finds all 20 of the independent-feature 50-row samples and 17 of the 20 correlated ones perfectly separable.
+On a separable sample the unpenalized optimum does not exist, so its accuracy would depend on where the solver stopped.
 
 | Rows | NB, independent features | LR, independent | NB, correlation 0.5 | LR, correlation 0.5 |
 | ---: | ---: | ---: | ---: | ---: |
