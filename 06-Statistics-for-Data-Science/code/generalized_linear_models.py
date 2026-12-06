@@ -97,6 +97,7 @@ def example_2_poisson_offset() -> None:
         f"other={df.loc[df.young == 0, 'exposure'].mean():.3f}"
     )
     assert np.allclose(rr, [0.731, 1.661, 1.420], rtol=0, atol=0.001)
+    assert round(np.exp(0.5), 2) == 1.65
     assert abs(np.exp(no_off.params["Intercept"]) - 0.410) < 0.001
     assert abs(np.exp(no_off.params["young"]) - 0.985) < 0.001
 

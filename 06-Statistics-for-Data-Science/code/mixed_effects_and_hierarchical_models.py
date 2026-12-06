@@ -15,8 +15,8 @@ from statsmodels.tools.sm_exceptions import ConvergenceWarning, SingularMatrixWa
 # MixedLM evaluates a singular random-effects covariance at its starting values and warns;
 # convergence of every fit is asserted below instead.
 # Every fit goes through fit_reml below. L-BFGS alone from the default start reported
-# converged=True on Linux with tau=0 and an intercept of -7.10, while macOS found tau=0.605 and
-# 7.075 (and a log-likelihood of +inf): a converged flag is not proof of a sensible optimum.
+# converged=True on Linux with tau=0, an intercept of -7.10 and a log-likelihood of +inf, while
+# macOS found tau=0.605 and 7.075: a converged flag is not proof of a sensible optimum.
 warnings.filterwarnings("ignore", category=SingularMatrixWarning)
 
 

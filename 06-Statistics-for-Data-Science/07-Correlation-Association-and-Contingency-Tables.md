@@ -39,7 +39,7 @@ Pick the measure that matches the variable types and the kind of relationship yo
 | Continuous or ordinal | Continuous or ordinal, monotone | Spearman $\rho$, Kendall $\tau$ | `stats.spearmanr`, `stats.kendalltau` |
 | Binary | Continuous | Point-biserial $r$ (Pearson on 0/1) | `stats.pointbiserialr(g, y)` |
 | Binary | Binary | Phi coefficient, odds ratio | `association(t, method="cramer")` on 2x2, `Table2x2` |
-| Nominal | Nominal | Cramer's V (bias-corrected) | `stats.contingency.association(table)` |
+| Nominal | Nominal | Cramer's V (the function returns the uncorrected V; bias-correct it by hand) | `stats.contingency.association(table)` |
 | Nominal | Continuous | Correlation ratio $\eta$, ANOVA $\eta^2$ | see [Effect Sizes](05-Effect-Sizes-and-Practical-Significance.md) |
 | Any | Any, any shape | Mutual information, distance correlation | `mutual_info_regression`, `mutual_info_classif` |
 

@@ -18,7 +18,7 @@ Churn is 0 or 1, claims are counts, costs are positive and skewed: a generalized
 - A GLM has three parts: a distribution for $y$ from the exponential family, a linear predictor $\eta = X\beta$, and a link $g(\mu) = \eta$. Logistic, Poisson, negative binomial and gamma regression are all GLMs, fitted by maximum likelihood.
 - With a log link, $e^\beta$ is a multiplicative effect on the mean (a rate ratio); with a logit link, $e^\beta$ is an odds ratio.
   Translate both into probabilities or counts at realistic covariate values before reporting.
-- Counts observed over different exposures need an offset $\log(\text{exposure})$; leaving it out here turned a true rate ratio of 1.66 into 0.985.
+- Counts observed over different exposures need an offset $\log(\text{exposure})$; leaving it out here turned an estimated rate ratio of 1.66 (true value $e^{0.5} \approx 1.65$) into 0.985.
 - Check overdispersion with the Pearson $\chi^2/\text{df}$; above about 1.2, the Poisson SEs are too small.
   Use quasi-Poisson (scale the SEs) or a negative binomial.
 - Deviance plays the role of the residual sum of squares: nested models compare by a likelihood-ratio test on the deviance difference.

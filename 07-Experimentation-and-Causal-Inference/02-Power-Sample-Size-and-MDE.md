@@ -135,7 +135,7 @@ flowchart TD
 
 ### Why underpowered experiments are harmful
 
-- **Missed effects**: at 30 percent power, a real improvement is rejected seven times in ten and the idea is dropped.
+- **Missed effects**: at 30 percent power, a real improvement is missed (the null is not rejected) seven times in ten and the idea is dropped.
 - **Exaggerated winners**: when an underpowered test does reach significance, its estimate must be large to clear the bar, so significant results overstate the effect (the "winner's curse", or type M error in Gelman and Carlin's terms).
 - **Wrong signs**: with very low power, a significant estimate can even have the wrong sign (type S error).
 

@@ -119,7 +119,7 @@ The second-stage OLS standard errors are wrong; use 2SLS standard errors from pr
 
 When the first stage is weak, the denominator of the Wald ratio is close to zero and noisy:
 
-- 2SLS is biased toward OLS, roughly by the OLS bias divided by the first-stage F statistic.
+- 2SLS is biased toward OLS, and the bias grows as the first-stage F statistic falls.
 - Its sampling distribution is far from normal, so Wald confidence intervals have the wrong coverage.
 
 The classic rule is first-stage $F > 10$ (Staiger and Stock 1997); Lee, McCrary, Moreira and Porter (2022) show that a conventional 5 percent t-test needs $F > 104.7$ to have its nominal size.
