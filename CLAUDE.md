@@ -19,6 +19,7 @@ Everything committed here is public.
 - Never duplicate a sibling vault: `00-Start-Here/Vault-Map.md` says who owns what; link with absolute `https://github.com/shreejitverma/<repo>/blob/main/<path>` URLs.
 - Link inside the vault with relative Markdown links, never wikilinks.
 - Every number in a note must be printed and asserted by an example in the section's `code/` folder.
+- Assert platform-dependent numbers (BLAS, solvers, training) within a tolerance that holds on macOS and Linux CI, and quote them with matching precision; see Note-Conventions.
 - No emojis, no em dashes, one sentence per line, no `::` outside code.
 
 ## Checks

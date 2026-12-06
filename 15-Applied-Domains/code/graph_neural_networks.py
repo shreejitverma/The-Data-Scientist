@@ -147,21 +147,16 @@ def example_2_node_classification() -> None:
     h_hom, a_hom = rows["homophilous"]
     h_het, a_het = rows["heterophilous"]
     assert round(h_hom, 2) == 0.83 and round(h_het, 2) == 0.14
-    assert {m: round(a, 3) for m, a in a_hom.items()} == {
-        "MLP": 0.741,
-        "GCN": 0.998,
-        "GraphSAGE": 0.993,
-        "GAT": 0.946,
-    }
-    assert {m: round(a, 3) for m, a in a_het.items()} == {
-        "MLP": 0.741,
-        "GCN": 0.554,
-        "GraphSAGE": 0.772,
-        "GAT": 0.498,
-    }
-    assert a_hom["GCN"] > a_hom["MLP"] + 0.25
-    assert a_het["GraphSAGE"] > a_het["MLP"], "a separate self weight survives heterophily"
-    assert a_het["GCN"] < a_het["MLP"], "averaging over unlike neighbors destroys the signal"
+    # Float32 training moves a few test nodes across platforms (heterophilous GAT is 0.498 on
+    # macOS arm64 and 0.493 on Linux x86_64), so compare accuracies to two decimals.
+    ref_hom = {"MLP": 0.741, "GCN": 0.998, "GraphSAGE": 0.993, "GAT": 0.946}
+    ref_het = {"MLP": 0.741, "GCN": 0.554, "GraphSAGE": 0.772, "GAT": 0.498}
+    assert all(abs(a_hom[m] - ref_hom[m]) < 0.02 for m in models), a_hom
+    assert all(abs(a_het[m] - ref_het[m]) < 0.02 for m in models), a_het
+    assert a_hom["GCN"] > a_hom["MLP"] + 0.2
+    assert a_het["GraphSAGE"] > a_het["MLP"] + 0.01, "a separate self weight survives heterophily"
+    assert a_het["GCN"] < a_het["MLP"] - 0.1, "averaging over unlike neighbors destroys the signal"
+    assert a_het["GAT"] < a_het["MLP"] - 0.1
 
 
 def example_3_oversmoothing() -> None:
@@ -181,8 +176,11 @@ def example_3_oversmoothing() -> None:
             out[k] = (cos, between / (between + within))
     for k, (cos, sep) in out.items():
         print(f"ex3 k={k:2d} mean pairwise cosine={cos:.3f} between-class variance share={sep:.3f}")
-    assert [round(out[k][0], 3) for k in out] == [0.225, 0.436, 0.693, 0.924, 0.997, 1.0]
-    assert [round(out[k][1], 3) for k in out] == [0.432, 0.724, 0.861, 0.759, 0.142, 0.008]
+    # Float32 matrix products: allow one unit in the quoted third decimal.
+    cos_ref = [0.225, 0.436, 0.693, 0.924, 0.997, 1.0]
+    share_ref = [0.432, 0.724, 0.861, 0.759, 0.142, 0.008]
+    assert np.allclose([out[k][0] for k in out], cos_ref, atol=1e-3)
+    assert np.allclose([out[k][1] for k in out], share_ref, atol=1e-3)
     assert max(out, key=lambda k: out[k][1]) == 4
 
 

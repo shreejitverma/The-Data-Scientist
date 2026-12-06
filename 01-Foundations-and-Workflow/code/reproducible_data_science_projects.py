@@ -62,15 +62,18 @@ def example_2_seed_variance() -> None:
     for name, v in [("split", s), ("model", m)]:
         print(f"ex2 {name} seed: mean={v.mean():.4f} sd={v.std(ddof=1):.4f}", end=" ")
         print(f"range={v.min():.4f}-{v.max():.4f}")
-    assert round(s.min(), 3) == 0.916 and round(s.max(), 3) == 0.986
-    summary = {
-        name: [round(float(f(v)), 4) for f in (np.mean, np.min, np.max)] + [round(v.std(ddof=1), 4)]
-        for name, v in [("split", s), ("model", m)]
+    # Even with every seed fixed, tree building sums floats in a platform-dependent order, so
+    # the model-seed mean is 0.9699 on macOS and 0.9696 on Linux: assert within a tolerance.
+    # One test row is 1/143 of accuracy, so min and max may move by one row.
+    one_row = 1 / len(y_te)
+    expected = {
+        "split": (0.955, 0.916, 0.986, 0.019),
+        "model": (0.970, 0.958, 0.986, 0.007),
     }
-    assert summary == {
-        "split": [0.9549, 0.9161, 0.986, 0.0185],
-        "model": [0.9699, 0.958, 0.986, 0.0065],
-    }
+    for name, v in [("split", s), ("model", m)]:
+        mean, lo, hi, sd = expected[name]
+        assert abs(v.mean() - mean) < 0.002 and abs(v.std(ddof=1) - sd) < 0.002
+        assert abs(v.min() - lo) <= one_row and abs(v.max() - hi) <= one_row
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
     assert round(s.std(ddof=1) / m.std(ddof=1)) == 3
 

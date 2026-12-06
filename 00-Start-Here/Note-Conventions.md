@@ -142,6 +142,10 @@ Among cases it scores 0.7, about 70 percent are positive.
 ## Numbers and code
 
 - Every number in a note must be computed, not recalled: the section's example prints and asserts it.
+- Exact asserts are for numbers that are the same bits on every platform: seeded NumPy draws, counts, hashes, closed forms.
+- Numbers that pass through BLAS, threaded kernels, iterative solvers or neural-network training differ in their last digits between macOS and Linux, and the difference can grow through training.
+  Assert those within a stated tolerance that holds on both, and quote them in the note with no more digits than the tolerance supports, usually with "about".
+- Never assert wall-clock speed as a pass condition beyond a wide margin; print the timings and say they depend on the machine.
 - `tools/run_examples.py` runs every `.py` file under `NN-Section/code/` that has an `if __name__ == "__main__":` guard; a file opts out with a line `# examples: skip <reason>`.
 - Examples use fixed seeds, run in under a minute on a laptop CPU, and use only the libraries in `pyproject.toml`.
 - Figures are written only when the example is run with `--figures`, so routine runs never rewrite binary files.

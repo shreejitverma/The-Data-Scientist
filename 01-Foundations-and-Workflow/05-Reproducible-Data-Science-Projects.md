@@ -174,11 +174,13 @@ A random forest (50 trees) on the scikit-learn breast cancer dataset, 569 rows, 
 
 | What varies (20 seeds) | Mean accuracy | Standard deviation | Range |
 | :--- | --: | --: | :--- |
-| Train-test split seed, model seed fixed | 0.9549 | 0.0185 | 0.9161 to 0.9860 |
-| Model seed, split fixed | 0.9699 | 0.0065 | 0.9580 to 0.9860 |
+| Train-test split seed, model seed fixed | 0.955 | 0.019 | 0.916 to 0.986 |
+| Model seed, split fixed | 0.970 | 0.007 | 0.958 to 0.986 |
 
 The split seed alone moves accuracy by 7 points, almost three times the spread from the model's own randomness.
 A comparison between two models that differ by 1 or 2 points on one split is noise; use cross-validation and report the spread ([cross-validation](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md)).
+Fixed seeds are not the whole story either: with every seed fixed, the model-seed mean differs in the fourth decimal between macOS and Linux, because the order in which floating-point sums are taken depends on the platform's compiled kernels.
+That is why the example asserts these numbers within a tolerance and the table shows three decimals.
 
 ### Example 3: fingerprinting data
 

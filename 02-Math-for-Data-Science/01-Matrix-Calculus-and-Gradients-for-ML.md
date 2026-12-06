@@ -188,12 +188,13 @@ All numbers below are computed in [code/matrix_calculus_and_gradients_for_ml.py]
 
 ### Example 1: checking the three loss gradients
 
-The analytic gradients from the table agree with central differences ($h = 10^{-6}$) to relative errors of $7.7 \times 10^{-11}$ (MSE), $2.8 \times 10^{-10}$ (logistic) and $4.3 \times 10^{-10}$ (softmax cross-entropy, 3 classes).
+The analytic gradients from the table agree with central differences ($h = 10^{-6}$) to relative errors below $10^{-9}$ for MSE, logistic loss and softmax cross-entropy (3 classes).
+The exact digits at that level are rounding noise and vary across machines, so only the bound is meaningful.
 They agree with PyTorch's autograd (squared error, `binary_cross_entropy_with_logits`, `cross_entropy`) to relative errors below $10^{-15}$, which is rounding error: autograd computes the same formula, not an approximation.
 
 ### Example 2: the logistic Hessian and the softmax Jacobian
 
-- The logistic Hessian $\frac{1}{n}X^\top \text{diag}(p(1-p))X$ matches a Hessian built by differencing the analytic gradient to $1.2 \times 10^{-10}$.
+- The logistic Hessian $\frac{1}{n}X^\top \text{diag}(p(1-p))X$ matches a Hessian built by differencing the analytic gradient to a relative error below $10^{-9}$.
   Its eigenvalues run from 0.17 to 0.30, all positive: the loss is strictly convex at this point.
 - For scores $z = (2, 1, 0.1)$ the softmax is $(0.659, 0.2424, 0.0986)$, and the Jacobian $\text{diag}(p) - pp^\top$ matches finite differences with rows summing to zero.
 
@@ -207,10 +208,10 @@ Differentiate $e^x$ at $x = 1$ (true value $e$) with steps $h = 10^{-1}, \dots, 
 
 | Scheme | Best step | Smallest error |
 | :--- | --: | --: |
-| Forward difference | $10^{-8}$ | $6.6 \times 10^{-9}$ |
-| Central difference | $10^{-5}$ | $5.9 \times 10^{-11}$ |
+| Forward difference | $10^{-8}$ | between $10^{-9}$ and $10^{-7}$ |
+| Central difference | $10^{-5}$ | below $10^{-9}$ |
 
-At $h = 10^{-12}$ the central difference is off by $2.1 \times 10^{-4}$: the subtraction cancels almost all significant digits.
+At $h = 10^{-12}$ the central difference is off by more than $10^{-5}$: the subtraction cancels almost all significant digits.
 The best steps match the theory, $\sqrt{\epsilon}$ and $\epsilon^{1/3}$.
 
 ### Example 5: forward and reverse mode on a tiny graph

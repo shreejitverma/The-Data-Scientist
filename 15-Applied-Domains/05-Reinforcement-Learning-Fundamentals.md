@@ -178,7 +178,8 @@ S . . .        v < v <
 . . . G        > > > G
 ```
 
-- Value iteration needs 36 sweeps to converge to $10^{-10}$; policy iteration needs 3 policy updates; both give the same values and policy.
+- Value iteration needs 36 sweeps to converge to $10^{-10}$; policy iteration evaluates 4 policies, the fourth only confirming that no action is strictly better; both give the same values and policy.
+  Policy improvement keeps the current action on ties, because which of two equal values `argmax` picks depends on rounding and can make the loop switch needlessly.
 - $V(\text{start}) = 0.501$.
 - The cell above the pit points **left**, away from it, and the cell next to the start also points left (action value 0.421) rather than right (0.407): going right leads into the column next to the pit, where a slip costs $-1$.
   The optimal policy takes a longer route to stay out of slipping range, something no shortest-path rule would do.

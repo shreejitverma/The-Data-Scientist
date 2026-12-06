@@ -19,7 +19,7 @@ This note explains what each is, how they share data, and how to choose.
 - **Arrow** is a language-independent columnar memory format: each column is a contiguous typed buffer plus a validity bitmap (and offsets for strings), so libraries can share data without copying or converting.
 - **Polars** is a DataFrame library written in Rust with an expression API and a **lazy** mode whose query optimizer pushes filters and column selections down to the file scan.
 - **DuckDB** is an in-process analytical SQL database: `pip install duckdb`, no server, and it queries pandas and Polars frames, Parquet and CSV files directly with SQL.
-- On the same join-filter-aggregate task over 2 million rows, all four ways (pandas, Polars eager, Polars lazy, DuckDB) return identical results, and the example asserts that Polars lazy and DuckDB finish faster than pandas, a timing claim that can depend on the machine.
+- On the same join-filter-aggregate task over 2 million rows, all four ways (pandas, Polars eager, Polars lazy, DuckDB) return identical results, and the example prints the wall-clock time of each; Polars lazy and DuckDB usually finish first, but timings depend on the machine and its load, so they are not asserted.
 - Choose by interface and workload: pandas for the ecosystem and small data, Polars for DataFrame-style pipelines that need speed, DuckDB when SQL is the natural language or the data lives in files.
 
 ## Learning objectives
@@ -171,7 +171,8 @@ Two million orders (85 percent paid) and 50,000 users in 5 countries.
 The task: keep paid orders, join each to the user's country, and report revenue, order count and distinct users per country.
 
 - pandas (filter, merge with `validate="many_to_one"`, named aggregation), Polars eager, Polars lazy and DuckDB SQL all return the same 5 rows; 1,700,342 orders are paid.
-- In every run on a multi-core laptop, Polars lazy and DuckDB finished faster than pandas, often several times faster; the example asserts only that they are faster, and prints the wall-clock times for your machine.
+- In runs on an idle multi-core laptop, Polars lazy and DuckDB finished faster than pandas, often several times faster.
+  On a loaded or emulated machine the order can flip, so the example prints the wall-clock times for your machine instead of asserting them.
 - Polars lazy usually beats Polars eager on the same expression because the optimizer reorders work and avoids materializing the filtered intermediate.
 
 Do not take anyone's benchmark, including this one, as a verdict for your workload: string-heavy data, many small groups, window functions and memory limits all change the ranking.

@@ -17,6 +17,7 @@ dependencies = [
     "lightgbm>=4.5",
     "xgboost>=2.1",
     "networkx>=3.3",
+    "threadpoolctl>=3.5",
     "torch>=2.5",
 ]
 

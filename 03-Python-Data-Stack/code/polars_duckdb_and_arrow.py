@@ -136,8 +136,9 @@ def example_2_same_task_four_ways() -> None:
     paid = int(res_pd["n_orders"].sum())
     print(f"ex2 all four engines agree; paid orders={paid:,}")
     assert paid == int((orders["status"] == "paid").sum()) == 1_700_342
-    # Machine-dependent timing claim: the multithreaded columnar engines beat pandas here.
-    assert timings["polars lazy"] < timings["pandas"] and timings["duckdb"] < timings["pandas"]
+    # Timings depend on the machine, its core count and its load, so they are printed, not
+    # asserted: on an idle multi-core laptop Polars lazy and DuckDB usually beat pandas.
+    assert set(timings) == {"pandas", "polars eager", "polars lazy", "duckdb"}
     assert res_pd.index.tolist() == ["BR", "DE", "IN", "JP", "US"]
 
 

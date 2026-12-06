@@ -205,9 +205,9 @@ A random forest uses the two coordinates and the covariate.
 
 | Validation | $R^2$ |
 | :--- | :--- |
-| Random 5-fold CV | 0.758 |
-| Spatial 5-fold CV on 25 blocks of 24 by 24 cells | 0.473 |
-| Train on the west 60 percent, test on the east 40 percent | -0.854 |
+| Random 5-fold CV | about 0.76 |
+| Spatial 5-fold CV on 25 blocks of 24 by 24 cells | about 0.47 |
+| Train on the west 60 percent, test on the east 40 percent | about -0.85 |
 | Same split, linear model on the covariate only | -0.027 |
 
 - Random K-fold says the model explains three quarters of the variance; that is interpolation between neighbors.

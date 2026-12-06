@@ -113,7 +113,13 @@ def policy_iteration(P, R, gamma: float):
         P_pi = P[np.arange(n), pi]
         R_pi = R[np.arange(n), pi]
         V = np.linalg.solve(np.eye(n) - gamma * P_pi, R_pi)
-        new = (R + gamma * P @ V).argmax(axis=1)
+        Q = R + gamma * P @ V
+        new = Q.argmax(axis=1)
+        # Keep the current action unless another is strictly better: argmax over tied values
+        # depends on rounding in P @ V, which differs across platforms, and switching between
+        # tied actions can cycle or add needless iterations.
+        keep = Q[np.arange(n), pi] >= Q.max(axis=1) - 1e-12
+        new[keep] = pi[keep]
         if np.array_equal(new, pi):
             return V, pi, it + 1
         pi = new
@@ -142,7 +148,10 @@ def example_2_value_and_policy_iteration() -> None:
     print(f"ex2 Q at (0,1): left={q01[3]:.3f} right={q01[1]:.3f} down={q01[2]:.3f}")
     assert np.allclose(V_vi, V_pi, atol=1e-8)
     assert np.array_equal(pi_vi[nonterminal], pi_pi[nonterminal])
-    assert it_pi == 3 and it_vi == 36
+    # Value iteration stops at sweep 36 with a change of 6.5e-11, well inside the 1e-10
+    # tolerance, so the count does not depend on rounding; policy iteration evaluates 4
+    # policies, the last one confirming that no action is strictly better.
+    assert it_pi == 4 and it_vi == 36
     assert round(V_vi[start], 3) == 0.501 and round(v_left_of_pit, 3) == 0.604
     assert ["".join(row) for row in grid] == ["v<v<", "v#vX", ">>>G"]
     assert q01[3] > q01[1], "detour left, away from the cells next to the pit"

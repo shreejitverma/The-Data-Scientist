@@ -188,8 +188,11 @@ def example_5_spatial_cv() -> None:
     r2_lin = r2_score(y[~west], lin.predict(X[~west][:, [2]]))
     print(f"ex5 random 5-fold R2={random_cv.mean():.3f} spatial 5-fold R2={spatial_cv.mean():.3f}")
     print(f"ex5 R2 on an unseen region: forest={r2_new_region:.3f} covariate-only={r2_lin:.3f}")
-    assert round(random_cv.mean(), 3) == 0.758 and round(spatial_cv.mean(), 3) == 0.473
-    assert round(r2_new_region, 3) == -0.854 and round(r2_lin, 3) == -0.027
+    # Forest scores move in the third decimal across platforms (the blurred field differs in its
+    # last bits, which flips near-tied splits), so they are asserted to two decimals.
+    assert abs(random_cv.mean() - 0.76) < 0.02 and abs(spatial_cv.mean() - 0.47) < 0.03
+    assert abs(r2_new_region - (-0.85)) < 0.1 and round(r2_lin, 3) == -0.027
+    assert random_cv.mean() - spatial_cv.mean() > 0.2 and r2_new_region < r2_lin < 0
     assert abs(spatial_cv.mean() - r2_new_region) < abs(random_cv.mean() - r2_new_region)
 
 
