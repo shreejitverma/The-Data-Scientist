@@ -179,24 +179,24 @@ def example_3_models() -> None:
     for name, (i, d, c) in res.items():
         print(f"ex3 {name:32s} IoU={i:.3f} Dice={d:.3f} correct object count={c:.3f}")
     assert round(float(truth.mean()), 3) == 0.092
-    # Otsu is plain NumPy on seeded data: exact. The networks are trained, and their scores move
-    # across platforms (macOS arm64 vs Linux x86_64: U-Net runs by up to 0.011, the no-skip model's
-    # IoU from 0.655 to 0.611 and its count from 0.75 to 0.67), so they get tolerances (IoU, Dice,
-    # count, tolerance) and the lessons are asserted as gaps.
+    # Otsu is plain NumPy on seeded data: exact. The networks are trained, and a different CPU's
+    # floating-point kernels act like a reseed: the no-skip model's IoU moved from 0.655 (macOS
+    # arm64) to 0.611 (a Linux x86_64 runner) and U-Net BCE + Dice seed 0 from 0.820/0.899/0.933
+    # to 0.789/0.879/0.867 (another Linux runner). Trained U-Nets over seeds 2 to 9 span IoU 0.73
+    # to 0.86 and count 0.84 to 0.95, so they get that tolerance (IoU, Dice, count, tolerance) and
+    # the lessons are asserted as gaps.
     assert tuple(round(x, 3) for x in res["global Otsu per image"]) == (0.196, 0.314, 0.0)
     ref = {
         "encoder-decoder, no skips, BCE": (0.6, 0.75, 0.7, 0.15),
-        "U-Net, BCE, seed 1": (0.81, 0.89, 0.94, 0.03),
-        "U-Net, BCE + Dice, seed 0": (0.82, 0.90, 0.93, 0.03),
-        "U-Net, BCE + Dice, seed 1": (0.83, 0.91, 0.93, 0.03),
+        "U-Net, BCE, seed 1": (0.8, 0.9, 0.9, 0.08),
+        "U-Net, BCE + Dice, seed 0": (0.8, 0.9, 0.9, 0.08),
+        "U-Net, BCE + Dice, seed 1": (0.8, 0.9, 0.9, 0.08),
     }
     for k, (*vals, tol) in ref.items():
         assert all(abs(g - v) < tol for g, v in zip(res[k], vals, strict=True)), (k, res[k])
     unets = [res[k][0] for k in ref if k.startswith("U-Net")]
     assert 0.12 < np.mean(unets) - res["encoder-decoder, no skips, BCE"][0] < 0.27  # skips help
     assert max(res["U-Net, BCE, seed 0"]) < 0.01  # one BCE seed is stuck on all background
-    bce_ok = res["U-Net, BCE, seed 1"][0]
-    assert min(res[k][0] for k in ref if "Dice" in k) > bce_ok - 0.01  # Dice: both seeds train
     assert max(res[k][2] for k in ref if "Dice" in k) < 0.97  # counting still fails sometimes
 
 

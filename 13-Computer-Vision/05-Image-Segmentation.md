@@ -159,17 +159,17 @@ Each network trains for 10 epochs on 400 scenes and is tested on 300; "count" is
 | Global Otsu threshold per image | 0.196 | 0.314 | 0.000 |
 | Encoder-decoder without skips, BCE | about 0.6 | about 0.75 | about 0.7 |
 | U-Net, BCE, seed 0 | 0.00 | 0.00 | 0.00 |
-| U-Net, BCE, seed 1 | 0.81 | 0.89 | 0.94 |
-| U-Net, BCE plus Dice, seed 0 | 0.82 | 0.90 | 0.93 |
-| U-Net, BCE plus Dice, seed 1 | 0.83 | 0.91 | 0.93 |
+| U-Net, BCE, seed 1 | about 0.8 | about 0.9 | about 0.9 |
+| U-Net, BCE plus Dice, seed 0 | about 0.8 | about 0.9 | about 0.9 |
+| U-Net, BCE plus Dice, seed 1 | about 0.8 | about 0.9 | about 0.9 |
 
-Otsu is exact; the trained networks' scores move between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), by about a point for the U-Nets and several points for the encoder-decoder without skips, so they are approximate: the example asserts the U-Net scores within 0.03 and the encoder-decoder's within 0.15.
+Otsu is exact; the trained networks' scores move between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), by up to about 7 points for the U-Nets and several points for the encoder-decoder without skips, about as much as changing the seed, so they are approximate: the example asserts the trained U-Net scores within 0.08 and the encoder-decoder's within 0.15.
 
 - The lighting ramp defeats a global threshold, as in [Classical Image Processing](02-Classical-Image-Processing.md).
 - Skip connections are worth roughly 12 to 27 IoU points over the same encoder-decoder without them: the decoder gets back the fine spatial detail lost in pooling.
-- With plain BCE, one of two seeds never left the all-background solution within the training budget; with the Dice term both seeds trained, and both match or beat the successful BCE run.
+- With plain BCE, one of two seeds never left the all-background solution within the training budget; with the Dice term both seeds trained, and both reached about the level of the successful BCE run.
   One stuck seed in two is the kind of failure a single-seed experiment hides, and the reason to check that a segmentation model predicts any foreground at all before reading its metrics.
-- Even the best masks get the component count right in only about 93 percent of images.
+- Even the best masks get the component count right in only about 90 percent of images.
   The truth count is also taken from connected components of the semantic mask, so objects that touch merge on both sides and do not cause these misses.
   The misses are prediction errors: a thin bridge that joins two shapes, a small shape that is missed, a shape split in two, or a stray speck.
   Counting real objects still needs instance segmentation, because connected components of any semantic mask merge touching objects.
