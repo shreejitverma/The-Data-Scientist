@@ -66,7 +66,7 @@ def example_2_pdp_ice() -> dict[str, float]:
         "slope_up": float(np.median(slopes[slopes > 0])),
         "slope_down": float(np.median(slopes[slopes < 0])),
     }
-    print(f"ex2 PDP of x1 varies by only {pdp_range:.3f} across its range")
+    print(f"ex2 PDP of x1 varies by only {pdp_range:.3f} between its 5th and 95th percentiles")
     print(
         f"ex2 ICE: {up:.0%} of curves slope up (median {out['slope_up']:.2f}), "
         f"rest slope down (median {out['slope_down']:.2f})"

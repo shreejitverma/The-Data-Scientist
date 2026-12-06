@@ -64,6 +64,9 @@ def p05_precision_at_low_base_rate() -> None:
     per_10k_tp, per_10k_fp = 10_000 * base * tpr, 10_000 * (1 - base) * fpr
     print(f"p05 precision={precision:.4f}; per 10k: TP={per_10k_tp:.0f} FP={per_10k_fp:.0f}")
     assert close(precision, 0.1844, 4) and per_10k_tp == 45 and round(per_10k_fp) == 199
+    accuracy = base * tpr + (1 - base) * (1 - fpr)
+    print(f"p05 accuracy={accuracy:.4f}; share of flags that are wrong={1 - precision:.2f}")
+    assert close(accuracy, 0.98, 2) and close(1 - precision, 0.8, 1)
 
 
 def p06_multiple_metrics() -> None:
@@ -246,6 +249,7 @@ def p20_variance_of_sum() -> None:
     var_diff = sx**2 + sy**2 - 2 * rho * sx * sy
     print(f"p20 sd(X+Y)={np.sqrt(var_sum):.3f} sd(X-Y)={np.sqrt(var_diff):.3f}")
     assert var_sum == 37 and var_diff == 13
+    assert close(np.sqrt(var_sum), 6.083, 3) and close(np.sqrt(var_diff), 3.606, 3)
 
 
 def p21_expected_value_coupon() -> None:

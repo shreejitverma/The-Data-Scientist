@@ -65,7 +65,7 @@ Conformal prediction (Vovk, Gammerman and Shafer 2005) turns any point model int
 
 1. Fit the model on a training set.
 2. On a separate calibration set of size $n$, compute scores $s_i = |y_i - \hat y_i|$.
-3. Let $\hat q$ be the $\lceil (n+1)(1-\alpha) \rceil / n$ empirical quantile of the scores.
+3. Let $\hat q$ be the $\lceil (n+1)(1-\alpha) \rceil$-th smallest score, the $\lceil (n+1)(1-\alpha) \rceil / n$ empirical quantile without interpolation.
 4. The interval for a new point is $\hat y \pm \hat q$.
 
 If calibration and test points are exchangeable, $P(y \in \hat y \pm \hat q) \ge 1-\alpha$, with no assumption about the model or the error distribution.

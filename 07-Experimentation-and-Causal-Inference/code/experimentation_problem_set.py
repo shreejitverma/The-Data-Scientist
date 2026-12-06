@@ -104,6 +104,9 @@ def p8_multiple_metrics() -> None:
     assert expected == 1.0 and round(any_fp, 3) == 0.642
     assert (bonf, holm, bh) == (2, 2, 3)
     assert round(0.05 / 7, 4) == 0.0071 and round(3 * 0.05 / 7, 3) == 0.021
+    holm_third = 0.05 / (len(p) - 3 + 1)
+    print(f"p8 Holm threshold for the third smallest p-value={holm_third:.2f}")
+    assert round(holm_third, 2) == 0.01 and p[2] > holm_third
 
 
 def p9_cuped_duration() -> None:

@@ -193,6 +193,7 @@ def example_5_degenerate_likelihood() -> None:
     assert round(lls[1e-6] - lls[1e-3], 1) == round(np.log(1e3), 1) == 6.9
     assert round(lls[1e-12] - lls[1e-6], 1) == round(np.log(1e6), 1) == 13.8
     assert abs(lls[1e-3] + 1438.7) < 0.1
+    assert abs(lls[1e-6] + 1431.8) < 0.05 and abs(lls[1e-12] + 1418.0) < 0.05
 
 
 def figures(assets: Path) -> None:

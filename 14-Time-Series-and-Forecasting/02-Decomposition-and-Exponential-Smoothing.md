@@ -180,7 +180,7 @@ Decomposing $\log y$ and comparing the estimated seasonal component with the tru
 
 - Classical decomposition leaves the trend undefined for 12 of the 144 months (six at each end).
 - Non-robust STL is the worst here because its flexible seasonal smoother bends toward the outliers in those calendar months.
-- Robust STL assigns weight 0 to exactly the three injected months (its three lowest robustness weights) and recovers the seasonal shape best.
+- Robust STL assigns weight 0 to exactly the three injected months (its three lowest robustness weights; every other month keeps a weight above 0.02) and recovers the seasonal shape best.
 - Seasonal strength $F_S = 0.81$: clearly seasonal, with the anomalies inflating the remainder variance.
 
 ![Robust STL: the three injected anomalies land in the remainder, not the seasonal component](assets/robust-stl-decomposition.png)
@@ -207,9 +207,9 @@ An optimizer picks each method's smoothing weights, so the fitted methods' error
 
 ### Example 4: ETS model selection and intervals
 
-Fitting four ETS models to the same training data (AICc to the nearest unit; the optimizer's end point moves by a few hundredths across platforms):
+Fitting four ETS models to the same training data gives about these AICc values (the optimizer's end point moves by a few hundredths across platforms, so the example asserts each value within 0.3):
 
-| Model | AICc |
+| Model | AICc (about) |
 | :--- | ---: |
 | ETS(A,A,A) | 852 |
 | ETS(M,A,M) | 746 |

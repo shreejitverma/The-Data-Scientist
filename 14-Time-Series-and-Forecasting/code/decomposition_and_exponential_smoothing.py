@@ -81,12 +81,14 @@ def example_2_classical_vs_stl() -> None:
     lowest3 = sorted(stl.weights.nsmallest(3).index.strftime("%Y-%m"))
     print(f"ex2 three lowest robustness weights={lowest3}")
     print(f"ex2 their weights={np.round(stl.weights.nsmallest(3).to_numpy(), 3)}")
+    fourth = float(stl.weights.nsmallest(4).iloc[3])
+    print(f"ex2 fourth-lowest robustness weight={fourth:.4f}")
     assert e_stl < e_classical and e_stl < e_plain
     # Loess smoothing is floating-point arithmetic: allow one unit in the quoted fourth decimal.
     assert np.allclose([e_classical, e_plain, e_stl], [0.0226, 0.0368, 0.0157], atol=1e-4)
     assert missing_trend == 12
     assert lowest3 == ["2016-07", "2016-08", "2020-04"]
-    assert (stl.weights.nsmallest(3) < 1e-3).all()
+    assert (stl.weights.nsmallest(3) < 1e-3).all() and fourth > 0.02
 
     strength = max(0.0, 1 - stl.resid.var() / (stl.seasonal + stl.resid).var())
     print(f"ex2 seasonal strength F_S={strength:.2f}")
@@ -161,7 +163,7 @@ def example_4_ets_selection() -> None:
     assert best == "ETS(M,A,M)"
     # ETS(A,A,A) is misspecified and its likelihood is flat near the optimum, so the optimizer
     # stops a few hundredths apart on different platforms (852.14 on macOS arm64, 852.18 on
-    # Linux x86_64): compare AICc to the nearest whole unit, and keep the ranking margins.
+    # Linux x86_64): compare AICc within 0.3, and keep the ranking margins.
     aicc = [r.aicc for r in results.values()]
     assert np.allclose(aicc, [852.15, 746.33, 756.40, 779.77], atol=0.3)
     assert sorted(aicc)[1] - sorted(aicc)[0] > 5

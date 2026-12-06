@@ -39,6 +39,12 @@ def example_1_pinball() -> None:
     assert np.isclose(pinball(y[:10], np.zeros(10), 0.5), 0.5 * np.mean(np.abs(y[:10])))
 
 
+def conformal_quantile(scores: np.ndarray, coverage: float = 0.9) -> float:
+    """Split-conformal threshold: the ceil((n + 1) * coverage)-th smallest calibration score."""
+    k = int(np.ceil((len(scores) + 1) * coverage))
+    return float(np.sort(scores)[k - 1])
+
+
 def hetero_data(n: int, seed: int):
     """Noise grows with x and has heavy tails (Student t with 3 df)."""
     rng = np.random.default_rng(seed)
@@ -61,9 +67,7 @@ def example_2_intervals() -> None:
     lo_hi["Gaussian +- 1.645 sd"] = (m_te - z * resid_sd, m_te + z * resid_sd)
 
     # Split conformal: absolute residuals on a separate calibration set.
-    scores = np.abs(y_cal - mean_model.predict(X_cal))
-    n = len(scores)
-    qhat = np.quantile(scores, np.ceil((n + 1) * 0.9) / n, method="higher")
+    qhat = conformal_quantile(np.abs(y_cal - mean_model.predict(X_cal)))
     lo_hi["split conformal"] = (m_te - qhat, m_te + qhat)
 
     q_models = {
@@ -78,7 +82,7 @@ def example_2_intervals() -> None:
     # Conformalized quantile regression (Romano et al. 2019).
     c_lo, c_hi = q_models[0.05].predict(X_cal), q_models[0.95].predict(X_cal)
     s_cqr = np.maximum(c_lo - y_cal, y_cal - c_hi)
-    q_cqr = np.quantile(s_cqr, np.ceil((n + 1) * 0.9) / n, method="higher")
+    q_cqr = conformal_quantile(s_cqr)
     lo_hi["CQR"] = (q_lo - q_cqr, q_hi + q_cqr)
 
     small, large = X_te[:, 0] < 2, X_te[:, 0] > 8
@@ -230,15 +234,14 @@ def figure(out: Path) -> None:
     order = np.argsort(X_te[:, 0])
     xs, ys = X_te[order, 0], y_te[order]
     mean_model = HistGradientBoostingRegressor(max_iter=200, random_state=0).fit(X_tr, y_tr)
-    n = len(y_cal)
-    qhat = np.quantile(np.abs(y_cal - mean_model.predict(X_cal)), np.ceil((n + 1) * 0.9) / n)
+    qhat = conformal_quantile(np.abs(y_cal - mean_model.predict(X_cal)))
     qm = {
         a: HistGradientBoostingRegressor(loss="quantile", quantile=a, max_iter=200,
                                          random_state=0).fit(X_tr, y_tr)
         for a in (0.05, 0.95)
     }  # fmt: skip
     s = np.maximum(qm[0.05].predict(X_cal) - y_cal, y_cal - qm[0.95].predict(X_cal))
-    q_cqr = np.quantile(s, np.ceil((n + 1) * 0.9) / n)
+    q_cqr = conformal_quantile(s)
     m = mean_model.predict(X_te[order])
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
     for a, (title, lo, hi) in zip(

@@ -73,6 +73,17 @@ def example_2_oob_vs_cv(n: int = 3000) -> None:
         y_tr,
         cv=StratifiedKFold(5, shuffle=True, random_state=0),
     )
+    m = len(X_tr)
+    closed_form = (1 - 1 / m) ** m
+    in_bag = np.array([np.bincount(idx, minlength=m) > 0 for idx in rf.estimators_samples_])
+    oob_share = float(np.mean(~in_bag))
+    print(
+        f"ex2 rows={m} (1-1/n)^n={closed_form:.4f} 1/e={1 / np.e:.4f}"
+        f" share of rows out of bag per tree={oob_share:.4f}"
+        f" trees scoring each row={oob_share * len(in_bag):.1f} of {len(in_bag)}"
+    )
+    assert m == 2100 and round(closed_form, 3) == round(1 / np.e, 3) == 0.368
+    assert round(oob_share, 3) == 0.368 and round(oob_share * len(in_bag)) == 110
     test = rf.score(X_te, y_te)
     print(f"ex2 oob={rf.oob_score_:.3f} cv={cv.mean():.3f} (sd {cv.std():.3f}) test={test:.3f}")
     scores = [rf.oob_score_, cv.mean(), test]

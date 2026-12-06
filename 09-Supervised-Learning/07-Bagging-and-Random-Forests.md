@@ -76,7 +76,7 @@ On smooth regression targets they often beat random forests; try both.
 
 ### Out-of-bag estimation
 
-Each row is absent from about 36.8 percent of the bootstrap samples.
+A bootstrap sample of size $n$ misses a given row with probability $(1 - 1/n)^n \to 1/e$, so each row is absent from about 36.8 percent of the bootstrap samples.
 Predicting each row with only those trees and scoring the result gives the OOB estimate of generalization error, at no extra training cost (`oob_score=True`).
 
 It is close to cross-validation when rows are independent.
@@ -150,6 +150,7 @@ Decorrelation is a trade, not a free lunch, which is why `max_features` must be 
 
 A 20-feature classification problem with 2,100 training and 900 test rows and label noise from `flip_y=0.05` (5 percent of labels redrawn at random, so about half of those actually change); 300-tree forest:
 
+- Each tree left out 36.8 percent of the training rows on average, matching $(1 - 1/n)^n$ for $n = 2100$, so each row was scored by about 110 of the 300 trees.
 - OOB accuracy about 0.89.
 - 5-fold CV accuracy about 0.89 (fold standard deviation about 0.01), which cost five extra fits.
 - Held-out test accuracy about 0.88.

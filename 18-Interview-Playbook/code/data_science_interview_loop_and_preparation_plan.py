@@ -74,6 +74,7 @@ def application_funnel() -> None:
     print(f"funnel response 0.15 -> 0.45: P={referral_p:.4f}, applications={referral_n}")
     assert round(base_p, 4) == 0.009 and base_n == 255
     assert better_onsite_n == 170 and referral_n == 85
+    assert (round(better_onsite_p, 4), round(referral_p, 4)) == (0.0135, 0.027)
     assert round(1 / base_p) == 111
 
 

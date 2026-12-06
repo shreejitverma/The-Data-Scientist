@@ -135,7 +135,8 @@ flowchart TD
 ### Support vector regression
 
 SVR fits $f(x)$ with the $\epsilon$-insensitive loss $\max(0, |y - f(x)| - \epsilon)$: errors smaller than $\epsilon$ cost nothing.
-Points inside the $\epsilon$ tube are not support vectors, so a wider tube gives a sparser, smoother model.
+At the exact optimum, points strictly inside the $\epsilon$ tube are not support vectors, so a wider tube gives a sparser, smoother model.
+A numerical solver stops at a tolerance, so a few points just inside the tube boundary can still come back as support vectors (Example 6).
 Set $\epsilon$ near the noise level you are willing to ignore; tune $C$ and $\gamma$ as for classification.
 
 ### Practical details
@@ -219,6 +220,7 @@ SVR with $C = 10$ and $\gamma = 10$ on 200 noisy points from $\sin(2\pi x)$ with
 | Share of points strictly inside the tube | about 0.05 | about 0.36 | about 0.88 | about 0.97 |
 
 A tube narrower than the noise makes almost every point a support vector; a tube wider than the noise leaves only a handful.
+The counts do not add up exactly: at every $\epsilon$ a few points (at most 5, each less than 0.001 inside the boundary) sit strictly inside the tube yet are support vectors, because libsvm stops at its tolerance rather than the exact optimum.
 
 ## Pitfalls
 
@@ -274,7 +276,7 @@ Calibrate the decision function (Platt sigmoid or isotonic) with `CalibratedClas
 
 What is the epsilon-insensitive loss in SVR?
 ?
-$\max(0, |y - f(x)| - \epsilon)$: errors inside a tube of half-width $\epsilon$ cost nothing, and those points are not support vectors.
+$\max(0, |y - f(x)| - \epsilon)$: errors inside a tube of half-width $\epsilon$ cost nothing, and at the exact optimum those points are not support vectors.
 
 When is an SVM still a good choice today?
 ?

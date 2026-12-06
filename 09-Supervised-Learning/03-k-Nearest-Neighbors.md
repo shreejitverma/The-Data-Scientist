@@ -160,9 +160,9 @@ A noisy 8-feature problem with 600 rows, standardized, 5-fold CV.
 | CV accuracy | about 0.83 | about 0.87 | about 0.86 | about 0.85 | about 0.85 | about 0.80 | about 0.77 | about 0.64 |
 
 $k = 1$ is perfect on training data and clearly worse in CV: memorization.
-CV accuracy peaks at $k = 3$ to 5 but is within about 0.02 from 3 to 25, a plateau; picking anywhere on it is defensible, and a slightly larger $k$ gives smoother probabilities.
-By $k = 201$ (40 percent of each training fold) the model has underfit badly.
-The $\sqrt{n} \approx 22$ rule of thumb lands on the plateau but not at the peak.
+CV accuracy peaks at $k = 3$ to 5 but stays within 0.03 from 3 to 25, a plateau; picking anywhere on it is defensible, and a slightly larger $k$ gives smoother probabilities.
+By $k = 201$ (about 42 percent of each training fold) the model has underfit badly.
+With $n = 480$ rows in each training fold, the $\sqrt{n} \approx 22$ rule of thumb lands on the plateau but not at the peak.
 
 ### Example 3: the curse of dimensionality in numbers
 

@@ -28,9 +28,15 @@ def example_1_fermi() -> None:
     }
     point = 1.0
     draws = np.ones(n)
+    gmeans = []
     for lo, hi in factors.values():
-        point *= np.sqrt(lo * hi)  # geometric mean of the range
+        gmeans.append(np.sqrt(lo * hi))  # geometric mean of the range
+        point *= gmeans[-1]
         draws *= hi if lo == hi else lognormal_from_80(lo, hi, n, rng)
+    g_pop, g_adult, g_user, g_trips = gmeans
+    print(f"ex1 geometric means={g_pop:,.0f}, {g_adult:.3f}, {g_user:.3f}, {g_trips:.2f}")
+    assert round(g_pop) == 8_000_000 and (round(g_adult, 3), round(g_user, 3)) == (0.775, 0.173)
+    assert round(g_trips, 2) == 3.46
     per_day = draws / 30
     point /= 30
     p10, p50, p90 = np.percentile(per_day, [10, 50, 90])
@@ -92,7 +98,8 @@ def example_3_launch_decision() -> None:
         p = 1 - stats.norm.cdf(0, m, se)
         print(f"ex3 if +1% sessions is worth {v:.2f}: net={m:+.3f}, P(net > 0)={p:.3f}")
     m_lo = 100 * eng_lift * 0.02 + rev_lift
-    assert np.isclose(m_lo, -0.01)
+    m_hi = 100 * eng_lift * 0.10 + rev_lift
+    assert np.isclose(m_lo, -0.01) and np.isclose(m_hi, 0.15)
     probs = [
         1 - stats.norm.cdf(0, 100 * eng_lift * v + rev_lift, np.hypot(100 * eng_se * v, rev_se))
         for v in (0.02, 0.10)

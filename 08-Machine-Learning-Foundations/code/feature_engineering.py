@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy.stats import skew
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction import FeatureHasher
 from sklearn.linear_model import LinearRegression, Ridge
@@ -53,24 +54,26 @@ def example_1_log_and_box_cox() -> dict[str, float]:
     return out
 
 
-def example_2_splines_versus_bins() -> dict[str, float]:
+def example_2_splines_versus_bins() -> tuple[dict[str, float], dict[str, int]]:
     """A smooth nonlinear effect: raw linear, 10 one-hot bins, cubic splines with 8 knots."""
     rng = np.random.default_rng(1)
     x = rng.uniform(0, 10, 2_000)
     y = np.sin(x) + 0.1 * x + rng.normal(0, 0.3, 2_000)
     X = x[:, None]
+    features = {
+        "bins10": KBinsDiscretizer(10, encode="onehot", strategy="uniform"),
+        "spline8": SplineTransformer(n_knots=8, degree=3),
+    }
     out = {
         "linear": r2(LinearRegression(), X, y),
-        "bins10": r2(
-            make_pipeline(KBinsDiscretizer(10, encode="onehot", strategy="uniform"), Ridge(1e-3)),
-            X,
-            y,
-        ),
-        "spline8": r2(make_pipeline(SplineTransformer(n_knots=8, degree=3), Ridge(1e-3)), X, y),
+        "bins10": r2(make_pipeline(features["bins10"], Ridge(1e-3)), X, y),
+        "spline8": r2(make_pipeline(features["spline8"], Ridge(1e-3)), X, y),
     }
+    columns = {"linear": X.shape[1]}
+    columns |= {k: clone(t).fit_transform(X).shape[1] for k, t in features.items()}
     for k, v in out.items():
-        print(f"ex2 {k:8s} CV R2={v:.3f}")
-    return out
+        print(f"ex2 {k:8s} columns={columns[k]:2d} CV R2={v:.3f}")
+    return out, columns
 
 
 def city_data(n: int = 20_000, levels: int = 1_000, seed: int = 2):
@@ -191,7 +194,7 @@ def example_7_point_in_time_aggregate() -> list[float]:
 
 if __name__ == "__main__":
     e1 = example_1_log_and_box_cox()
-    e2 = example_2_splines_versus_bins()
+    e2, e2_columns = example_2_splines_versus_bins()
     e3 = example_3_categorical_encodings()
     e4 = example_4_smoothing_by_hand()
     e5 = example_5_cyclical_time()
@@ -204,6 +207,7 @@ if __name__ == "__main__":
     assert np.allclose(
         [e2["linear"], e2["bins10"], e2["spline8"]], [0.091, 0.778, 0.849], rtol=0, atol=0.001
     )
+    assert e2_columns == {"linear": 1, "bins10": 10, "spline8": 10}
     print(f"ex3 cities per hashed column={e3['levels'] / 64:.1f}")
     assert (e3["levels"], e3["singletons"]) == (962, 132) and round(e3["levels"] / 64) == 15
     expected = {

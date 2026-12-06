@@ -185,6 +185,9 @@ def example_3_retraining_policies() -> None:
         gap = got[(delay, "periodic")][0] - got[(delay, "triggered")][0]
         assert 0.005 < gap < 0.02, "the trigger gives up about a point of accuracy"
         assert got[(delay, "triggered")][0] - got[(delay, "never")][0] > 0.05
+        fewer = 1 - got[(delay, "triggered")][1] / got[(delay, "periodic")][1]
+        print(f"ex3 delay={delay:2d} trigger needs {fewer:.0%} fewer retrains than the schedule")
+        assert round(100 * fewer) == {0: 70, 30: 67}[delay]
     assert got[(0, "never")][0] == got[(30, "never")][0], "the frozen model is the same fit"
     for policy in ("periodic", "triggered"):
         cost = got[(0, policy)][0] - got[(30, policy)][0]

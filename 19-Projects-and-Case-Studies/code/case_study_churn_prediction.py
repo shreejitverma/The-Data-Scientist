@@ -72,7 +72,7 @@ def build_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, np.nda
     dropped = [*charges, "State", "Area Code"]
     assert len(df.columns) == len(base.columns) + len(dropped) + 2  # plus Phone and the label
     print(f"features kept={base.shape[1]} redundant or unreliable dropped={len(dropped)} of 21")
-    assert len(dropped) == 6
+    assert set(dropped) <= set(df.columns) and len(set(dropped)) == 6
     return base, engineered, y, monthly.to_numpy()
 
 

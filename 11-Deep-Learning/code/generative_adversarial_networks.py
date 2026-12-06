@@ -35,6 +35,7 @@ def example_1_optimal_discriminator() -> None:
     assert round(rows[0.0][0], 4) == -1.3863 and rows[0.0][1] < 1e-9
     assert rows[3.0][1] < math.log(2)
     assert round(rows[1.0][1], 4) == 0.1114 and round(rows[3.0][1], 4) == 0.5268
+    assert round(rows[1.0][0], 4) == -1.1635 and round(rows[3.0][0], 4) == -0.3327
 
 
 def example_2_disjoint_supports() -> None:

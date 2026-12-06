@@ -190,9 +190,9 @@ A logistic model on a 6.41 percent positive problem, trained on a 50/50 undersam
 
 | Probabilities | Mean predicted | ECE |
 | :--- | :--- | :--- |
-| Raw, from the undersampled model | about 0.344 | about 0.280 |
-| Prior-corrected with $\beta$ | about 0.064 | about 0.001 |
-| Isotonic on a held-out natural-ratio set | about 0.065 | about 0.004 |
+| Raw, from the undersampled model | about 0.34 | about 0.28 |
+| Prior-corrected with $\beta$ | about 0.064 | below 0.003 |
+| Isotonic on a held-out natural-ratio set | about 0.065 | below 0.006 |
 
 ROC AUC is about 0.846, identical before and after the correction: the ranking was always fine, only the probabilities were wrong.
 

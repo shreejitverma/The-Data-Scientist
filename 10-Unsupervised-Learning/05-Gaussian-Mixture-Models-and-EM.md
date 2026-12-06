@@ -208,9 +208,9 @@ That point's density grows like $1/s$, while the other points are still covered 
 
 | $s$ | Log-likelihood |
 | :--- | :--- |
-| $10^{-3}$ | $-1438.7$ |
-| $10^{-6}$ | $-1431.8$ (up by $\log 10^3 \approx 6.9$) |
-| $10^{-12}$ | $-1418.0$ (up by $\log 10^6 \approx 13.8$) |
+| $10^{-3}$ | about $-1438.7$ |
+| $10^{-6}$ | about $-1431.8$ (up by $\log 10^3 \approx 6.9$) |
+| $10^{-12}$ | about $-1418.0$ (up by $\log 10^6 \approx 13.8$) |
 
 The maximum likelihood estimate of a GMM does not exist in the strict sense; EM can walk into such a spike, especially with duplicate points.
 scikit-learn adds `reg_covar` (default $10^{-6}$) to every covariance diagonal to stop this; raise it if you see components with tiny variance.

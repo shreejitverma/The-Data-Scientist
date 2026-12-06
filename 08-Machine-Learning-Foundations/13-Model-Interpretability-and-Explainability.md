@@ -187,7 +187,7 @@ All numbers below are computed in [code/model_interpretability_and_explainabilit
 
 $y = 3x_1\,\operatorname{sign}(x_2) + \varepsilon$ with $x_1, x_2, x_3$ uniform on $[-1, 1]$, fit with histogram gradient boosting.
 
-- The partial dependence of the prediction on $x_1$ varies by only about 0.12 across its whole range: the PDP says $x_1$ barely matters.
+- The partial dependence of the prediction on $x_1$ varies by only about 0.12 between its 5th and 95th percentiles, the grid scikit-learn uses by default: the PDP says $x_1$ barely matters.
 - The ICE curves say the opposite: about 50 percent slope up with median slope about 2.9 (rows with $x_2 > 0$) and the rest slope down with median slope about -3.1, matching the true $\pm 3$.
 
 The figure above shows exactly this: the two bundles of ICE curves cancel in the average.

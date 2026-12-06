@@ -109,6 +109,9 @@ def example_2_cohorts(log: pd.DataFrame) -> pd.DataFrame:
     late = table.loc[14:20, 4].mean()
     print(f"ex2 mean week-4 retention cohorts 0-11={early:.3f} cohorts 14-20={late:.3f}")
     assert (round(early, 3), round(late, 3)) == (0.24, 0.318)
+    plateau_lift = late / early - 1
+    print(f"ex2 week-4 plateau lift after launch={plateau_lift:.1%}")
+    assert 0.30 < plateau_lift < 0.36
     assert [round(table.loc[c, 1], 3) for c in (0, 6, 14, 20)] == [0.537, 0.522, 0.573, 0.582]
     assert [round(table.loc[c, 4], 3) for c in (0, 6, 14, 20)] == [0.216, 0.21, 0.323, 0.32]
     assert raw[0].eq(1.0).all()  # everyone is active in their signup week
@@ -120,7 +123,10 @@ def example_2_cohorts(log: pd.DataFrame) -> pd.DataFrame:
     assert np.round(curve.loc[1:4].to_numpy(), 3).tolist() == [0.544, 0.333, 0.259, 0.246]
     later = np.round(curve.loc[5:12].to_numpy(), 3)
     assert later.min() == 0.237 and later.max() == 0.243
-    assert abs(curve.loc[12] - 0.25 * (1 - 0.7**7)) < 0.03  # core share x weekly activity
+    plateau_truth = 0.25 * (1 - 0.7**7)  # core share x chance of activity in a week
+    print(f"ex2 simulated plateau 0.25 * (1 - 0.7**7)={plateau_truth:.2f}")
+    assert round(plateau_truth, 2) == 0.23
+    assert abs(curve.loc[12] - plateau_truth) < 0.03
     return table
 
 
@@ -138,6 +144,9 @@ def example_3_retention_definitions(log: pd.DataFrame) -> None:
           f"unbounded={unbounded:.3f}")  # fmt: skip
     assert classic < window < unbounded
     assert (round(classic, 3), round(window, 3), round(unbounded, 3)) == (0.169, 0.545, 0.635)
+    spread = unbounded / classic
+    print(f"ex3 unbounded / classic={spread:.2f}")
+    assert 3.5 < spread < 4
 
 
 def example_4_stickiness(log: pd.DataFrame) -> None:

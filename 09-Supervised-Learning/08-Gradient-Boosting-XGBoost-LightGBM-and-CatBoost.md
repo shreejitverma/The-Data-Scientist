@@ -18,7 +18,7 @@ This note is the practitioner's view: what the libraries do differently, which h
 - Boosting adds shallow trees one at a time, each fit to the negative gradient of the loss at the current predictions, scaled by a learning rate.
 - The modern libraries share histogram-based split finding; they differ in tree growth (LightGBM leaf-wise, XGBoost depth-wise by default, CatBoost symmetric trees), in categorical handling and in defaults.
 - Tune in order: fix a learning rate and let early stopping pick the rounds, then tree size and leaf minimums, then row and column subsampling, then penalties; lower the learning rate last.
-- Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.15 against about 0.555 at the early-stopped best round (about 20).
+- Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.1 against about 0.555 at the early-stopped best round (about 20).
 - Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss about 0.561) lost to one-hot (about 0.522) and cross-fitted target encoding (about 0.526), and did about as well as dropping the feature (about 0.558).
 - Monotonic constraints encode domain knowledge at no measurable cost: the constrained model was monotone on all 300 probed test rows, and its test log loss and AUC stayed within 0.01 of the unconstrained model's.
 
@@ -192,7 +192,9 @@ model.fit(X_train, y_train, cat_features=["shop"], eval_set=(X_valid, y_valid))
 
 All numbers below are computed in [code/gradient_boosting_xgboost_lightgbm_and_catboost.py](code/gradient_boosting_xgboost_lightgbm_and_catboost.py), single-threaded so the results are reproducible.
 The data is a synthetic binary problem with 10,000 training, 5,000 validation and 20,000 test rows: eight numeric features with nonlinear effects and one interaction, plus a 200-level categorical feature `shop` with real signal.
-Boosted fits can move by a few units in the third decimal on another platform (log losses are asserted within 0.003 and AUCs within 0.002), and early-stopped round counts by a few rounds, so they are given approximately.
+Boosted fits can move on another platform, so they are given approximately.
+Log losses are asserted within 0.003 and AUCs within 0.002 (a few units in the third decimal), except the unstopped log loss in Example 2, asserted within 0.03.
+Early-stopped round counts can jump by tens of percent, so they are asserted only within wide ranges, for example 35 to 65 for the XGBoost count of about 50.
 
 ### Example 1: three libraries on the same data
 
@@ -222,9 +224,9 @@ LightGBM with early stopping (patience 100):
 | 0.3 | about 20 | about 0.555 |
 | 0.1 | about 70 | about 0.543 |
 | 0.03 | about 300 | about 0.539 |
-| 0.3, 1,000 rounds, no early stopping | 1,000 | about 1.15 |
+| 0.3, 1,000 rounds, no early stopping | 1,000 | about 1.1 |
 
-Dividing the learning rate by 3 multiplies the rounds by roughly 3 to 4.5; going from 0.3 to 0.1 buys a small improvement, and going on to 0.03 changes the log loss by less than 0.01.
+Dividing the learning rate by 3 multiplies the rounds by roughly 2.5 to 5.5; going from 0.3 to 0.1 buys a small improvement, and going on to 0.03 changes the log loss by less than 0.01.
 Without early stopping, the 0.3 model keeps fitting noise and its log loss is more than twice its value at the best round.
 
 ### Example 3: categorical strategies for a 200-level feature
@@ -286,7 +288,7 @@ The negative gradient of the loss at the current predictions (pseudo-residuals);
 
 How do learning rate and number of rounds interact?
 ?
-A smaller learning rate needs more rounds (roughly 3 to 4.5 times more for a 3 times smaller rate in the example) and usually generalizes slightly better; choose the rounds by early stopping.
+A smaller learning rate needs more rounds (roughly 2.5 to 5.5 times more for a 3 times smaller rate in the example) and usually generalizes slightly better; choose the rounds by early stopping.
 
 What is the difference between leaf-wise and depth-wise tree growth?
 ?

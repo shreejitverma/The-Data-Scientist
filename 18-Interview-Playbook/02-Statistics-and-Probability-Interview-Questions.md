@@ -84,7 +84,7 @@ What fraction of flags are fraud?
 > [!success]- Solution
 > Per 10,000 transactions: 50 frauds, of which 45 are flagged; 9,950 legitimate, of which 199 are flagged.
 > Precision $= 45/(45 + 199) = 0.1844$.
-> Bayes' rule in counts makes the point that a "98 percent accurate" model can still be wrong on four of every five flags; ask about the review capacity and the cost of each error type.
+> Bayes' rule in counts makes the point that this model, 98 percent accurate overall, is still wrong on about four of every five flags; ask about the review capacity and the cost of each error type.
 > Taught in [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md); the medical-test version is in The-Quant-Prep's [Probability Problem Set](https://github.com/shreejitverma/The-Quant-Prep/blob/main/01-Probability/15-Probability-Problem-Set.md).
 
 ### Problem 6: twenty metrics in one experiment
@@ -214,7 +214,7 @@ With uniform priors, what is the probability B has the higher rate?
 > [!success]- Solution
 > Posteriors are Beta(41, 461) and Beta(56, 446).
 > By Monte Carlo with 400,000 draws, $P(p_B > p_A) = 0.947$; the median relative lift is 0.369 with a 95 percent credible interval of $(-0.064, 1.022)$.
-> This answers the question the PM actually asked in Problem 1, but it is not a free pass: the interval is wide, the prior matters at small $n$, and a decision rule (expected loss) is still needed.
+> This answers the question the analyst in Problem 1 was really asking, but it is not a free pass: the interval is wide, the prior matters at small $n$, and a decision rule (expected loss) is still needed.
 > Taught in [Bayesian Data Analysis in Practice](../06-Statistics-for-Data-Science/11-Bayesian-Data-Analysis-in-Practice.md).
 
 ### Problem 17: is the coin fair?

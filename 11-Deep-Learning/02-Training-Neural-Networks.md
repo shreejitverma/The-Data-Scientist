@@ -16,7 +16,7 @@ This note covers the knobs that matter most in practice: the loss, the initial w
 ## TL;DR
 
 - Match the loss to the output: cross-entropy on logits for classification, squared error for well-behaved regression, Huber when outliers would dominate; a confidently wrong sigmoid output gets a 405 times larger gradient from cross-entropy than from squared error.
-- Initialize so activations neither explode nor vanish: Xavier ($\mathrm{Var}\,w = 2/(n_{in}+n_{out})$) for tanh, He ($\mathrm{Var}\,w = 2/n_{in}$) for ReLU; with the wrong scale, 20 ReLU layers multiply the signal by $10^{20}$ or $10^{-20}$.
+- Initialize so activations neither explode nor vanish: Xavier ($\mathrm{Var}\,w = 2/(n_{in}+n_{out})$) for tanh, He ($\mathrm{Var}\,w = 2/n_{in}$) for ReLU; with the wrong scale, 20 ReLU layers of width 256 leave activations with a standard deviation of about $8 \times 10^{20}$ or $8 \times 10^{-20}$.
 - The learning rate is the most important hyperparameter; warm it up, then decay it (cosine or one-cycle), and find its range with a short sweep.
 - Bigger batches give less noisy gradients (error falls like $1/\sqrt{B}$) but fewer updates per epoch; scale the learning rate with the batch size or you silently lose accuracy.
 - Clip gradients by global norm to survive rare spikes, and train in bfloat16 or float16 with loss scaling for speed and memory.
@@ -285,7 +285,7 @@ He: $\mathrm{Var}(w) = 2/n_{in}$, for ReLU, doubling to compensate for ReLU zero
 
 What happens to activations in a 20-layer ReLU network initialized with unit-variance weights at width 256?
 ?
-They explode: each layer multiplies the second moment by about $256/2 = 128$, giving activations of order $10^{20}$.
+They explode: each layer multiplies the second moment by about $256/2 = 128$, giving an activation standard deviation of about $8 \times 10^{20}$ after 20 layers.
 
 Why use learning-rate warmup?
 ?

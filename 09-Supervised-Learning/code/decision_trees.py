@@ -55,14 +55,23 @@ def example_2_regression_split() -> None:
         left, right = y[x <= t], y[x > t]
         sse = float(((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum())
         if best is None or sse < best[1]:
-            best = (t, sse, left.mean(), right.mean())
+            best = (
+                t,
+                sse,
+                left.mean(),
+                right.mean(),
+                float(((left - left.mean()) ** 2).sum()),
+                float(((right - right.mean()) ** 2).sum()),
+            )
     stump = DecisionTreeRegressor(max_depth=1).fit(x.reshape(-1, 1), y)
     t_sk = stump.tree_.threshold[0]
-    print(f"ex2 root SSE={total_sse:.1f}; best split x<={best[0]} SSE={best[1]:.1f}")
-    print(f"ex2 leaf means {best[2]:.2f} and {best[3]:.2f}; sklearn threshold={t_sk}")
+    print(f"ex2 root SSE={total_sse:.2f}; best split x<={best[0]} SSE={best[1]:.2f}")
+    print(f"ex2 leaf means {best[2]:.2f} and {best[3]:.2f}; leaf SSEs {best[4]} and {best[5]}")
+    print(f"ex2 sklearn threshold={t_sk}")
     assert y.mean() == 10.625
     assert round(total_sse, 2) == 197.88 and best[0] == 4.5 and best[1] == 7.75
     assert best[2] == 5.75 and best[3] == 15.5 and t_sk == 4.5
+    assert best[4] == 2.75 and best[5] == 5.0
 
 
 def example_3_cost_complexity_pruning() -> None:

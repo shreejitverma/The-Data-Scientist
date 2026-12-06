@@ -159,10 +159,10 @@ With only 10 training images per class (100 in total), mean over 3 seeds, each v
 
 | Training | Clean test accuracy | Shifted test accuracy |
 | :--- | ---: | ---: |
-| No augmentation | 0.92 | 0.58 |
-| Random one-pixel shifts | 0.88 | 0.80 |
+| No augmentation | 0.91 | 0.57 |
+| Random one-pixel shifts | 0.86 | 0.82 |
 
-The seed-to-seed standard deviation of clean accuracy is about 0.01 to 0.03 in both rows.
+The seed-to-seed standard deviation of clean accuracy is about 0.03 to 0.04 in both rows.
 
 On $8 \times 8$ digits that fill the frame, a one-pixel shift often pushes part of a stroke out of the image, so the augmented training set is harder than the clean test set and clean accuracy drops.
 Robustness to shifts rises sharply.
@@ -175,12 +175,12 @@ For each strategy the learning rate (0.003 or 0.01) is chosen by validation accu
 
 | Strategy | Validation accuracy | Test accuracy |
 | :--- | ---: | ---: |
-| From scratch | 0.86 | 0.83 |
-| Frozen pretrained features, new head | 0.63 | 0.55 |
-| Fine-tune all layers | 0.85 | 0.83 |
+| From scratch | 0.86 | 0.84 |
+| Frozen pretrained features, new head | 0.59 | 0.54 |
+| Fine-tune all layers | 0.84 | 0.82 |
 
-Frozen features from a narrow source (five digit classes) separate the new classes poorly: about 0.55.
-Fine-tuning all layers adapts them and reaches about 0.83, but training from scratch matches it within three points on both validation and test, so here the pretraining buys essentially nothing.
+Frozen features from a narrow source (five digit classes) separate the new classes poorly: about 0.54.
+Fine-tuning all layers adapts them and reaches about 0.82, but training from scratch matches it within five points on both validation and test, so here the pretraining buys essentially nothing.
 That is the honest lesson: ImageNet transfer works because its source is large and diverse, and a narrow source can give zero or negative transfer.
 Always compare against training from scratch and a linear probe, with the learning rate chosen on validation for each.
 

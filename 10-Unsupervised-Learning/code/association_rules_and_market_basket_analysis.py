@@ -122,7 +122,9 @@ def example_3_apriori() -> None:
     toy_freq, _ = apriori(TOY, 0.6)
     assert toy_freq == brute_force(TOY, 0.6, 3)
     print(f"ex3 toy at min support 0.6: {sorted(map(sorted, toy_freq))}")
-    assert len(toy_freq) == 8
+    toy_sizes = [sum(len(s) == k for s in toy_freq) for k in (1, 2)]
+    print(f"ex3 toy frequent itemsets: {toy_sizes[0]} items and {toy_sizes[1]} pairs")
+    assert len(toy_freq) == 8 and toy_sizes == [4, 4]
 
     baskets = synthetic_baskets()
     freq, stats = apriori(baskets, 0.02)

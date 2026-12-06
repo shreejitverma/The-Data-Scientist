@@ -187,8 +187,8 @@ Two gradient-boosting models on 3,000 training days, scored on 3,000 test days:
 
 | Model | Newsvendor cost per day | RMSE |
 | :--- | :--- | :--- |
-| Squared loss (forecasts the mean) | about 13.3 | about 9.6 |
-| Quantile loss at 0.75 | about 12.0 | about 10.7 |
+| Squared loss (forecasts the mean) | about 13 | about 10 |
+| Quantile loss at 0.75 | about 12 | about 11 |
 
 - The quantile model has a worse RMSE but about a 9 percent lower business cost, because RMSE is the wrong yardstick for this decision.
 - Its forecasts cover about 73 percent of actual demand, close to the 75 percent target.

@@ -143,7 +143,7 @@ if __name__ == "__main__":
     random_r2, spatial_r2 = example_6_spatial_cv()
 
     assert abs(hv["holdout_mean"] - 0.98) < 0.01 and abs(hv["holdout_sd"] - 0.013) < 0.002
-    assert abs(hv["holdout_min"] - 0.92) < 0.01 and hv["holdout_max"] > 0.99
+    assert abs(hv["holdout_min"] - 0.92) < 0.01 and hv["holdout_max"] == 1.0
     assert abs(hv["cv_mean"] - 0.98) < 0.01 and abs(hv["cv_sd"] - 0.0025) < 0.0005
     assert abs(hv["holdout_sd"] / hv["cv_sd"] - 5) < 1
     assert plain == [4, 4, 1, 4, 2, 3, 5, 3, 1, 3] and strat == [3] * 10

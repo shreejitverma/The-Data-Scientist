@@ -55,8 +55,12 @@ def example_2_choosing_k() -> None:
     best = int(ks[np.argmax(va)])
     for k, a, b in zip(ks, tr, va, strict=True):
         print(f"ex2 k={k:3d} train={a:.3f} cv={b:.3f}")
-    print(f"ex2 best k={best} sqrt(n_train)={np.sqrt(480):.0f}")
+    n_train = len(next(CV.split(X, y))[0])
+    print(f"ex2 best k={best} training fold rows={n_train} sqrt(n_train)={np.sqrt(n_train):.0f}")
     assert tr[0] == 1.0
+    assert n_train == 480 and round(np.sqrt(n_train)) == 22 and ks[4] < 22 < ks[5]
+    print(f"ex2 k={ks[-1]} is {ks[-1] / n_train:.0%} of a training fold")
+    assert round(100 * ks[-1] / n_train) == 42
     cols = [0, 1, 2, 4, 5, 7, 8, 9]
     tr_ref = [1.000, 0.916, 0.905, 0.871, 0.859, 0.820, 0.785, 0.671]
     va_ref = [0.828, 0.868, 0.865, 0.850, 0.850, 0.805, 0.773, 0.640]

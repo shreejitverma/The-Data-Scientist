@@ -195,7 +195,7 @@ Every policy and delay is scored on the same days, 60 to 359, so the rows differ
 | 30 days | Every 30 days | about 0.76 | 9 |
 | 30 days | Triggered | about 0.75 | 3 |
 
-Under steady drift a schedule wins on accuracy; the trigger gives up about a point for 70 percent fewer retrains, which is the right trade when each retrain needs a human review.
+Under steady drift a schedule wins on accuracy; the trigger gives up about a point for 70 percent fewer retrains (67 percent with a 30-day delay), which is the right trade when each retrain needs a human review.
 Label delay costs each retraining policy about a point, because every retrain fits data 30 days older.
 The frozen model scores exactly the same with or without delay: both versions fit days 0 to 29, so delay changes nothing it learns.
 

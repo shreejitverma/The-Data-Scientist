@@ -17,7 +17,7 @@ Done right, stacking is a reliable last few percent; done wrong, it is a textboo
 ## TL;DR
 
 - Voting averages predictions (soft voting averages probabilities); stacking learns how to combine them with a meta-learner.
-- The meta-learner must be trained on out-of-fold predictions: trained on in-sample predictions it trusted an overfit 1-NN model and its test log loss nearly doubled (about 0.40 against 0.21).
+- The meta-learner must be trained on out-of-fold predictions: trained on in-sample predictions it trusted an overfit 1-NN model and its test log loss nearly doubled (about 0.40 against about 0.21).
 - Blending uses a single holdout set instead of cross-validation: simpler and leak-free, but it trains the combiner on less data.
 - Averaging only helps when errors are not too correlated relative to the accuracy gap: averaging gradient boosting with a model whose MSE was about 3.3 times larger made things worse.
 - Stack strong, diverse models with a simple, constrained meta-learner (logistic or non-negative linear), and stop when validation gains fall within noise.
@@ -144,8 +144,8 @@ A logistic meta-learner trained on each kind of base prediction:
 
 | Meta-features | Weights (logistic, 1-NN, forest) | Test log loss | Test AUC |
 | :--- | :--- | ---: | ---: |
-| In-sample predictions | 1.2, 6.6, 4.7 | 0.40 | about 0.956 |
-| 5-fold out-of-fold predictions | 0.4, 0.8, 7.2 | 0.21 | about 0.966 |
+| In-sample predictions | about 1.2, 6.6, 4.7 | about 0.40 | about 0.956 |
+| 5-fold out-of-fold predictions | about 0.4, 0.8, 7.2 | about 0.21 | about 0.966 |
 
 On in-sample predictions, 1-NN looks perfect, so the meta-learner gives it the largest weight; at test time 1-NN is the worst model, and the stack's log loss is almost twice as bad.
 Out-of-fold predictions reveal 1-NN's real quality, and the meta-learner correctly leans on the forest.
@@ -194,7 +194,7 @@ Equal averages of pairs:
 The threshold column uses $k = \sqrt{\text{MSE}_b/\text{MSE}_a}$ in $\rho < (3 - k^2)/(2k)$, and every MSE of an average matches the formula above, plus the small squared mean error, exactly.
 Forest and extra trees are almost equally good but so correlated (about 0.93, just under the threshold of about 0.96) that averaging gains only about 0.06.
 kNN's errors are much less correlated with boosting's (about 0.57), but kNN is so much worse that averaging would need negative correlation to help.
-A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, on par with boosting's about 2.15, with weights of about boosting 0.87, extra trees 0.13, kNN 0.11, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
+A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, on par with boosting's about 2.15, with weights of about boosting 0.9, extra trees 0.1, kNN 0.1, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
 
 ## Pitfalls
 
@@ -227,7 +227,7 @@ In-sample predictions make overfit base models look perfect, so the meta-learner
 
 In the leaky-stack example, what happened to 1-NN's weight with out-of-fold predictions?
 ?
-It fell from about 6.6 to 0.8, and test log loss improved from about 0.40 to 0.21.
+It fell from about 6.6 to about 0.8, and test log loss improved from about 0.40 to about 0.21.
 
 What is blending?
 ?

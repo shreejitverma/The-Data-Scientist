@@ -96,6 +96,7 @@ def example_2_power_gain() -> None:
     assert round(a_raw, 3) == 0.385 and round(a_cuped, 3) == 0.646
     assert abs(p_raw - a_raw) < 0.035 and abs(p_cuped - a_cuped) < 0.035
     assert round(p_raw, 3) == 0.368 and round(p_cuped, 3) == 0.660
+    assert round(rho**2, 2) == 0.49
 
 
 def example_3_regression_equivalence() -> None:

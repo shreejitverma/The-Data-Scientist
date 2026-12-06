@@ -86,6 +86,9 @@ def example_2_bandwidth() -> dict[float, tuple[float, float, float]]:
     assert all(0.93 < se_ratio[h] < 0.95 for h in (0.1, 0.25, 0.5))
     assert out[1.0][0] > 2 * out[1.0][1]
     assert out[1.0][2] < 0.5 and out[0.1][2] > 0.91
+    sd_noise, coverage_noise = 1 / np.sqrt(2 * (500 - 1)), np.sqrt(0.95 * 0.05 / 500)
+    print(f"ex2 Monte Carlo error of 500 samples: sd {sd_noise:.1%}, coverage {coverage_noise:.3f}")
+    assert round(sd_noise, 2) == 0.03 and round(coverage_noise, 2) == 0.01
     want = {
         0.1: (-0.006, 0.233, 0.92),
         0.25: (0.003, 0.146, 0.926),

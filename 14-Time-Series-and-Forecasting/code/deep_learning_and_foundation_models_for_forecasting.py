@@ -144,12 +144,14 @@ def example_2_tokenization() -> None:
     print(f"ex2 max relative quantization error={rel_err:.4%}")
     assert len(centers) == 4094 and rel_err < 0.01
     assert round(edges[1] - edges[0], 5) == 0.00733 and round(rel_err, 4) == 0.0053
-    # PatchTST: patches of 16 with stride 8 over a lookback of 512.
-    n_patches = (512 - 16) // 8 + 1
-    print(f"ex2 PatchTST tokens for L=512, patch 16, stride 8: {n_patches}")
+    # PatchTST: pad S copies of the last value, then patches of 16 with stride 8 (Nie et al. 2023).
+    padded = np.concatenate([x, np.repeat(x[-1], 8)])
+    patches = np.lib.stride_tricks.sliding_window_view(padded, 16)[::8]
+    n_patches = len(patches)
+    print(f"ex2 PatchTST tokens for L=512, patch 16, stride 8, end padding 8: {n_patches}")
     print(f"ex2 attention pairs: point tokens {512**2:,} vs patches {n_patches**2:,} "
           f"({512**2 / n_patches**2:.0f}x fewer)")  # fmt: skip
-    assert n_patches == 63 and round(512**2 / n_patches**2) == 66
+    assert n_patches == (512 - 16) // 8 + 2 == 64 and 512**2 // n_patches**2 == 64
 
 
 if __name__ == "__main__":

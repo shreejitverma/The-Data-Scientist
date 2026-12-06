@@ -18,7 +18,7 @@ Together with growth accounting, they answer the three questions every product r
 - A **funnel** counts users who complete ordered steps within a time window; step conversion is the share of the previous step that continues; ordering and windowing change the numbers a lot.
 - A **cohort table** groups users by start period (rows) and shows the share active $k$ periods later (columns); read down a column to compare cohorts, along a row to see decay.
 - Healthy retention curves **flatten** to a plateau; the plateau level, not week-1 retention, determines long-run value.
-- Retention has several definitions (classic day-$N$, window, unbounded); they can differ by a factor of 4 on the same data, so name the one you use.
+- Retention has several definitions (classic day-$N$, window, unbounded); they can differ by a factor of almost 4 on the same data, so name the one you use.
 - **Growth accounting** splits each period's actives into new, retained and resurrected, minus churned; the quick ratio $(\text{new} + \text{resurrected})/\text{churned}$ says how efficiently the product grows.
 
 ## Learning objectives
@@ -164,7 +164,7 @@ An onboarding change in week 13 raises the core share from 25 to 35 percent.
 
 ![Weekly retention curves for four cohorts: they flatten, and post-launch cohorts settle higher](assets/cohort-retention-curves.png)
 
-Week-1 retention barely moved (0.52 to 0.58) while the plateau moved by a third; judging the launch by week-1 retention would have undersold it.
+Week-1 retention barely moved (0.52 to 0.58) while the plateau moved by about a third; judging the launch by week-1 retention would have undersold it.
 
 ### Example 3: three retention numbers from the same users
 

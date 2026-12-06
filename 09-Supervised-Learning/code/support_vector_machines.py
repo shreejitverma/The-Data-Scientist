@@ -34,7 +34,7 @@ def example_1_max_margin() -> None:
     assert np.allclose(w, [0.5, 0.5], atol=1e-3) and abs(b) < 1e-3
     assert abs(width - 2.828) < 0.001
     assert sorted(map(tuple, svm.support_vectors_.tolist())) == [(-1.0, -1.0), (1.0, 1.0)]
-    assert np.all(margins >= 1 - 1e-3)
+    assert np.allclose(margins, [1, 2, 2, 2, 1, 2, 2, 2], rtol=0, atol=1e-3)
 
 
 def example_2_hinge_vs_log() -> None:
@@ -100,7 +100,7 @@ def example_5_gamma() -> None:
 
 
 def example_6_svr_epsilon() -> None:
-    """SVR: points inside the epsilon tube cost nothing and are not support vectors."""
+    """SVR: at the optimum, points inside the epsilon tube cost nothing and are not SVs."""
     rng = np.random.default_rng(0)
     x = rng.uniform(0, 1, 200).reshape(-1, 1)
     y = np.sin(2 * np.pi * x[:, 0]) + 0.2 * rng.normal(size=200)
@@ -108,10 +108,16 @@ def example_6_svr_epsilon() -> None:
     for eps in (0.01, 0.1, 0.3, 0.5):
         m = SVR(C=10, gamma=10, epsilon=eps).fit(x, y)
         resid = np.abs(y - m.predict(x))
-        out[eps] = (len(m.support_), float(np.mean(resid < eps - 1e-6)))
+        inside = resid < eps - 1e-6
+        sv_inside = inside[m.support_]
+        gap = eps - resid[m.support_][sv_inside]
+        out[eps] = (len(m.support_), float(np.mean(inside)))
         print(
             f"ex6 epsilon={eps} support vectors={out[eps][0]} share inside tube={out[eps][1]:.2f}"
+            f" support vectors inside tube={int(sv_inside.sum())}"
+            f" max depth inside={gap.max(initial=0):.5f}"
         )
+        assert sv_inside.sum() <= 5 and gap.max(initial=0) < 1e-3
     svs, inside = np.array(list(out.values())).T
     assert np.allclose(svs, [192, 132, 27, 9], rtol=0, atol=3)
     assert np.allclose(inside, [0.05, 0.36, 0.88, 0.97], rtol=0, atol=0.02)

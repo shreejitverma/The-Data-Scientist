@@ -78,9 +78,9 @@ def generalized_esd(x: np.ndarray, max_outliers: int, alpha: float = 0.05) -> li
     """Rosner's generalized ESD test; returns indices declared outliers."""
     x = x.astype(float).copy()
     idx = np.arange(len(x))
+    n = len(x)
     removed, n_out = [], 0
     for i in range(1, max_outliers + 1):
-        n = len(x)
         dev = np.abs(x - x.mean())
         j = int(np.argmax(dev))
         r = dev[j] / x.std(ddof=1)

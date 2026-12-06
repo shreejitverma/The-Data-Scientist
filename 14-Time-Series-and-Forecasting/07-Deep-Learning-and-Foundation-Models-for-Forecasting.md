@@ -61,7 +61,7 @@ or a negative binomial for counts, or a set of quantiles trained with the pinbal
 
 **Patching.**
 Attention cost grows with the square of the number of tokens.
-PatchTST groups a lookback of $L$ points into patches of length $P$ with stride $S$, giving $\lfloor (L-P)/S \rfloor + 1$ tokens; each token carries local shape, and the transformer models how shapes relate across the window.
+PatchTST pads the end of a lookback of $L$ points with $S$ copies of its last value and groups it into patches of length $P$ with stride $S$, giving $\lfloor (L-P)/S \rfloor + 2$ tokens; each token carries local shape, and the transformer models how shapes relate across the window.
 The attention mechanics are in [Attention and Transformers](../11-Deep-Learning/07-Attention-and-Transformers.md).
 
 **Recurrent versus direct decoding.**
@@ -141,8 +141,8 @@ Always backtest a pretrained or global model on your own series, and keep the se
 A 512-point series around 500 is scaled by its mean absolute value and quantized Chronos-style into 4,094 uniform bins on $[-15, 15]$ (bin width 0.00733 in scaled units).
 Mapping tokens back to values loses at most 0.53 percent of any value: quantization is not the bottleneck.
 
-PatchTST-style patching of the same 512-point lookback with patch length 16 and stride 8 gives $\lfloor (512-16)/8 \rfloor + 1 = 63$ tokens.
-Attention then compares 3,969 token pairs instead of 262,144, a 66-fold reduction.
+PatchTST-style patching of the same 512-point lookback with patch length 16 and stride 8 (plus 8 padded points at the end) gives $\lfloor (512-16)/8 \rfloor + 2 = 64$ tokens.
+Attention then compares 4,096 token pairs instead of 262,144, a 64-fold reduction.
 
 ## Pitfalls
 
@@ -179,7 +179,7 @@ Multi-horizon forecasting with many static, known-future and observed covariates
 
 Why does PatchTST use patches instead of single time points as tokens?
 ?
-Patches carry local shape and cut the token count, so attention cost falls quadratically: 512 points with patch 16 and stride 8 become 63 tokens.
+Patches carry local shape and cut the token count, so attention cost falls quadratically: 512 points with patch 16 and stride 8 become 64 tokens.
 
 How does Chronos turn a series into tokens?
 ?

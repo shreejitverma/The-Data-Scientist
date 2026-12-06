@@ -164,7 +164,10 @@ Spend also depends on the score through a smooth cubic curve.
 Narrow bandwidths are nearly unbiased but noisy: the standard deviation at $h = 0.1$ is 2.26 times that at $h = 0.5$.
 At $h = 1$ the linear fit spans the whole curve, the bias is more than twice the standard deviation, and nominal 95 percent intervals cover the truth 39 percent of the time.
 Even the good bandwidths cover slightly less than 95 percent, and the small leftover bias is not why.
-The heteroskedasticity-robust (HC0 sandwich) standard error averages 5 to 7 percent below the actual spread of the estimates, because it is biased downward in finite samples and the observations nearest the cutoff, which the triangular kernel weights most, have high leverage.
+The heteroskedasticity-robust (HC0 sandwich) standard error averages 5 to 7 percent below the spread of the 500 estimates.
+Only a small part of that gap is real: HC0 is biased downward in finite samples, but with hundreds of observations in each window the bias is small.
+Most of it is Monte Carlo noise, because a standard deviation estimated from 500 samples is itself uncertain by about 3 percent, and a coverage rate by about 0.01.
+Every bandwidth reuses the same seed, so the rows share their draws and their errors point the same way instead of averaging out.
 
 ### Example 3: manipulation at the threshold
 
