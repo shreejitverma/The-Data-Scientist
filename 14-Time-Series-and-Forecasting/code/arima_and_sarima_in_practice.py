@@ -169,6 +169,7 @@ def example_4_exogenous() -> None:
     beta, se = with_x.params["x1"], with_x.bse["x1"]
     ols = sm.OLS(y, X).fit()
     print(f"ex4 promo effect SARIMAX={beta:.2f} (se {se:.2f}), true 25")
+    print(f"ex4 AR(1) coefficient phi={with_x.params['ar.L1']:.2f}, true 0.7")
     print(f"ex4 OLS ignoring autocorrelation={ols.params.iloc[1]:.2f} (se {ols.bse.iloc[1]:.2f})")
     assert abs(beta - 25) < 2 * se
     gain = 1 - se / ols.bse.iloc[1]

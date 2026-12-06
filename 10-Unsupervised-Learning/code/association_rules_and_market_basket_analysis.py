@@ -108,7 +108,7 @@ def example_1_rule_metrics() -> None:
 
 
 def example_2_confidence_trap() -> None:
-    """Brin, Motwani and Silverstein's tea and coffee: 1,000 customers."""
+    """A variant of Brin, Motwani and Silverstein's tea and coffee: 1,000 customers."""
     tea, both, coffee, n = 200, 150, 900, 1000
     conf = both / tea
     lift = conf / (coffee / n)

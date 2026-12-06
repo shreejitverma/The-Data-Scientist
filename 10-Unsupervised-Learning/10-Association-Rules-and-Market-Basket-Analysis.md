@@ -151,7 +151,7 @@ Adding milk to the antecedent makes the rule weaker on every metric.
 
 ### Example 2: high confidence, negative association
 
-Brin, Motwani and Silverstein's example: of 1,000 customers, 200 drink tea, 900 drink coffee, and 150 drink both.
+A variant of Brin, Motwani and Silverstein's tea and coffee example: of 1,000 customers, 200 drink tea, 900 drink coffee, and 150 drink both.
 
 - $\text{conf}(\text{tea} \Rightarrow \text{coffee}) = 150/200 = 0.75$, which sounds like a strong rule.
 - But $P(\text{coffee}) = 0.90$, so lift $= 0.75/0.90 \approx 0.83$: tea drinkers are less likely than average to drink coffee.

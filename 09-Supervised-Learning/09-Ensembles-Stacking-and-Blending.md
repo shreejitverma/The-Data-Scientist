@@ -166,7 +166,7 @@ Five diverse base models, each evaluated on the same test set:
 | Blending (80/20 holdout) | about 0.194 | about 0.971 |
 
 Soft voting is worse than the best single model: equal weights let the weak logistic and kNN models dilute the strong ones.
-Stacking learns weights (about logistic -1.7, kNN 1.5, SVM 3.3, forest 2.4, boosting 2.0 on the probabilities) and beats every base model on log loss, cutting it by about 9 percent relative to boosting alone, while matching the best base AUC.
+Stacking learns weights (about logistic -1.7, kNN 1.5, SVM 3.3, forest 2.4, boosting 2.0 on the probabilities) and beats every base model on log loss, cutting it by 6 to 12 percent relative to boosting alone, while matching the best base AUC.
 Blending captures most of that gain with a single holdout.
 The negative weight on logistic regression is the meta-learner subtracting a component the other models share; it worked here, but with less data a non-negative constraint is the safer choice.
 

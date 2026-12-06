@@ -6,6 +6,7 @@ Run from this folder: python regression_metrics.py
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import norm
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import HuberRegressor, LinearRegression
 from sklearn.metrics import (
@@ -175,8 +176,13 @@ def example_6_huber() -> dict[str, float]:
         "ols_slope": float(ols.coef_[0]),
         "huber_slope": float(hub.coef_[0]),
     }
+    k = 1.35
+    inside = 2 * norm.cdf(k) - 1
+    psi_sq = inside - 2 * k * norm.pdf(k) + 2 * k**2 * norm.sf(k)
+    out["efficiency"] = float(inside**2 / psi_sq)
     print(f"ex6 gross outliers={n_outliers}")
     print(f"ex6 true slope 2.0: OLS={out['ols_slope']:.3f} Huber={out['huber_slope']:.3f}")
+    print(f"ex6 Huber k=1.35 asymptotic efficiency at the normal={out['efficiency']:.2f}")
     return out
 
 
@@ -237,6 +243,7 @@ if __name__ == "__main__":
     assert np.allclose([e5["rmse_mean"], e5["rmse_q"]], [9.6, 10.7], rtol=0.02)
     assert e6["n_outliers"] == 11
     assert abs(e6["ols_slope"] - 2.281) < 0.001 and abs(e6["huber_slope"] - 2.0) < 0.01
+    assert round(e6["efficiency"], 2) == 0.95
     assert abs(e7["corr_abs_resid_fitted"] - 0.493) < 0.001
     assert np.allclose([e7["sd_low"], e7["sd_high"]], [0.99, 4.47], rtol=0, atol=0.01)
     saving = 1 - e5["cost_quantile_model"] / e5["cost_mean_model"]

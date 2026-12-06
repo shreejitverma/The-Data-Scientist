@@ -104,7 +104,7 @@ A schedule then varies $\eta$ over training:
 - **Cosine decay** (Loshchilov and Hutter 2017): after warmup, $\eta_t = \tfrac12 \eta_{max}\left(1 + \cos(\pi\, t/T)\right)$.
   Large steps early explore, small steps late settle into a minimum.
 - **Step decay**: divide $\eta$ by 10 at fixed epochs; the classic ResNet recipe.
-- **One-cycle** (Smith and Topin 2019): ramp from $\eta_{max}/25$ up to $\eta_{max}$ over 30 percent of training, then anneal far below the start; it often reaches a given accuracy in fewer epochs.
+- **One-cycle** (Smith and Topin 2019): with PyTorch's `OneCycleLR` defaults, ramp from $\eta_{max}/25$ up to $\eta_{max}$ over 30 percent of training, then anneal far below the start; it often reaches a given accuracy in fewer epochs.
 
 ![Linear warmup with cosine decay, and the one-cycle schedule](assets/learning-rate-schedules.png)
 

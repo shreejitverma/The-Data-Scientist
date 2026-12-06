@@ -120,7 +120,7 @@ L_\delta(e) = \begin{cases} \tfrac12 e^2 & \lvert e\rvert \le \delta \\ \delta\l
 $$
 
 Small residuals are treated as in least squares (efficient under Gaussian noise); large ones grow only linearly, so outliers cannot drag the fit far.
-`HuberRegressor(epsilon=1.35)` scales $\delta$ to the residual spread, which gives 95 percent of OLS efficiency under Gaussian noise.
+`HuberRegressor(epsilon=1.35)` scales $\delta$ to the residual spread, which gives 95 percent of OLS efficiency under Gaussian noise: the asymptotic efficiency $P(\lvert Z\rvert \le k)^2 / E[\psi_k(Z)^2]$ at $k = 1.35$ is 0.95.
 Gradient boosting offers `loss="huber"` (scikit-learn's `GradientBoostingRegressor`) and `objective="huber"` (LightGBM).
 
 ### Residual analysis

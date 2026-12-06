@@ -242,7 +242,7 @@ scikit-learn `HistGradientBoostingClassifier` with identical settings and only t
 | Category dropped | about 0.558 | about 0.786 |
 
 The category carries real signal: one-hot encoding it improves log loss by about 0.04 over dropping it.
-Native splits sort the 200 levels by gradient at each node and can carve out partitions that fit noise when each level has only about 50 rows; here their log loss was about the same as dropping the feature, although their ranking (AUC) was better.
+Native splits sort the 200 levels by gradient at each node and can carve out partitions that fit noise when each level has only about 40 rows (8,000 training rows after the 20 percent early-stopping holdout, over 200 levels); here their log loss was about the same as dropping the feature, although their ranking (AUC) was better.
 One-hot and cross-fitted target encoding (which compresses each level into one smoothed number estimated on other folds) were the best two, within about 0.005 of each other.
 The lesson is not that native handling is bad (LightGBM's smoothed native splits did well in Example 1), but that categorical strategy is a hyperparameter to validate.
 

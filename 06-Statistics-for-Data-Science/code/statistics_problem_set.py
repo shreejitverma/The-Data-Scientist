@@ -78,6 +78,9 @@ def p06_welch_from_summary() -> None:
     record("p06 Welch t", round(res.statistic, 2))
     record("p06 Welch p", round(res.pvalue, 3))
     record("p06 Student p", round(res_student.pvalue, 4))
+    ratio = res.pvalue / res_student.pvalue
+    print(f"p06 Welch p / Student p = {ratio:.1f}")
+    assert ratio > 10
 
 
 def p07_two_proportions() -> None:
@@ -219,7 +222,6 @@ def checks_of_prose_claims() -> None:
     assert round(1 / stats.poisson.sf(9, 3.0) / 365, 1) == 2.5
     assert round(1 / stats.nbinom.sf(9, 2.0, 0.4)) == 33
     assert round((1.96 * 40 / 2) ** 2, 1) == 1536.6
-    assert round(0.033 / 0.002) == 16
     assert stats.contingency.expected_freq([[9, 1], [3, 7]]).min() == 4.0
     odds = [0.25 * 1.5**k for k in range(4)]
     probs = [o / (1 + o) for o in odds]

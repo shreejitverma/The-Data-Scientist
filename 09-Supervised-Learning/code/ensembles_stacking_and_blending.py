@@ -135,7 +135,9 @@ def example_2_stacking_vs_voting() -> None:
     assert res["soft vote"][0] > min(ll for ll, _ in bases_only) + 0.01  # voting dilutes
     assert res["stacking"][0] < min(ll for ll, _ in bases_only)  # stacking beats every base
     assert res["stacking"][1] > max(auc for _, auc in bases_only) - 0.004
-    assert 0.06 < 1 - res["stacking"][0] / res["boosting"][0] < 0.12  # about 9 percent
+    cut = 1 - res["stacking"][0] / res["boosting"][0]
+    print(f"ex2 stacking log-loss cut relative to boosting={cut:.1%}")
+    assert 0.06 < cut < 0.12
 
     # Blending: fit bases on 80 percent, meta-learner on a 20 percent holdout.
     X_a, X_h, y_a, y_h = train_test_split(X_tr, y_tr, test_size=0.2, stratify=y_tr, random_state=1)

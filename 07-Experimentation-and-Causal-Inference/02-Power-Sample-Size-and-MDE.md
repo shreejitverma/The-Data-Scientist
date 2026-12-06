@@ -162,7 +162,7 @@ Baseline conversion is 10 percent; the team wants to detect a 5 percent relative
 Minutes of use per user have mean 10 and standard deviation 8, and are right-skewed.
 To detect a $+0.2$ minute shift (2 percent), the formula gives $n = 2 \cdot 8^2 (1.95996 + 0.84162)^2 / 0.2^2 = $ **25,117 per arm**, and `tt_ind_solve_power` agrees.
 Rounding the multiplier to 2.80 first would give 25,088, so keep the unrounded quantiles when computing $n$.
-Simulating 1,000 experiments with gamma-distributed minutes and a Welch $t$ test gives 79.5 percent power.
+Simulating 1,000 experiments with gamma-distributed minutes and a $z$ test on the Welch (unequal-variance) statistic gives 79.5 percent power.
 At this sample size the central limit theorem has made the mean nearly normal, so the formula holds despite the skew; for much heavier tails (revenue with whales), check by simulation and consider capping or a log transform.
 
 ### Example 3: duration and the MDE

@@ -156,7 +156,8 @@ def example_2_balance() -> None:
     assert [round(v, 2) for v in before.values()] == [0.70, 0.58, 0.28]
     assert np.allclose(list(after.values()), [-0.014, 0.012, -0.011], rtol=0, atol=1e-3)
     assert abs(ess[1] - 6_261) < 1 and abs(ess[0] - 5_486) < 1
-    assert int(t.sum()) == 9_258
+    print(f"ex2 arm sizes: treated={int(t.sum()):,} control={int((1 - t).sum()):,}")
+    assert int(t.sum()) == 9_258 and int((1 - t).sum()) == 10_742
 
 
 def example_3_coverage_and_overlap() -> None:

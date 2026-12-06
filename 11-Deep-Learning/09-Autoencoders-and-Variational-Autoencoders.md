@@ -15,7 +15,7 @@ A variational autoencoder turns that idea into a probabilistic generative model 
 
 ## TL;DR
 
-- An undercomplete autoencoder squeezes the input through a bottleneck; with linear layers and squared error it learns the PCA subspace (test MSE about 0.053 versus PCA's 0.0528 on digits), and nonlinear layers beat PCA (about 0.036).
+- An undercomplete autoencoder squeezes the input through a bottleneck; with linear layers and squared error it learns the PCA subspace (test MSE about 0.053 on digits, the same as PCA's), and nonlinear layers beat PCA (about 0.036).
 - Denoising autoencoders reconstruct clean inputs from corrupted ones, and sparse autoencoders penalize code activity; both prevent an overcomplete autoencoder from learning the identity.
 - A VAE has an encoder $q_\phi(z \mid x)$, a decoder $p_\theta(x \mid z)$ and a prior $p(z) = \mathcal N(0, I)$, and maximizes $\mathrm{ELBO} = \mathbb{E}_q[\log p_\theta(x \mid z)] - \mathrm{KL}(q_\phi(z\mid x) \,\Vert\, p(z)) \le \log p_\theta(x)$.
 - The reparameterization trick writes $z = \mu + \sigma \odot \epsilon$ with $\epsilon \sim \mathcal N(0, I)$ so gradients flow through the sampling; its gradient estimates had variance 1.01 against 21.9 for the score-function estimator in the example.
@@ -138,7 +138,7 @@ With a 2-dimensional code, test reconstruction MSE:
 
 | Model | Test MSE |
 | :--- | :--- |
-| PCA, 2 components | 0.0528 |
+| PCA, 2 components | about 0.053 |
 | Linear autoencoder 64-2-64 | about 0.053 |
 | Nonlinear autoencoder 64-128-2-128-64 | about 0.036 |
 
@@ -146,8 +146,8 @@ The linear autoencoder converges to the PCA optimum; the nonlinear one uses the 
 
 ### Example 2: denoising
 
-Gaussian noise with $\sigma = 0.3$ gives an MSE of 0.0908 against the clean test images (the noise variance, 0.09).
-Clipping to $[0, 1]$ brings it to 0.0518; a denoising autoencoder trained to map noisy to clean images brings it to about 0.019, by projecting each noisy image back onto the set of plausible digits.
+Gaussian noise with $\sigma = 0.3$ gives an MSE of about 0.091 against the clean test images (the noise variance, 0.09).
+Clipping to $[0, 1]$ brings it to about 0.052; a denoising autoencoder trained to map noisy to clean images brings it to about 0.019, by projecting each noisy image back onto the set of plausible digits.
 
 ### Example 3: sparsity in an overcomplete code
 

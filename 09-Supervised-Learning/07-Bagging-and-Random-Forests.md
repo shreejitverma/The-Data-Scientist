@@ -125,7 +125,8 @@ Limits:
 ## Worked examples
 
 All numbers below are computed in [code/bagging_and_random_forests.py](code/bagging_and_random_forests.py).
-Tree fits can differ slightly between platforms, so the code asserts them within 2 to 3 percent and the note quotes them with "about" at that precision.
+Tree fits can differ slightly between platforms, so the code asserts variances, MSEs and accuracies within 1 to 3 percent, the tree correlations $\rho$ within 0.015 and the small ensemble variances within 0.04.
+The note quotes them with "about" at that precision, and gives $\rho$ as the asserted range.
 
 ### Example 1: checking the variance formula
 
@@ -135,14 +136,14 @@ At 200 fixed test points, measure $\sigma^2$ (variance of one tree's prediction 
 
 | Ensemble | Single-tree $\sigma^2$ | $\rho$ | Formula $\rho\sigma^2 + (1-\rho)\sigma^2/50$ | Measured ensemble variance | MSE of one tree | MSE of ensemble |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bagging | about 9.3 | about 0.09 | about 1.0 | about 1.2 | about 13 | about 5.0 |
-| Forest, $m = 0.33p$ | about 14.3 | about 0.04 | about 0.8 | about 0.8 | about 19 | about 5.6 |
+| Bagging | about 9.3 | 0.075 to 0.105 | about 1.0 | about 1.2 | about 13 | about 5.0 |
+| Forest, $m = 0.33p$ | about 14.3 | 0.025 to 0.055 | about 0.8 | about 0.8 | about 19 | about 5.6 |
 
 What the table shows:
 
 - The formula predicts the measured variance closely (within 15 percent for bagging, within 5 percent for the forest).
 - Averaging cuts the variance by a factor of about 8 for bagging and about 18 for the forest.
-- Random feature subsets halved $\rho$, but made each tree much weaker ($\sigma^2$ and error up), so on this problem, where half the features are noise, the forest's lower variance did not pay for its extra bias: about 5.6 against about 5.0.
+- Random feature subsets cut $\rho$ by at least 40 percent, but made each tree much weaker ($\sigma^2$ and error up), so on this problem, where half the features are noise, the forest's lower variance did not pay for its extra bias: about 5.6 against about 5.0.
 
 Decorrelation is a trade, not a free lunch, which is why `max_features` must be tuned.
 

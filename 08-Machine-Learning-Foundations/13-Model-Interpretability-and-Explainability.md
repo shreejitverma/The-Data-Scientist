@@ -20,7 +20,8 @@ Each method answers one of them under specific assumptions, and the most common 
 - Partial dependence plots average the prediction over the data while varying one feature; they hide interactions, which individual conditional expectation (ICE) curves reveal.
 - SHAP values are Shapley values of a prediction: they add up exactly to the prediction minus the average prediction; TreeSHAP computes them exactly and fast for tree ensembles.
 - LIME fits a weighted linear surrogate around one point; counterfactuals find the smallest input change that flips the decision.
-- Correlated features break most methods: permutation and marginal PDP evaluate impossible feature combinations, and credit is split or shifted between correlated inputs. Explanations describe the model, not causation.
+- Correlated features break most methods: permutation and marginal PDP evaluate impossible feature combinations, and credit is split or shifted between correlated inputs.
+  Explanations describe the model, not causation.
 
 ## Learning objectives
 
@@ -194,7 +195,7 @@ The figure above shows exactly this: the two bundles of ICE curves cancel in the
 
 ### Example 3: exact Shapley values
 
-A linear model on 4 features with nonzero means, explained at $x = (1, 0, 0, 3)$ against a 200-row background, by enumerating all coalitions:
+A linear model on 4 features, three of them with nonzero means, explained at $x = (1, 0, 0, 3)$ against a 200-row background, by enumerating all coalitions:
 
 - Shapley values: 1.519, 1.884, 0.495, 0.005.
 - Closed form $w_i(x_i - \bar x_i)$: identical to machine precision.

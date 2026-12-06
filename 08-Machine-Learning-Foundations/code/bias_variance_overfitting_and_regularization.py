@@ -117,7 +117,7 @@ def example_4_ridge_path() -> dict[float, float]:
     return out
 
 
-def example_5_early_stopping() -> tuple[int, float, float]:
+def example_5_early_stopping() -> tuple[int, float, float, int, float]:
     """Gradient boosting: validation error versus number of trees."""
     rng = np.random.default_rng(3)
     X, y = sample(400, rng)

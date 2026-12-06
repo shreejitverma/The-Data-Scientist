@@ -101,7 +101,7 @@ scikit-learn's default solver is coordinate descent (`solver="cd"`), which is us
 ### Choosing the rank
 
 Training reconstruction error falls monotonically with rank, so it cannot choose $k$.
-Use held-out entries instead (Owen and Perry 2009):
+Use held-out entries instead, in the spirit of Owen and Perry's bi-cross-validation (2009), which holds out blocks of rows and columns rather than scattered cells:
 
 ```mermaid
 flowchart LR

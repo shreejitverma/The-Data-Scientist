@@ -121,20 +121,20 @@ def example_3_conformal_under_drift() -> None:
     for t in range(1, n):
         e[t] = 0.5 * e[t - 1] + sigma[t] * rng.normal()
     resid = e[1:] - 0.5 * e[:-1]  # one-step errors of the true AR(1) forecast
-    fixed_q = np.quantile(np.abs(resid[:500]), 0.9)
+    fixed_q = conformal_quantile(np.abs(resid[:500]))
     window = 250
     cover_fixed, cover_roll = [], []
     for t in range(1_000, n - 1):
         cover_fixed.append(abs(resid[t]) <= fixed_q)
-        roll_q = np.quantile(np.abs(resid[t - window : t]), 0.9)
+        roll_q = conformal_quantile(np.abs(resid[t - window : t]))
         cover_roll.append(abs(resid[t]) <= roll_q)
     cf, cr = np.array(cover_fixed), np.array(cover_roll)
     print(f"ex3 after the jump: fixed calibration coverage={cf.mean():.3f}")
     print(f"ex3 rolling 250-step calibration coverage={cr.mean():.3f}")
     print(f"ex3 rolling calibration, last 500 steps={cr[-500:].mean():.3f}")
     assert cf.mean() < 0.65 and abs(cr[-500:].mean() - 0.9) < 0.03
-    assert (round(cf.mean(), 3), round(cr.mean(), 3)) == (0.622, 0.874)
-    assert round(cr[-500:].mean(), 3) == 0.9
+    assert (round(cf.mean(), 3), round(cr.mean(), 3)) == (0.623, 0.880)
+    assert round(cr[-500:].mean(), 3) == 0.904
 
 
 # Hierarchy: total = A + B, A = A1 + A2, B = B1 + B2. Rows of S map bottom to all nodes.

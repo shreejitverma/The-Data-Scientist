@@ -155,7 +155,7 @@ Simulated standardized residuals, one-sided detectors:
 
 | Detector | ARL when in control | ARL after a 1-sigma shift |
 | :--- | ---: | ---: |
-| CUSUM, $k = 0.5$, $h = 5$ (20,000 runs) | 934 | 10.5 |
+| CUSUM, $k = 0.5$, $h = 5$ (20,000 and 2,000 runs) | 934 | 10.5 |
 | Shewhart, alert above 3 sigma (exact) | 741 | 44.0 |
 
 CUSUM has fewer false alarms and detects a 1-sigma shift four times faster, matching the one-sided values of about 930 and 10.4 implied by Montgomery's two-sided table.

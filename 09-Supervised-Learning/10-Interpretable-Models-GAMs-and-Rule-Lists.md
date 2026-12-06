@@ -168,10 +168,10 @@ Compare each fitted curve (centered) with the true one at the test points:
 
 | Feature | True shape | RMSE, mini-EBM | RMSE, spline GAM |
 | :--- | :--- | ---: | ---: |
-| $x_0$ | $\sin(2x)$ | about 0.13 | 0.053 |
-| $x_1$ | $0.5x^2$ | about 0.16 | 0.067 |
-| $x_2$ | step at 0.5 | about 0.12 | 0.223 |
-| $x_3$ | $0.8x$ | about 0.13 | 0.034 |
+| $x_0$ | $\sin(2x)$ | about 0.13 | about 0.053 |
+| $x_1$ | $0.5x^2$ | about 0.16 | about 0.067 |
+| $x_2$ | step at 0.5 | about 0.12 | about 0.223 |
+| $x_3$ | $0.8x$ | about 0.13 | about 0.034 |
 
 Splines recover smooth shapes better; trees recover the jump better.
 Real EBMs bag many runs and use a much smaller learning rate, which smooths their step-shaped curves.

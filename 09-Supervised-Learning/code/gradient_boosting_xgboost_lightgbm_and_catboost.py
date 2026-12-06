@@ -216,6 +216,9 @@ def example_3_categoricals() -> None:
     others = ["native categorical", "integer codes as numeric", "category dropped"]
     assert max(onehot_ll, target_ll) < min(got[k][0] for k in others)
     assert abs(onehot_ll - target_ll) < 0.006  # the best two, close together
+    rows_per_level = (1 - common["validation_fraction"]) * len(X_tr) / N_LEVELS
+    print(f"ex3 boosting rows per category level={rows_per_level:g}")
+    assert len(X_tr) == 10_000 and rows_per_level == 40.0
 
 
 def example_4_monotonic_constraint() -> None:

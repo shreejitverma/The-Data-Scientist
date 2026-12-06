@@ -33,7 +33,6 @@ def example_1_optimal_discriminator() -> None:
         print(f"ex1 p_g=N({mu:.0f},1): V(D*,G)={v:.4f} JSD={jsd:.4f}")
         assert abs(v - (-math.log(4) + 2 * jsd)) < 1e-6
     assert round(rows[0.0][0], 4) == -1.3863 and rows[0.0][1] < 1e-9
-    assert rows[3.0][1] < math.log(2)
     assert round(rows[1.0][1], 4) == 0.1114 and round(rows[3.0][1], 4) == 0.5268
     assert round(rows[1.0][0], 4) == -1.1635 and round(rows[3.0][0], 4) == -0.3327
 

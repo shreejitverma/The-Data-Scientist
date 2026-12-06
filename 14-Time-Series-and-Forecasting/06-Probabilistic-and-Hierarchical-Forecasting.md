@@ -144,8 +144,8 @@ The models are fitted, so coverages are about the values shown (within 0.015) an
 
 One-step forecast errors of an AR(1) whose noise standard deviation doubles halfway through 2,000 steps.
 
-- Calibrating once on the first 500 errors and keeping that width: coverage after the jump is 62.2 percent for a nominal 90.
-- Recalibrating on the last 250 errors at every step: 87.4 percent over the whole post-jump period, and 90.0 percent over its last 500 steps once the window has refilled.
+- Calibrating once on the first 500 errors and keeping that width: coverage after the jump is 62.3 percent for a nominal 90.
+- Recalibrating on the last 250 errors at every step: 88.0 percent over the whole post-jump period, and 90.4 percent over its last 500 steps once the window has refilled.
 
 ### Example 4: reconciling a small hierarchy
 
