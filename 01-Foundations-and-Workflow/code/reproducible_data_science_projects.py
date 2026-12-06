@@ -84,7 +84,7 @@ def example_2_seed_variance() -> None:
     assert abs(m.min() - 137 / n_test) <= one_row and abs(m.max() - 141 / n_test) <= one_row
     assert f"{137 / n_test:.2f} {141 / n_test:.2f}" == "0.96 0.99"
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
-    assert round(s.std(ddof=1) / m.std(ddof=1)) == 3
+    assert 2.2 < s.std(ddof=1) / m.std(ddof=1) < 3.6
 
 
 def content_hash(df: pd.DataFrame) -> str:

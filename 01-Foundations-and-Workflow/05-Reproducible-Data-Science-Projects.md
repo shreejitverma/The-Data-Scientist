@@ -177,7 +177,7 @@ A random forest (50 trees) on the scikit-learn breast cancer dataset, 569 rows, 
 | Train-test split seed, model seed fixed | 0.955 | 0.019 | about 0.916 to 0.986 (131 to 141 of 143 rows, each within one row) |
 | Model seed, split fixed | 0.970 | 0.007 | about 0.96 to 0.99 |
 
-The split seed alone moves accuracy by about 7 points (about 10 of 143 test rows), almost three times the spread from the model's own randomness.
+The split seed alone moves accuracy by about 7 points (about 10 of 143 test rows), roughly three times (between 2.2 and 3.6 times) the spread from the model's own randomness.
 A comparison between two models that differ by 1 or 2 points on one split is noise; use cross-validation and report the spread ([cross-validation](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md)).
 Fixed seeds are not the whole story either: with every seed fixed, the model-seed mean differs in the fourth decimal between macOS and Linux, because the order in which floating-point sums are taken depends on the platform's compiled kernels.
 That is why the example asserts the means and standard deviations within a tolerance, asserts the model-seed range within one test row and quotes it at two decimals, and asserts the split-seed extremes within one test row of 131 and 141 correct rows.
@@ -249,7 +249,7 @@ String hashing is randomized per process unless `PYTHONHASHSEED` is fixed, and s
 
 In the worked example, how much did the train-test split seed alone move accuracy?
 ?
-From about 0.916 to about 0.986, a range of about 7 points, about three times the spread caused by the model's own random seed.
+From about 0.916 to about 0.986, a range of about 7 points, roughly three times (between 2.2 and 3.6 times) the spread caused by the model's own random seed.
 
 ## Connections
 
