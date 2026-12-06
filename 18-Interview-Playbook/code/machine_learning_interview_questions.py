@@ -120,7 +120,8 @@ def p08_calibration() -> None:
     print(f"p08 naive Bayes Brier={b_nb:.3f} AUC={a_nb:.3f}")
     print(f"p08 isotonic-calibrated Brier={b_cal:.3f} AUC={a_cal:.3f}")
     assert near(b_nb, 0.088, 0.001) and near(b_cal, 0.081, 0.001) and b_cal < b_nb - 0.004
-    assert near(a_nb, 0.953, 0.003) and near(a_cal, a_nb, 0.002), "calibration keeps the ranking"
+    assert near(a_nb, 0.953, 0.003) and near(a_cal, 0.953, 0.003)
+    assert near(a_cal, a_nb, 0.002), "calibration roughly keeps the ranking"
 
 
 def p09_odds_ratio() -> None:

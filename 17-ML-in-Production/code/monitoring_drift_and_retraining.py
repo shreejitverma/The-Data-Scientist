@@ -110,7 +110,7 @@ def example_2_psi_thresholds() -> None:
             f"PSI for 0.15 sd shift={psi(reference, shifted):.4f}"
         )
         got = (np.mean(null), p99, psi(reference, shifted))
-        assert np.allclose(got, expected[n], rtol=0, atol=1e-4)
+        assert tuple(round(float(v), 4) for v in got) == expected[n]
         theory = 9 / n
         print(f"ex2 n={n:5d} (B-1)/n={theory:.4f}")
         assert abs(np.mean(null) - theory) / theory < 0.05, "null mean ~ (B-1)/n"

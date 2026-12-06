@@ -155,7 +155,7 @@ ets.get_prediction(start=test.index[0], end=test.index[-1]).summary_frame(alpha=
 ## Worked examples
 
 All numbers below are computed in [code/decomposition_and_exponential_smoothing.py](code/decomposition_and_exponential_smoothing.py).
-Examples 2 to 4 use a simulated 12-year monthly series: a trend growing 0.8 percent a month, a multiplicative seasonal shape of about $\pm 20$ percent, and 3 percent multiplicative noise.
+Examples 2 to 4 use a simulated 12-year monthly series: a trend growing 0.8 percent a month, a multiplicative seasonal factor running from 0.72 to 1.14 (28 percent below to 14 percent above the trend), and 3 percent multiplicative noise.
 
 ### Example 1: SES by hand
 

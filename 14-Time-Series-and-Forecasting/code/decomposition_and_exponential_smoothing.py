@@ -62,6 +62,10 @@ def monthly_series(seed: int = 0, outliers: bool = True) -> tuple[pd.Series, pd.
 def example_2_classical_vs_stl() -> None:
     """Seasonal factors from classical decomposition versus robust STL, against the truth."""
     y, season = monthly_series()
+    lo, hi = round(float(season.min()), 2), round(float(season.max()), 2)
+    below, above = round(100 * (1 - lo)), round(100 * (hi - 1))
+    print(f"ex2 seasonal factor runs from {lo} to {hi}: {below}% below to {above}% above trend")
+    assert (lo, hi) == (0.72, 1.14) and (below, above) == (28, 14)
     log_y = np.log(y)
     true_seasonal = np.log(season) - np.log(season).iloc[:12].mean()
 
@@ -88,7 +92,7 @@ def example_2_classical_vs_stl() -> None:
     assert np.allclose([e_classical, e_plain, e_stl], [0.0226, 0.0368, 0.0157], atol=1e-4)
     assert missing_trend == 12
     assert lowest3 == ["2016-07", "2016-08", "2020-04"]
-    assert (stl.weights.nsmallest(3) < 1e-3).all() and fourth > 0.02
+    assert (stl.weights.nsmallest(3) == 0.0).all() and fourth > 0.02
 
     strength = max(0.0, 1 - stl.resid.var() / (stl.seasonal + stl.resid).var())
     print(f"ex2 seasonal strength F_S={strength:.2f}")

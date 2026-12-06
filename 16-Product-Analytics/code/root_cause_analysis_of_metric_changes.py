@@ -50,6 +50,10 @@ def example_1_mix_shift() -> None:
     assert round(mix, 5) == -0.00508 and round(rate, 5) == 0.001
     assert round(c1 - c0, 5) == -0.00408 and round(c1 / c0 - 1, 3) == -0.102
     assert seg["w_1"].round(3).tolist() == [0.292, 0.554, 0.154]
+    assert seg["w_0"].round(3).tolist() == [0.4, 0.4, 0.2]
+    assert seg["r_0"].round(4).tolist() == [0.05, 0.02, 0.06]
+    assert seg["r_1"].round(4).tolist() == [0.051, 0.021, 0.061]
+    assert ((seg["r_1"] - seg["r_0"]).round(4) == 0.001).all()
 
 
 def daily_metric(seed: int = 0, holiday_lift: float = 1.25, noise: bool = True) -> pd.Series:

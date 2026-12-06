@@ -85,7 +85,7 @@ def example_4_cramers_v() -> None:
     p_big = stats.chi2_contingency(big).pvalue
     v_big = association(big, method="cramer")
     print(f"ex4 same proportions, 100x the data: V={v_big:.3f} p={p_big:.1e}")
-    assert np.isclose(v_big, v) and p_big < 1e-300
+    assert np.isclose(v_big, v) and p_big == 0.0
 
 
 def distance_correlation(x: np.ndarray, y: np.ndarray) -> float:

@@ -113,16 +113,13 @@ def example_2_store_level_treatment(seed: int = 7) -> None:
         f"cluster={clu.bse['remodel']:.3f} mixed={mix.bse['remodel']:.3f}"
     )
     print(
-        f"ex2 p OLS={ols.pvalues['remodel']:.4f} cluster={clu.pvalues['remodel']:.3f} "
+        f"ex2 p OLS={ols.pvalues['remodel']:.1e} cluster={clu.pvalues['remodel']:.3f} "
         f"mixed={mix.pvalues['remodel']:.3f}"
     )
     assert mix.converged
     assert abs(ols.params["remodel"] - 0.485) < 0.001
     assert abs(ols.bse["remodel"] - 0.120) < 0.001 and abs(clu.bse["remodel"] - 0.325) < 0.001
-    assert (
-        abs(ols.pvalues["remodel"] - 0.0001) < 0.0001
-        and abs(clu.pvalues["remodel"] - 0.135) < 0.001
-    )
+    assert ols.pvalues["remodel"] < 0.001 and abs(clu.pvalues["remodel"] - 0.135) < 0.001
     assert abs(mix.fe_params["remodel"] - 0.485) < 0.003
     assert abs(mix.bse["remodel"] - 0.330) < 0.003 and abs(mix.pvalues["remodel"] - 0.142) < 0.003
 

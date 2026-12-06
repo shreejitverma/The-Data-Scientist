@@ -152,7 +152,7 @@ Across the chain it wins, which is the James-Stein result: a better total error,
 
 | Method | Estimate | SE | p-value |
 | :--- | :--- | :--- | :--- |
-| OLS, classic SE | 0.485 | 0.120 | 0.0001 |
+| OLS, classic SE | 0.485 | 0.120 | below 0.001 |
 | OLS, cluster-robust SE | 0.485 | 0.325 | 0.135 |
 | Mixed model | about 0.485 | about 0.330 | about 0.142 |
 

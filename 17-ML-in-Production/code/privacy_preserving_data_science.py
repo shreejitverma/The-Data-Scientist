@@ -32,7 +32,7 @@ def example_1_uniqueness_and_k_anonymity() -> None:
         sizes = people.groupby(cols, observed=True)["sex"].transform("size")
         return float((sizes == 1).mean()), int(sizes.min())
 
-    unique_full, _ = k_profile(["zip5", "birth", "sex"])
+    unique_full, k_full = k_profile(["zip5", "birth", "sex"])
     people["zip4"] = people["zip5"] // 10
     assert people["zip4"].nunique() == 4
     people["birth_year"] = people["birth"].dt.year
@@ -43,7 +43,7 @@ def example_1_uniqueness_and_k_anonymity() -> None:
     unique_gen, k_gen = k_profile(["zip4", "decade", "sex"])
     classes = people.groupby(["zip4", "decade", "sex"])["diagnosis"]
     l_div = int(classes.nunique().min())
-    print(f"ex1 unique on (zip5, birth date, sex): {unique_full:.3f}")
+    print(f"ex1 unique on (zip5, birth date, sex): {unique_full:.3f}, min class size k={k_full}")
     print(
         f"ex1 unique on (zip5, birth year, sex): {n_unique_year} people, min class size k={k_year}"
     )
@@ -51,7 +51,13 @@ def example_1_uniqueness_and_k_anonymity() -> None:
         f"ex1 unique on (zip4, decade, sex) with {people['zip4'].nunique()} ZIP prefixes: "
         f"{unique_gen:.3f}, k={k_gen}, l-diversity={l_div}"
     )
-    assert round(unique_full, 3) == 0.973 and k_gen == 993 and l_div == 4 and unique_gen == 0
+    assert (
+        round(unique_full, 3) == 0.973
+        and k_full == 1
+        and k_gen == 993
+        and l_div == 4
+        and unique_gen == 0
+    )
 
     # Homogeneity attack on a small release: one equivalence class shares a diagnosis.
     small = pd.DataFrame(

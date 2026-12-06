@@ -108,7 +108,7 @@ def q01_top_n_per_group(d) -> None:
     )
     assert top.index.tolist() == ["books", "games", "home"]
     assert top.product_id.astype(int).tolist() == [7, 11, 26]
-    assert np.allclose(top.revenue, [7674.48, 8219.40, 5732.09])
+    assert top.revenue.round(2).tolist() == [7674.48, 8219.40, 5732.09]
 
 
 def q02_nth_highest_with_ties() -> None:

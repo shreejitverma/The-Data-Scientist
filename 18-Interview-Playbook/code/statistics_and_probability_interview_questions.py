@@ -272,6 +272,7 @@ def p22_mean_vs_median_skew(seed: int = 6) -> None:
     print(f"p22 mean={mean:.0f} median={median:.0f} ratio={mean / median:.3f}")
     print(f"p22 theory ratio e^0.5={np.exp(0.5):.3f}")
     assert round(mean) == 59870 and round(median) == 36181
+    assert close(mean / median, 1.655, 3) and close(np.exp(0.5), 1.649, 3)
     assert abs(mean / theory_mean - 1) < 0.02 and abs(median / theory_median - 1) < 0.02
 
 

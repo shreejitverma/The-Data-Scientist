@@ -191,12 +191,14 @@ def p18_beta_binomial() -> None:
 def p19_kaplan_meier() -> None:
     t = np.array([2, 3, 3, 5, 6, 8, 9, 12], dtype=float)
     e = np.array([1, 1, 0, 1, 0, 1, 0, 1])
-    s, out = 1.0, {}
+    s, out, counts = 1.0, {}, {}
     for ti in np.unique(t[e == 1]):
         n_at_risk = np.sum(t >= ti)
         d = np.sum((t == ti) & (e == 1))
         s *= 1 - d / n_at_risk
         out[float(ti)] = round(s, 4)
+        counts[float(ti)] = (int(n_at_risk), int(d))
+    record("p19 at risk, churned", counts)
     record("p19 S(t)", out)
     record("p19 median", min(k for k, v in out.items() if v <= 0.5))
 
@@ -280,6 +282,7 @@ EXPECTED: dict[str, object] = {
     "p18 posterior mean": 0.0647,
     "p18 95% CrI": (0.0329, 0.1061),
     "p18 P(p > 0.05)": 0.773,
+    "p19 at risk, churned": {2.0: (8, 1), 3.0: (7, 1), 5.0: (5, 1), 8.0: (3, 1), 12.0: (1, 1)},
     "p19 S(t)": {2.0: 0.875, 3.0: 0.75, 5.0: 0.6, 8.0: 0.4, 12.0: 0.0},
     "p19 median": 8.0,
     "p20 Holm rejections": 2,
