@@ -18,7 +18,7 @@ This note covers the failures that working experimenters hit most often, how to 
 - **Sample ratio mismatch (SRM)**: if the observed split differs from the planned one (chi-square $p < 0.001$), something removed users non-randomly and the result is untrustworthy; a logging bug that dropped 4 percent of treatment users produced a spurious 3.8 percent lift with $z = 8.4$ in our simulation.
 - **Peeking**: stopping the first time $p < 0.05$ inflates the false positive rate to 19 percent with 10 looks and 38 percent with 100; use a fixed horizon or a sequential design.
 - **Novelty and primacy**: effects change as users get used to a change; a one-week readout of a decaying novelty effect overstated the long-run lift by more than two times.
-- **Interference**: when treated and control units compete for the same supply or influence each other, user-level tests are biased; in a simulated marketplace the user-level test reported 28 percent against a true 5 percent, and market-level randomization recovered it.
+- **Interference**: when treated and control units compete for the same supply or influence each other, user-level tests are biased; in a simulated marketplace the user-level test reported 29 percent against a true 4.3 percent, and market-level randomization recovered it.
 - **Twyman's law**: any figure that looks interesting or different is usually wrong; check the pipeline before celebrating a surprising win.
 
 ## Learning objectives
@@ -175,11 +175,11 @@ A daily-effect plot showing a downward trend is the signal to extend the test or
 200 markets each have 500 buyers and between 150 and 250 items.
 Treatment raises the share of interested buyers from 40 to 44 percent and lets them act sooner, and items go first come, first served.
 
-- **Truth**, from simulating everyone treated against nobody treated: bookings rise 5.12 percent, limited by supply.
-- **User-level A/B test** within every market: treated buyers book 28.38 percent more than control buyers, because they win items that control buyers would have booked.
-- **Market-level randomization** (100 markets each way, analyzed on market booking rates): 95 percent interval $5.48 \pm 3.01$ percent, consistent with the truth.
+- **Truth**, everyone treated against nobody treated: a market then books min(supply, interested buyers), so the expected lift follows exactly from the binomial and uniform draws: bookings rise 4.29 percent, limited by supply.
+- **User-level A/B test** within every market: treated buyers book 28.95 percent more than control buyers, because they win items that control buyers would have booked.
+- **Market-level randomization** (100 markets each way, analyzed on market booking rates): 95 percent interval $4.48 \pm 3.17$ percent, consistent with the truth.
 
-The cluster design is unbiased but much noisier: its interval is as wide as the effect itself, which is the price of having 200 units instead of 100,000.
+The cluster design is unbiased but much noisier: its interval is wider than the effect itself, which is the price of having 200 units instead of 100,000.
 
 ### Example 6: Twyman's law as shrinkage
 

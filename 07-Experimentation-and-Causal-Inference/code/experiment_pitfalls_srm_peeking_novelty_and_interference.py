@@ -106,13 +106,17 @@ def marketplace(rng, treat_share_by_market: np.ndarray, n_buyers=500):
     return booked_t / max(n_t, 1), booked_c / max(n_c, 1), per_market
 
 
+def expected_bookings(p_interested: float, n_buyers: int = 500) -> float:
+    """E[min(supply, interested buyers)] when everyone shares one condition."""
+    k = np.arange(n_buyers + 1)
+    pmf = stats.binom.pmf(k, n_buyers, p_interested)
+    return float(np.mean([np.minimum(s, k) @ pmf for s in range(150, 251)]))
+
+
 def example_5_interference() -> None:
-    rng = np.random.default_rng(22)
+    rng = np.random.default_rng(23)
     m = 200
-    # Ground truth: everyone treated versus nobody treated.
-    all_t = marketplace(rng, np.ones(m))[2].mean()
-    all_c = marketplace(rng, np.zeros(m))[2].mean()
-    true_lift = all_t / all_c - 1
+    true_lift = expected_bookings(0.44) / expected_bookings(0.40) - 1
     # User-level A/B test inside every market.
     rt, rc, _ = marketplace(rng, np.full(m, 0.5))
     user_lift = rt / rc - 1
@@ -124,10 +128,10 @@ def example_5_interference() -> None:
     cl_se_rel = cl_se / pm[~arm].mean()
     print(f"ex5 true global lift={true_lift:.2%} user-randomized estimate={user_lift:.2%}")
     print(f"ex5 market-randomized estimate={cl_lift:.2%} +/- {Z * cl_se_rel:.2%}")
-    assert round(true_lift, 4) == 0.0512
-    assert round(user_lift, 4) == 0.2838
+    assert round(true_lift, 4) == 0.0429
+    assert round(user_lift, 4) == 0.2895
     assert abs(cl_lift - true_lift) < Z * cl_se_rel
-    assert round(cl_lift, 4) == 0.0548 and round(Z * cl_se_rel, 4) == 0.0301
+    assert round(cl_lift, 4) == 0.0448 and round(Z * cl_se_rel, 4) == 0.0317
 
 
 def example_6_twyman() -> None:
