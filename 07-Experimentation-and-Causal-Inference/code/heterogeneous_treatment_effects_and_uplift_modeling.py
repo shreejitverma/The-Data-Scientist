@@ -87,24 +87,24 @@ def qini_coefficient(score, t, y) -> float:
 
 def run():
     rng = np.random.default_rng(120)
-    x, t, y, tau, _ = simulate(30_000, rng)
+    x, t, y, _, _ = simulate(30_000, rng)
     xt, tt, yt, taut, _ = simulate(30_000, rng)
     # One thread: deterministic and fast even on a busy machine.
     with threadpool_limits(limits=1):
         preds = fit_learners(x, t, y, xt)
-    return (x, t, y, tau), (xt, tt, yt, taut), preds
+    return (xt, tt, yt, taut), preds
 
 
-def example_1_population(train, test) -> None:
-    _, t, y, tau = train
+def example_1_population(test) -> None:
+    _, t, y, tau = test
     ate_hat = y[t == 1].mean() - y[t == 0].mean()
     share_neg = np.mean(tau < 0)
     share_profitable = np.mean(tau > COST / VALUE)
     print(f"ex1 true ATE={tau.mean():.4f} estimated from the A/B test={ate_hat:.4f}")
     print(f"ex1 share with negative effect={share_neg:.3f}")
     print(f"ex1 share worth a coupon={share_profitable:.3f}")
-    assert round(tau.mean(), 4) == 0.0099 and round(ate_hat, 4) == 0.0073
-    assert round(share_neg, 3) == 0.543 and round(share_profitable, 3) == 0.213
+    assert round(tau.mean(), 4) == 0.0117 and round(ate_hat, 4) == 0.0079
+    assert round(share_neg, 3) == 0.542 and round(share_profitable, 3) == 0.219
 
 
 def example_2_learners(test, preds) -> None:
@@ -213,8 +213,8 @@ def figure(out: Path, test, preds) -> None:
 
 
 if __name__ == "__main__":
-    tr, te, pr = run()
-    example_1_population(tr, te)
+    te, pr = run()
+    example_1_population(te)
     example_2_learners(te, pr)
     example_3_targeting(te, pr)
     if "--figures" in sys.argv:

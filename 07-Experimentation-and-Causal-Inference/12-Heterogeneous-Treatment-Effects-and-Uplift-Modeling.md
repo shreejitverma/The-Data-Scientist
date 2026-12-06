@@ -19,7 +19,7 @@ Estimating how the effect varies, and acting on it, can turn a treatment that lo
 - Meta-learners turn any supervised model into a CATE estimator: the S-learner uses one model with the treatment as a feature, the T-learner one model per arm, and the X-learner imputes individual effects and regresses them.
 - Evaluate with Qini or uplift curves on held-out randomized data, never with ordinary accuracy, because the true individual effect is unobservable.
 - Target on uplift, not on response: in our simulated coupon test, treating everyone lost 8,827 per 10,000 customers, targeting the 20 percent most likely to buy earned about 1,600, and targeting where the X-learner's estimated uplift exceeded the coupon's cost earned about 2,400, against 2,585 for an oracle.
-- An average effect of about one point hid that 54 percent of customers were hurt by the coupon and 21 percent were worth targeting.
+- An average effect of about one point hid that 54 percent of customers were hurt by the coupon and 22 percent were worth targeting.
 
 ## Learning objectives
 
@@ -135,9 +135,11 @@ A conversion is worth 10 and a coupon costs 1, so a coupon pays when it raises t
 
 ### Example 1: what the average hides
 
-- The true average effect is 0.0099, about one percentage point; the A/B test estimates 0.0073.
-- 54.3 percent of customers have a negative effect.
-- 21.3 percent have an effect above 0.1, enough to pay for the coupon.
+All examples use the 30,000 evaluation customers.
+
+- The true average effect is 0.0117, about one percentage point; their randomized comparison estimates 0.0079.
+- 54.2 percent of customers have a negative effect.
+- 21.9 percent have an effect above 0.1, enough to pay for the coupon.
 
 The headline "the coupon adds under one point of conversion" would kill the idea, yet a fifth of customers are profitable to target.
 
