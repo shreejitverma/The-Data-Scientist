@@ -95,6 +95,11 @@ def example_3_threshold_choice() -> None:
     assert round(roc_auc_score(y_te, p), 2) == 0.85
     assert round(average_precision_score(y_te, p), 2) == 0.32
     assert round(1 - min(costs) / cost_at_half, 2) == 0.36
+    assert round(log_loss(y_te, p), 3) == 0.162
+    assert round(best, 2) == 0.10
+    assert round(cost_at_half) == 9899
+    assert round(cost_at_theory) == 6518
+    assert round(min(costs)) == 6371
     assert abs(best - theory) <= 0.03, "calibrated model: optimal cutoff near c_fp/(c_fp+c_fn)"
     assert cost_at_theory <= 1.03 * min(costs)
     assert min(costs) < 0.8 * cost_at_half

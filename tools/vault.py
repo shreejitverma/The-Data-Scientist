@@ -307,7 +307,7 @@ def check_text(note: Note, rep: Report) -> None:
         prose = inline_code_free(line)
         if "<!--SR:" in prose:
             rep.warn(loc, "spaced-repetition review state committed; it is personal to the reader")
-        if "::" in prose and not prose.lstrip().startswith("|"):
+        if "::" in prose:
             rep.err(loc, "'::' outside code is parsed as a flashcard by Spaced Repetition")
         if WIKILINK_RE.search(prose):
             rep.err(loc, "wikilink; use a relative Markdown link so it also works on GitHub")

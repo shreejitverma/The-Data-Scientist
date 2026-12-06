@@ -160,6 +160,13 @@ class NoteTests(VaultTestCase):
         for needle in ["em dash", "wikilink", "'::'", "broken link nowhere.md"]:
             self.assertIn(needle, text)
 
+    def test_double_colon_in_table_row(self) -> None:
+        bad = SOLID_CONCEPT.format(cards=cards(6)).replace(
+            "- point", "- point\n\n| Term | Meaning |\n| --- | --- |\n| Term:: definition | x |"
+        )
+        rep = self.run_check("03-Table.md", bad)
+        self.assertTrue(any("'::'" in e for e in rep.errors), rep.errors)
+
     def test_sibling_link_verified_against_clone(self) -> None:
         clone = self.root / "QP"
         (clone / "01-Probability").mkdir(parents=True)

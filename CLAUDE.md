@@ -29,7 +29,7 @@ Run these before committing; `.no-mistakes.yaml` and CI run the same:
 python3 tools/vault.py check          # add --strict to fail on warnings
 python3 tools/vault.py index          # after adding or renaming notes
 python3 -m unittest discover -s tools/tests -t .
-ruff check . && ruff format --check .
+uv run --frozen ruff check . && uv run --frozen ruff format --check .
 .venv/bin/python tools/run_examples.py   # uv sync first
 ```
 

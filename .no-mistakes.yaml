@@ -2,5 +2,5 @@
 # lint: vault schema, links (including sibling vaults), style, generated tables; Python lint and format.
 # test: tool tests and every runnable example.
 commands:
-  lint: 'python3 tools/vault.py check && ruff check . && ruff format --check .'
+  lint: 'python3 tools/vault.py check && uv run --frozen ruff check . && uv run --frozen ruff format --check .'
   test: 'python3 -m unittest discover -s tools/tests -t . && uv run --frozen python tools/run_examples.py'
