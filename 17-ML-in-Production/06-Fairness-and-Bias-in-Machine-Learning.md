@@ -113,7 +113,7 @@ The usual practice is the opposite: keep the attribute out of the model where la
 | Pre-processing | Reweighing (Kamiran and Calders, 2012) | Weight each (group, label) cell by $P(A)P(Y)/P(A, Y)$ so group and label look independent in training | Simple and model-agnostic; targets demographic parity only |
 | Pre-processing | Better data and labels | Collect more data for under-represented groups, fix the label definition | Often the most effective; slow and costly |
 | In-processing | Constrained optimization (Agarwal et al., 2018, exponentiated gradient) | Minimize loss subject to a fairness constraint | Directly targets a criterion; needs a library and the attribute at training |
-| Post-processing | Group-specific thresholds (Hardt, Price and Srebro, 2016) | Choose a threshold per group to equalize TPR or both TPR and FPR | Easy and transparent; uses the attribute at decision time, which some laws forbid |
+| Post-processing | Group-specific thresholds (Hardt, Price and Srebro, 2016) | Choose a threshold per group to equalize TPR (randomized thresholds to equalize both TPR and FPR) | Easy and transparent; uses the attribute at decision time, which some laws forbid |
 
 The fairlearn library implements metrics (`MetricFrame`) and mitigations (`ExponentiatedGradient`, `ThresholdOptimizer`).
 Not executed here (fairlearn is not installed in this environment):

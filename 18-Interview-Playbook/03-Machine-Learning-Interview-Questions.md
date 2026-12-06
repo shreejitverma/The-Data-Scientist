@@ -117,7 +117,7 @@ When do you need calibrated probabilities, and how do you get them?
 > [!success]- Solution
 > When the probability itself drives a decision: expected-value thresholds, pricing, risk limits, or combining models.
 > Check with a reliability diagram and the Brier score or log loss; fix with Platt scaling (a logistic fit on scores) or isotonic regression on held-out data.
-> Naive Bayes is a classic offender: on a 20-feature problem with redundant features it scored Brier about 0.088; isotonic calibration lowered it to about 0.081 with AUC essentially unchanged at about 0.953, because an isotonic map roughly preserves the ranking (up to ties it creates and the averaging of the 5 cross-validation fold models).
+> Naive Bayes is a classic offender: on a 20-feature problem with redundant features it scored Brier about 0.088; isotonic calibration lowered it to about 0.081 with AUC essentially unchanged at about 0.95, because an isotonic map roughly preserves the ranking (up to ties it creates and the averaging of the 5 cross-validation fold models).
 > Taught in [Probability Calibration](../08-Machine-Learning-Foundations/12-Probability-Calibration.md).
 
 ### Problem 9: interpreting a logistic regression coefficient

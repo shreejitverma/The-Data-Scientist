@@ -72,7 +72,7 @@ It is easy to explain (age bands, income brackets) but throws information away w
 Prefer splines unless the business needs bands.
 
 > [!warning] Transform the target too, carefully
-> Training on $\log(y)$ and exponentiating predictions gives the conditional median, not the mean, on the original scale.
+> Training on $\log(y)$ and exponentiating predictions gives the conditional geometric mean, which is the conditional median when log-scale errors are symmetric, and not the mean, on the original scale.
 > `TransformedTargetRegressor` handles the round trip; if you need the mean, apply a smearing correction.
 
 ### Categorical encodings

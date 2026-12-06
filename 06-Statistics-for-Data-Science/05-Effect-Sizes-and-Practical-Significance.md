@@ -59,7 +59,7 @@ The testing machinery itself is in [QP Hypothesis Testing](https://github.com/sh
 | Continuous, business metric | Relative lift | $\bar x_T/\bar x_C - 1$ | "revenue per user up 7 percent" |
 | Continuous, no natural unit | Cohen's d | $(\bar x_1 - \bar x_2)/s_p$ | Difference in pooled-SD units |
 | Continuous, small samples | Hedges' g | $J \cdot d$, $J = 1 - \frac{3}{4(n_1+n_2)-9}$ | d with small-sample bias removed |
-| Continuous, ranking view | Probability of superiority | $P(X_1 > X_2)$; for normals $\Phi(d/\sqrt2)$ | Same as ROC AUC |
+| Continuous, ranking view | Probability of superiority | $P(X_1 > X_2)$; for normals $\Phi(d/\sqrt2)$ | Population ROC AUC |
 | Binary | Risk difference | $p_1 - p_2$ | "10 points fewer churners" |
 | Binary | Risk ratio | $p_1/p_2$ | "a third less churn" |
 | Binary | Odds ratio | $\frac{p_1/(1-p_1)}{p_2/(1-p_2)}$ | What logistic regression reports |
@@ -136,7 +136,7 @@ Thirty users per arm, task time with SD about 10 seconds; mean task time fell fr
 
 - Cohen's $d = -1.01$; Hedges' $g = -1.00$ (the small-sample correction barely matters at 60 users).
 - Approximate 95 percent CI for $d$: $[-1.55, -0.47]$; $p = 0.00025$.
-- Probability of superiority: a random new-flow user is faster than a random old-flow user with probability $\Phi(1.01/\sqrt 2) = 0.76$, which is exactly the ROC AUC of "task time" as a classifier of the arm (see [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md)).
+- Probability of superiority: a random new-flow user is faster than a random old-flow user with probability $\Phi(1.01/\sqrt 2) = 0.76$ under the normal model, the population ROC AUC of "task time" as a classifier of the arm; the empirical AUC on these 60 users is 0.743 (see [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md)).
 
 The interval is wide: with 30 per arm the data are consistent with anything from a modest to a very large effect.
 

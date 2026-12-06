@@ -37,6 +37,9 @@ def example_1_cohens_d(seed: int = 0) -> None:
     assert round(d, 2) == -1.01 and round(g, 2) == -1.00
     assert round(lo, 2) == -1.55 and round(hi, 2) == -0.47
     assert round(p, 5) == 0.00025 and round(cl, 2) == 0.76
+    wins = int((old[:, None] > new[None, :]).sum())
+    print(f"ex1 empirical AUC (old slower than new) = {wins}/{na * nb} = {wins / (na * nb):.3f}")
+    assert wins == 669 and round(wins / (na * nb), 3) == 0.743
 
     welch = stats.ttest_ind(new, old, equal_var=False)
     ci = welch.confidence_interval(0.95)

@@ -107,7 +107,7 @@ def example_3_sklearn_searches() -> dict[str, float]:
 
 
 def f1d(x: np.ndarray) -> np.ndarray:
-    """A bumpy 1-d validation score to maximize on [0, 1]; global max near 0.75."""
+    """A smooth 1-d score on [0, 1]: one interior peak near 0.81, a lower maximum at 0."""
     return np.sin(3 * np.pi * x) * x + 0.3 * np.cos(9 * x)
 
 
@@ -133,7 +133,11 @@ def bayes_opt(seed: int, budget: int = 15) -> float:
 
 
 def example_4_bayesian_optimization() -> dict[str, float]:
-    true_max = float(f1d(np.linspace(0, 1, 200_001)).max())
+    grid = np.linspace(0, 1, 200_001)
+    true_max = float(f1d(grid).max())
+    x_peak = float(grid[np.argmax(f1d(grid))])
+    print(f"ex4 objective: peak {true_max:.2f} at x={x_peak:.2f}, value {f1d(0.0):.1f} at x=0")
+    assert round(x_peak, 2) == 0.81 and round(true_max, 2) == 0.95 and f1d(0.0) == 0.3
     bo = np.array([bayes_opt(s) for s in range(20)])
     rng = np.random.default_rng(1)
     rand = np.array([f1d(rng.random(15)).max() for _ in range(20)])

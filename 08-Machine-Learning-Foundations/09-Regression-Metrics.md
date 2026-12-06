@@ -212,7 +212,7 @@ The point predictions are fine, but any single prediction interval would be too 
 - **Selecting a model by RMSE when the business pays MAE-like costs.**
   The selection metric should match the cost structure; otherwise you pick the model that predicts the wrong statistic.
 - **Training on $\log(y)$ and reporting the exponentiated prediction as the mean.**
-  It is the median on the original scale; apply a smearing correction if you need the mean.
+  It is the conditional geometric mean, which equals the median on the original scale only when the log-scale errors are symmetric (for example log-normal); apply a smearing correction if you need the mean.
 - **Quoting training $R^2$.**
   Training $R^2$ rises with every feature; quote held-out $R^2$ and an error in target units.
 - **Comparing $R^2$ across datasets.**

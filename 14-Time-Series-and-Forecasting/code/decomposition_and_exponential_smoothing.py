@@ -37,7 +37,8 @@ def example_1_ses_by_hand() -> None:
     assert np.allclose(fit.forecast(3), 13.5)
 
     weights = alpha * (1 - alpha) ** np.arange(5)
-    print(f"ex1 weights on y_t, y_t-1, ... = {np.round(weights, 4)}")
+    print(f"ex1 weights on y_t, y_t-1, ... = {weights.tolist()}")
+    assert weights.tolist() == [0.5, 0.25, 0.125, 0.0625, 0.03125]
     for a in (0.1, 0.3, 0.8):
         half = np.log(0.5) / np.log(1 - a)
         print(f"ex1 alpha={a}: weight half-life={half:.2f} observations")

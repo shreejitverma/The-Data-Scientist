@@ -16,7 +16,7 @@ Both are judged against what the series was expected to do, so the core skill is
 ## TL;DR
 
 - Detect anomalies on **residuals**, not raw values: remove trend and seasonality (robust STL or a forecast), then flag residuals with a robust z-score (median and MAD).
-- The **generalized ESD** test flags up to $k$ outliers with a controlled false-alarm rate and no threshold to tune; applied to a seasonal decomposition's remainder it is the "seasonal hybrid ESD" recipe.
+- The **generalized ESD** test flags up to $k$ outliers with a controlled false-alarm rate and no threshold to tune; applied to a seasonal decomposition's remainder it is seasonal ESD, and with the median and MAD in place of the mean and standard deviation it becomes the "seasonal hybrid ESD" recipe.
 - **CUSUM** accumulates small deviations and detects a sustained 1-sigma shift in about 10 observations, where a 3-sigma Shewhart rule needs about 44, at a comparable false-alarm rate.
 - **Change-point detection** segments a series by minimizing cost plus a penalty per change; binary segmentation is fast and greedy, PELT is exact with near-linear cost, and the penalty decides how many changes you find.
 - Alerting is a multiple-testing problem: 1,000 metrics at $|z| > 3$ give about 2.7 false alerts a day; raise thresholds, require persistence, or alert on aggregates.
