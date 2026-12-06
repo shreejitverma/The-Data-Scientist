@@ -141,7 +141,7 @@ For preprocessing, cross-validate the pipeline (standardize, PCA, logistic regre
 | CV accuracy | about 0.77 | about 0.84 | about 0.90 | about 0.91 | about 0.91 | about 0.92 |
 
 Accuracy climbs quickly and then flattens, and none of the tested component counts beats the full feature set here; 20 to 30 components keep almost all of it at a third to a half of the width.
-Minka's automatic MLE choice returns 61 of 64 dimensions on this data, which is no help: automatic rules answer a different question than the downstream one.
+Three of the 64 pixels are always blank, so Minka's MLE is run on the other 61, and it keeps 60 of them, which is no help: automatic rules answer a different question than the downstream one.
 
 ### Example 3: whitening and noise
 

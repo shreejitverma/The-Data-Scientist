@@ -209,7 +209,7 @@ Built on PyTorch's `meta` device, which tracks shapes without allocating memory:
 - LeNet-5, with the first convolution padded so a 28x28 MNIST image behaves like the original 32x32 input: 61,706.
 - AlexNet (single-tower variant): 61,100,840.
 - VGG-16 with its 4096-4096-1000 head: 138,357,544, of which 89.4 percent sit in the three fully connected layers.
-- ResNet-18: 11,689,512, 11.8 times fewer than VGG-16 while being more accurate on ImageNet, mostly because global average pooling replaces the dense head.
+- ResNet-18: 11,689,512, 11.8 times fewer than VGG-16 while being about as accurate on ImageNet, mostly because global average pooling replaces the dense head.
 
 ## Pitfalls
 

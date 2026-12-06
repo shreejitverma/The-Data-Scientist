@@ -38,6 +38,9 @@ def example_1_confusion_matrix() -> None:
     assert round(precision, 2) == 0.30 and recall == 0.75
     assert round(f1, 3) == 0.429
     assert accuracy == 0.96 and always_negative_accuracy == 0.98
+    false_alarms = 0.01 * 999
+    print(f"ex1 1 positive in 1,000 at FPR 1%: {false_alarms:.2f} false alarms per true catch")
+    assert round(false_alarms) == 10
 
     y_true = np.r_[np.ones(20), np.zeros(980)]
     y_pred = np.r_[np.ones(15), np.zeros(5), np.ones(35), np.zeros(945)]

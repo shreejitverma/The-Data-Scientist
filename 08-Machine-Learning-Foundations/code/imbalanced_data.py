@@ -21,7 +21,7 @@ from sklearn.utils.class_weight import compute_class_weight
 
 
 def make_data(n: int = 60_000, seed: int = 0):
-    """Labels from a true logistic model with about 2 percent positives."""
+    """Labels from a true logistic model with about 3 percent positives."""
     rng = np.random.default_rng(seed)
     X = rng.normal(size=(n, 8))
     logit = X @ np.array([1.0, -0.8, 0.7, 0.5, -0.4, 0.3, 0.0, 0.0]) - 4.6
@@ -90,6 +90,8 @@ def example_1_class_weights() -> np.ndarray:
     w = compute_class_weight("balanced", classes=np.array([0, 1]), y=y)
     print(f"ex1 balanced class weights for 980/20: {np.round(w, 4).tolist()}")
     assert np.allclose(w, [1000 / (2 * 980), 1000 / (2 * 20)])
+    print(f"ex1 one positive counts as {w[1] / w[0]:.0f} negatives")
+    assert np.isclose(w[1] / w[0], 49)
     return w
 
 
@@ -140,6 +142,8 @@ if __name__ == "__main__":
 
     r = res
     assert int(round(r["_rate"]["train"] * 30_000)) == 897
+    print(f"ex2 a 12 percent score is {0.12 / r['_rate']['train']:.2f} times the base rate")
+    assert round(0.12 / r["_rate"]["train"]) == 4
     b, bt = r["baseline, t=0.5"], r["baseline, tuned threshold"]
     table = {  # name: (ROC AUC, PR AUC, precision, recall, F1, mean p)
         "baseline, t=0.5": (0.86, 0.26, 0.69, 0.04, 0.08, 0.03),

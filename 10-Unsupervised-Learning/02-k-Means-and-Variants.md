@@ -166,7 +166,7 @@ k-means++ is far better but still finds the best partition in only about 30 perc
 | Standardized, all three | about 0.44 |
 | Standardized, age and visits only | about 0.97 |
 
-Raw, income's variance (in dollars squared) is hundreds of thousands of times larger than the others, so k-means splits on income and finds nothing.
+Raw, income's variance (in dollars squared) is about 800,000 times that of age and about 18 million times that of visits, so k-means splits on income and finds nothing.
 Standardizing helps, but income still gets one third of the vote and blurs the segments.
 Dropping it recovers them almost perfectly: in clustering, feature choice is the model.
 

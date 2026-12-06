@@ -101,6 +101,9 @@ def example_3_scaling() -> None:
     visits = np.array([2, 6, 10])[g] + rng.normal(0, 1.5, n)
     income = rng.normal(60_000, 15_000, n)
     X = np.c_[age, visits, income]
+    var = X.var(axis=0, ddof=1)
+    print(f"ex3 income variance / age: {var[2] / var[0]:,.0f}; / visits: {var[2] / var[1]:,.0f}")
+    assert round(var[2] / var[0], -5) == 800_000 and round(var[2] / var[1] / 1e6) == 18
     variants = {
         "raw": X,
         "standardized, all three": StandardScaler().fit_transform(X),

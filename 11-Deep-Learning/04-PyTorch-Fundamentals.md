@@ -233,7 +233,7 @@ Loading it with `weights_only=True` into a freshly constructed `MLP` matches eve
 ### Example 8: reproducibility
 
 Training for three epochs twice with seed 1 gives bit-identical validation-loss histories (final loss about 0.49 both times).
-Seed 2 gives a different history; the example checks that exactly, not through the size of the gap, which is smaller than the cross-platform tolerance on either loss.
+Seed 2 gives a different history; the example checks that exactly, not through the size of the gap, because the two losses' cross-platform tolerance windows overlap.
 
 ## Pitfalls
 

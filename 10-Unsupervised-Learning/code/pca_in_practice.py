@@ -81,9 +81,10 @@ def example_2_choosing_components() -> None:
         assert np.isclose(err, tail)
         errs[k] = err
     assert abs(errs[10] - 314.7) < 0.05 and abs(errs[20] - 127.1) < 0.05
-    mle = PCA("mle").fit(D).n_components_
-    print(f"ex2 Minka MLE dimension on digits: {mle} of 64")
-    assert mle == 61
+    varying = D.std(axis=0) > 0
+    mle = PCA("mle").fit(D[:, varying]).n_components_
+    print(f"ex2 Minka MLE dimension on the {varying.sum()} non-constant digit pixels: {mle}")
+    assert varying.sum() == 61 and mle == 60
 
     cv = digits_cv()
     print("ex2 logistic CV accuracy by k: " + ", ".join(f"{k}:{v:.3f}" for k, v in cv.items()))

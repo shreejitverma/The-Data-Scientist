@@ -139,19 +139,19 @@ The outcome also depends on all three confounders.
 | Estimator | Target | Estimate |
 | :--- | :--- | :--- |
 | Naive difference in means | none | 6.099 |
-| Linear regression on $x_1, x_2, x_3$ (misses $x_2^2$) | ATE | 3.815 |
-| IPW, Horvitz-Thompson | ATE | 1.897 |
-| IPW, Hajek | ATE | 1.933 |
-| Propensity matching, 1:1 with caliper (99.2 percent of treated matched) | ATT | 2.305 |
-| AIPW, both models right | ATE | 1.948 (SE 0.039) |
-| AIPW, outcome model wrong, propensity right | ATE | 1.979 (SE 0.118) |
-| AIPW, outcome model right, propensity wrong | ATE | 1.972 (SE 0.032) |
-| AIPW, both wrong | ATE | 3.807 (SE 0.057) |
+| Linear regression on $x_1, x_2, x_3$ (misses $x_2^2$) | ATE | about 3.815 |
+| IPW, Horvitz-Thompson | ATE | about 1.897 |
+| IPW, Hajek | ATE | about 1.933 |
+| Propensity matching, 1:1 with caliper (about 99.2 percent of treated matched) | ATT | about 2.305 |
+| AIPW, both models right | ATE | about 1.948 (SE about 0.039) |
+| AIPW, outcome model wrong, propensity right | ATE | about 1.979 (SE about 0.118) |
+| AIPW, outcome model right, propensity wrong | ATE | about 1.972 (SE about 0.032) |
+| AIPW, both wrong | ATE | about 3.807 (SE about 0.057) |
 
 The naive comparison triples the effect.
 A regression that misses one nonlinear confounder is still off by 92 percent.
 Matching recovers the ATT, the weighting estimators the ATE.
-The doubly robust estimator survives one wrong model, but not two; its standard error is larger when it leans on the propensity correction (0.118) than when the outcome model does the work (0.032).
+The doubly robust estimator survives one wrong model, but not two; its standard error is larger when it leans on the propensity correction (about 0.118) than when the outcome model does the work (about 0.032).
 
 ### Example 2: balance diagnostics
 
@@ -159,12 +159,12 @@ Standardized mean differences before and after IPW with the correct propensity m
 
 | Covariate | Before | After |
 | :--- | :--- | :--- |
-| $x_1$ | 0.70 | $-0.014$ |
-| $x_2^2$ | 0.58 | 0.012 |
-| $x_3$ | 0.28 | $-0.011$ |
+| $x_1$ | 0.70 | about $-0.014$ |
+| $x_2^2$ | 0.58 | about 0.012 |
+| $x_3$ | 0.28 | about $-0.011$ |
 
 All three fall well below 0.1.
-The price is information: the weighted samples behave like 6,261 treated and 5,486 control units, out of 9,258 and 10,742.
+The price is information: the weighted samples behave like about 6,261 treated and 5,486 control units, out of 9,258 and 10,742.
 
 ### Example 3: repeated samples, coverage and weak overlap
 
@@ -172,8 +172,8 @@ Over 200 samples of 4,000 customers:
 
 | Scenario | SD of Hajek IPW | SD of AIPW | AIPW 95 percent interval coverage | Median largest weight |
 | :--- | :--- | :--- | :--- | :--- |
-| Good overlap | 0.264 | 0.081 | 0.965 | 37 |
-| Weak overlap (confounding twice as strong) | 1.130 | 0.747 | 0.945 | 115 |
+| Good overlap | about 0.264 | about 0.081 | 0.965 | about 37 |
+| Weak overlap (confounding twice as strong) | about 1.130 | about 0.747 | 0.945 | about 115 |
 
 With good overlap, AIPW is three times more precise than IPW and its influence-function intervals cover at about the nominal rate.
 When confounding is strong enough that some customers almost always or almost never enroll, the largest weights triple, IPW becomes four times noisier, and even AIPW is nine times noisier than before.
