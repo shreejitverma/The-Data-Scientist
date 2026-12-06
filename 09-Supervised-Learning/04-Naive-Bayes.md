@@ -173,7 +173,8 @@ Gaussian naive Bayes trained on 4,000 rows and tested on 4,000:
 | 3 | about 0.78 | about 0.86 | about 0.666 |
 | 10 | about 0.78 | about 0.86 | about 1.873 |
 
-The ranking and the decisions do not change, because every class score is scaled by the same factor $m$.
+Only the likelihood part of each class score is multiplied by $m$; the prior is not, so the ranking is essentially unchanged but the decision threshold moves.
+With fitted priors of 0.493 and 0.507, about 25 of the 4,000 test decisions near the boundary flip at $m = 3$ and about 26 at $m = 10$, while accuracy stays about 0.78.
 The probabilities get steadily worse: with 10 copies the log loss is four times the single-copy value.
 Logistic regression on the same 10 copies has log loss about 0.463, because it fits the weights jointly and splits the credit.
 

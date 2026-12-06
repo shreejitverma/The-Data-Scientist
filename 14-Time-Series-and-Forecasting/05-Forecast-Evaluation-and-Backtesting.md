@@ -156,7 +156,7 @@ The ETS row depends on an optimizer and is about the values shown; the naive row
 | :--- | ---: | ---: | ---: |
 | Naive | 3.863 | 1.452 | 5.308 |
 | Seasonal naive | 1.040 | 1.057 | 0.976 |
-| Damped Holt-Winters (ETS) | 0.65 | 0.64 | 0.66 |
+| Damped Holt-Winters (ETS) | about 0.65 | about 0.64 | about 0.66 |
 
 - ETS beats seasonal naive on average at every origin, about a 37 percent lower MASE: that is its forecast value added over the baseline.
 - Yet in about 25 percent of the individual forecasts seasonal naive is closer, and ETS's MASE at a single origin ranges from about 0.27 to 1.18.

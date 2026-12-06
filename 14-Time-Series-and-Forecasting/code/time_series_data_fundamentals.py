@@ -175,8 +175,8 @@ def example_5_power() -> None:
     half_life = np.log(0.5) / np.log(0.97)
     print(f"ex5 half-life of phi=0.97: {half_life:.1f} days")
     assert round(half_life) == 23
-    print(f"ex5 phi=0.97, T=365: ADF rejects the unit root in {rate:.0%} of {reps} paths")
-    assert 0.2 < rate < 0.6 and abs(rate - 0.42) < 0.01
+    print(f"ex5 phi=0.97, T=365: ADF rejects in {rejections} of {reps} paths ({rate:.0%})")
+    assert rejections == 127 and round(rate, 2) == 0.42
 
 
 def figure(out: Path) -> None:

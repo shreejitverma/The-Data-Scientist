@@ -216,7 +216,7 @@ Fitting four ETS models to the same training data gives about these AICc values 
 | ETS(M,Ad,M) | 756 |
 | ETS(M,N,M) | 780 |
 
-AICc picks ETS(M,A,M), the structure that generated the data.
+AICc picks ETS(M,A,M), the candidate closest to the generating process: multiplicative error and seasonality, with an additive trend standing in for the simulated geometric one, which no candidate models exactly.
 Its 80 percent prediction intervals (simulated by statsmodels for multiplicative errors, so the code fixes the random generator) contain 83 percent of the 24 test months, and their relative width grows from about 7 percent of the forecast at $h = 1$ to about 14 percent at $h = 24$.
 AICc can compare models with different error, trend and seasonal types on the same data; it cannot compare a model of $y$ with a model of $\log y$.
 

@@ -69,11 +69,13 @@ def example_2_double_counting(n: int = 4000) -> None:
     rng = np.random.default_rng(0)
     y = rng.integers(0, 2, 2 * n)
     x = rng.normal(size=2 * n) + (2 * y - 1) * 0.75
-    rows = []
+    rows, decisions, priors = [], {}, set()
     for m in (1, 3, 10):
         X = np.repeat(x[:, None], m, axis=1)
         nb = GaussianNB().fit(X[:n], y[:n])
         p = nb.predict_proba(X[n:])[:, 1]
+        decisions[m] = p > 0.5
+        priors.add(tuple(round(float(v), 3) for v in nb.class_prior_))
         rows.append(
             (m, accuracy_score(y[n:], p > 0.5), roc_auc_score(y[n:], p), log_loss(y[n:], p))
         )
@@ -87,6 +89,9 @@ def example_2_double_counting(n: int = 4000) -> None:
     assert np.allclose(acc, 0.775, rtol=0, atol=0.01) and np.allclose(auc, 0.863, rtol=0, atol=0.01)
     assert np.allclose(ll, [0.464, 0.666, 1.873], rtol=0, atol=0.001) and 3.8 < ll[2] / ll[0] < 4.2
     assert abs(ll_lr - 0.463) < 0.001
+    flips = [int((decisions[m] != decisions[1]).sum()) for m in (3, 10)]
+    print(f"ex2 priors={priors} decisions flipped vs one copy: m=3 {flips[0]}, m=10 {flips[1]}")
+    assert priors == {(0.493, 0.507)} and abs(flips[0] - 25) <= 3 and abs(flips[1] - 26) <= 3
 
 
 def corpus(n: int, seed: int, priors=(0.7, 0.15, 0.1, 0.05), V: int = 2000):

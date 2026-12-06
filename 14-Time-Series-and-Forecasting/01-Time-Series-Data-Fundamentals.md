@@ -193,7 +193,7 @@ The third and fourth rows are the same data: the verdict flipped because the tes
 ### Example 5: the power problem
 
 Simulate 300 paths of a stationary AR(1) with $\phi = 0.97$ (half-life about 23 days) for 365 days.
-ADF at 5 percent rejects the unit root in only 42 percent of them.
+ADF at 5 percent rejects the unit root in only 127 of them, 42 percent.
 More than half the time, a perfectly stationary, mean-reverting series "passes" as a random walk.
 With short samples, prefer a decision based on forecast accuracy in a backtest ([Forecast Evaluation](05-Forecast-Evaluation-and-Backtesting.md)) over a test verdict.
 

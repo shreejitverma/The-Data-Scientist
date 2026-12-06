@@ -176,9 +176,9 @@ Hold out the last 24 months; the fitted models' errors come from an optimizer an
 
 ### Example 4: a promotion effect with ARIMA errors
 
-Daily sales are 200 plus 25 on promotion days (15 percent of 400 days, randomly placed) plus AR(1) noise with $\phi = 0.7$.
+Daily sales are 200 plus 25 on promotion days (each day is a promotion with probability 0.15, which gives 54 of the 400 days) plus AR(1) noise with $\phi = 0.7$.
 
-- `SARIMAX(y, exog=sm.add_constant(promo), order=(1,0,0))` estimates the effect at 24.71 with standard error 0.60 (and $\hat\phi = 0.70$).
+- `SARIMAX(y, exog=sm.add_constant(promo), order=(1,0,0))` estimates the effect at 24.71 with standard error 0.60 (and $\hat\phi$ about 0.7).
   The constant goes in `exog` so it is the mean of $y$; with `trend="c"` the intercept is $\mu(1-\phi)$, which couples it to $\phi$, and the default optimizer stops after 50 iterations far from the maximum, at a different point on each platform.
 - OLS that ignores the autocorrelation estimates 25.13 with standard error 1.00.
 - Both are unbiased here because promotions were placed at random, but the ARIMA-error model has a 41 percent smaller standard error because it uses yesterday's noise to explain today's.

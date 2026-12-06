@@ -158,6 +158,8 @@ def example_4_exogenous() -> None:
     rng = np.random.default_rng(3)
     n = 400
     promo = (rng.random(n) < 0.15).astype(float)
+    print(f"ex4 promotion days={int(promo.sum())} of {n}")
+    assert promo.sum() == 54
     noise = np.zeros(n)
     for t in range(1, n):
         noise[t] = 0.7 * noise[t - 1] + rng.normal(0, 5)

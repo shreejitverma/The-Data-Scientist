@@ -103,7 +103,7 @@ scikit-learn's `TargetEncoder` does all three: `smooth="auto"` picks the shrinka
 [Data Leakage](04-Data-Leakage.md) shows what happens without it: on pure noise, naive encoding scored ROC AUC 0.837.
 
 **Hashing.**
-`FeatureHasher` maps each level to one of $d$ columns with a hash function, with a second hash for the sign, so collisions partly cancel in expectation (Weinberger et al., 2009).
+`FeatureHasher` maps each level to one of $d$ columns with a hash function, and scikit-learn uses the sign of the same hash to flip half the entries, so collisions partly cancel in expectation (Weinberger et al., 2009, use a separate sign hash).
 It needs no vocabulary and handles new levels for free, at the cost of collisions and uninterpretable columns.
 
 ### Date and time features

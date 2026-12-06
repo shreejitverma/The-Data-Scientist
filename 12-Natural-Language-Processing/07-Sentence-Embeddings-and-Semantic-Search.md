@@ -102,7 +102,7 @@ $$
 ### Approximate nearest neighbor search
 
 Exact search over $N$ vectors of dimension $d$ costs $O(Nd)$ per query, one matrix-vector product that BLAS runs very fast.
-Beyond a few million vectors, or under tight latency budgets, use an ANN index:
+Beyond about a million vectors, or under tight latency budgets, use an ANN index:
 
 | Index | Idea | Main knobs | Trade-off |
 | :--- | :--- | :--- | :--- |
