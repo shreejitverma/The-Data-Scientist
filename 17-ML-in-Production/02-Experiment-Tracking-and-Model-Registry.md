@@ -17,9 +17,9 @@ Tracking turns every training run into a record you can query, compare and repro
 
 - Log five things per run: parameters (the resolved config), metrics (with the split they came from), artifacts (model, plots, predictions), the data version and the code version; anything missing makes the run unreproducible.
 - Identify data and artifacts by content hash, not by file name: a one-cell change in the training table must change the data id.
-- The best validation score of a sweep is selected, so it is biased upward; report the untouched test score of the selected run (here about 0.006 below its validation score).
+- The best validation score of a sweep is selected, so it is biased upward; report the untouched test score of the selected run (here between 0.003 and 0.01 below its validation score).
 - A registry stores immutable model versions and movable pointers (aliases such as `champion`, or the older stages Staging and Production); promotion and rollback are pointer moves, not retraining.
-- Promote a challenger only through a gate: a paired comparison on the same test rows whose confidence interval excludes zero (here about $+0.016$ AUC, 95 percent CI about $[0.010, 0.023]$), plus guardrail checks.
+- Promote a challenger only through a gate: a paired comparison on the same test rows whose confidence interval excludes zero (here a gain of about $+0.015$ AUC with a 95 percent interval whose lower end is above 0.005), plus guardrail checks.
 - Lineage is the chain model version to run to data version and code version; it answers "what exactly is serving, and what trained it?".
 
 ## Learning objectives
@@ -92,10 +92,10 @@ A registry sits between experiments and deployment.
 ```mermaid
 flowchart LR
     R1[Run 00] --> V1[Version 1]
-    R2[Run 02] --> V2[Version 2]
+    R2[Selected run] --> V2[Version 2]
     V1 -. alias champion before .-> S[Serving]
     V2 -- alias champion after promotion --> S
-    V2 --> L[Lineage: run 02, data fingerprint, code hash]
+    V2 --> L[Lineage: selected run, data fingerprint, code hash]
 ```
 
 - A **registered model** is a name, such as `churn-classifier`.
@@ -168,9 +168,8 @@ A histogram gradient boosting classifier is swept over 3 learning rates and 4 le
 
 ### Example 2: the winner's score
 
-- Two runs are within 0.001 of each other at the top, validation AUC about 0.94: learning rate 0.03 with 31 leaves (run 02), and 0.1 with 63 leaves (run 07).
-- A gap that small is noise, so the near-tie is broken by a rule fixed before looking: among runs within 0.0005 of the best validation AUC, the smallest model (fewest leaves) wins, which selects run 02 on every platform.
-- The selected model scores about 0.006 lower on the untouched test set.
+- Several runs sit within 0.002 of the top validation AUC of about 0.94, so the top runs are within the noise of each other and which one wins can differ by platform.
+- Whichever of them is selected scores between 0.003 and 0.01 lower on the untouched test set.
 - The worst run (learning rate 0.03, 4 leaves) scores about 0.93 on validation.
 
 Report the test score.
@@ -181,7 +180,8 @@ The validation figure was used to pick the winner, so it is no longer an unbiase
 The registry starts with run 00 (4 leaves, test AUC about 0.92) as version 1 under the alias `champion`.
 The sweep winner is registered as version 2 under `challenger`.
 
-- Paired bootstrap over the same test rows, 1,000 resamples: mean AUC gain about $+0.016$, 95 percent interval about $[0.010, 0.023]$.
+- Paired bootstrap over the same test rows, 1,000 resamples: a mean AUC gain of about $+0.015$ (between $+0.011$ and $+0.019$), with the 95 percent interval's lower end above 0.005 and its upper end below 0.026.
+- The same holds for every run within 0.002 of the top, so the promotion decision does not depend on which near-tied run the sweep selected.
 - The interval excludes zero, so the gate moves `champion` to version 2; the alias history is champion to 1, challenger to 2, champion to 2.
 - Rollback is a single alias move back to version 1; nothing is retrained, and version 2 still exists for the post-mortem.
 

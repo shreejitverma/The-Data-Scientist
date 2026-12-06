@@ -129,11 +129,12 @@ def example_1_sweep_and_lineage(tmp: Path) -> tuple[Tracker, list[dict], dict]:
     return tracker, runs, {"X_te": X_te, "y_te": y_te}
 
 
-def example_2_selection_optimism(runs: list[dict]) -> dict:
+def example_2_selection_optimism(runs: list[dict]) -> tuple[dict, list[dict]]:
     """The best validation score of 12 runs is optimistic; the untouched test set is not."""
-    top_val = max(r["metrics"]["val_auc"] for r in runs)
-    tied = [r for r in runs if top_val - r["metrics"]["val_auc"] < 0.0005]
-    best = min(tied, key=lambda r: (r["params"]["max_leaf_nodes"], r["run_id"]))
+    best = max(runs, key=lambda r: r["metrics"]["val_auc"])
+    top_val = best["metrics"]["val_auc"]
+    ranked = sorted(runs, key=lambda r: r["metrics"]["val_auc"], reverse=True)
+    candidates = [r for r in ranked if top_val - r["metrics"]["val_auc"] < 0.002]
     worst = min(runs, key=lambda r: r["metrics"]["val_auc"])
     val_best, test_best = best["metrics"]["val_auc"], best["metrics"]["test_auc"]
     gaps = [r["metrics"]["val_auc"] - r["metrics"]["test_auc"] for r in runs]
@@ -141,17 +142,20 @@ def example_2_selection_optimism(runs: list[dict]) -> dict:
     print(f"ex2 best val_auc={val_best:.4f} its test_auc={test_best:.4f}")
     print(f"ex2 val range {worst['metrics']['val_auc']:.4f}..{val_best:.4f}")
     print(f"ex2 mean val-test gap over all runs={np.mean(gaps):+.4f}")
-    ranked = sorted(runs, key=lambda r: r["metrics"]["val_auc"])
-    top = {(r["params"]["learning_rate"], r["params"]["max_leaf_nodes"]) for r in ranked[-2:]}
-    assert top == {(0.03, 31), (0.1, 63)}
-    assert ranked[-1]["metrics"]["val_auc"] - ranked[-2]["metrics"]["val_auc"] < 0.001
-    assert len(tied) == 2 and best["run_id"] == "run-02"
+    next_gap = top_val - ranked[len(candidates)]["metrics"]["val_auc"]
+    for r in candidates:
+        val, gap = r["metrics"]["val_auc"], r["metrics"]["val_auc"] - r["metrics"]["test_auc"]
+        print(f"ex2 candidate {r['run_id']} val={val:.4f} val-test gap={gap:+.4f}")
+    print(f"ex2 {len(candidates)} runs within 0.002 of the top; next run is {next_gap:.4f} below")
+    assert len(candidates) >= 2
     assert abs(val_best - 0.94) < 0.01 and abs(test_best - 0.94) < 0.01
-    assert abs(val_best - test_best - 0.006) < 0.001, "the selected validation score is optimistic"
+    for r in candidates:
+        gap = r["metrics"]["val_auc"] - r["metrics"]["test_auc"]
+        assert 0.003 < gap < 0.01, "every near-top validation score is optimistic"
     assert (worst["params"]["learning_rate"], worst["params"]["max_leaf_nodes"]) == (0.03, 4)
-    assert ranked[1]["metrics"]["val_auc"] - worst["metrics"]["val_auc"] > 0.003
+    assert ranked[-2]["metrics"]["val_auc"] - worst["metrics"]["val_auc"] > 0.003
     assert abs(worst["metrics"]["val_auc"] - 0.93) < 0.01
-    return best
+    return best, candidates
 
 
 def paired_bootstrap_auc_diff(y, p_new, p_old, n_boot: int = 1000, seed: int = 0):
@@ -166,7 +170,9 @@ def paired_bootstrap_auc_diff(y, p_new, p_old, n_boot: int = 1000, seed: int = 0
     return np.mean(diffs), np.percentile(diffs, [2.5, 97.5])
 
 
-def example_3_promotion_gate(tmp: Path, runs: list[dict], best: dict, test: dict) -> None:
+def example_3_promotion_gate(
+    tmp: Path, runs: list[dict], best: dict, candidates: list[dict], test: dict
+) -> None:
     """Champion is run-00; the challenger is promoted only if the paired CI excludes zero."""
     registry = Registry()
     champion_run = runs[0]
@@ -191,8 +197,13 @@ def example_3_promotion_gate(tmp: Path, runs: list[dict], best: dict, test: dict
     assert promote and registry.aliases["champion"] == 2
     assert registry.history == [("champion", 1), ("challenger", 2), ("champion", 2)]
     assert abs(champion_run["metrics"]["test_auc"] - 0.92) < 0.01
-    assert np.allclose([mean_diff, lo, hi], [0.016, 0.010, 0.023], rtol=0, atol=0.003)
-    assert lo > 0.005, "the interval clears zero with room to spare"
+    for r in candidates:
+        p_r = load(r).predict_proba(test["X_te"])[:, 1]
+        d_r, (lo_r, hi_r) = paired_bootstrap_auc_diff(test["y_te"], p_r, p_old)
+        print(
+            f"ex3 if {r['run_id']} were selected: diff={d_r:+.4f} 95% CI=({lo_r:+.4f}, {hi_r:+.4f})"
+        )
+        assert 0.011 < d_r < 0.019 and lo_r > 0.005 and hi_r < 0.026, r["run_id"]
 
     rollback = Registry()
     rollback.versions, rollback.aliases = registry.versions, dict(registry.aliases)
@@ -205,5 +216,5 @@ if __name__ == "__main__":
     with threadpool_limits(1), tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         tracker, runs, test = example_1_sweep_and_lineage(tmp)
-        best = example_2_selection_optimism(runs)
-        example_3_promotion_gate(tmp, runs, best, test)
+        best, candidates = example_2_selection_optimism(runs)
+        example_3_promotion_gate(tmp, runs, best, candidates, test)
