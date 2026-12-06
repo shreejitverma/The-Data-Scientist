@@ -66,8 +66,9 @@ Two ways to say more:
 - Use a schema library whose models double as types, as in pandera:
 
 ```python
-import pandera.pandas as pa                        # not installed here: illustrative snippet
+import pandera.pandas as pa  # not installed here: illustrative snippet
 from pandera.typing import DataFrame, Series
+
 
 class Orders(pa.DataFrameModel):
     order_id: Series[int] = pa.Field(unique=True)
@@ -75,7 +76,8 @@ class Orders(pa.DataFrameModel):
     price: Series[float] = pa.Field(ge=0)
     qty: Series[int] = pa.Field(ge=1)
 
-@pa.check_types                                    # validates the argument and return value
+
+@pa.check_types  # validates the argument and return value
 def add_revenue(orders: DataFrame[Orders]) -> DataFrame[Orders]:
     return orders.assign(revenue=orders["price"] * orders["qty"])
 ```
@@ -132,11 +134,13 @@ A known-answer test checks the inputs you thought of.
 A **property-based test** states an invariant and lets a generator try hundreds of inputs you did not think of, then **shrinks** any failure to a minimal example (QuickCheck, Claessen and Hughes 2000; Hypothesis in Python).
 
 ```python
-from hypothesis import given, strategies as st                 # not installed here: snippet
+from hypothesis import given, strategies as st  # not installed here: snippet
 from hypothesis.extra.pandas import column, data_frames
 
-@given(data_frames([column("g", elements=st.integers(0, 3)),
-                    column("x", elements=st.floats(0, 10))]))
+
+@given(
+    data_frames([column("g", elements=st.integers(0, 3)), column("x", elements=st.floats(0, 10))])
+)
 def test_shares_sum_to_one(df):
     if df.empty:
         return

@@ -72,9 +72,9 @@ In pandas, `df.groupby(keys)` builds the split lazily; nothing is computed until
 
 ```python
 summary = df.groupby("customer").agg(
-    n_rows=("amount", "size"),      # rows, including missing amounts
+    n_rows=("amount", "size"),  # rows, including missing amounts
     n_amounts=("amount", "count"),  # non-missing amounts only
-    total=("amount", "sum"),        # missing values skipped
+    total=("amount", "sum"),  # missing values skipped
     mean=("amount", "mean"),
     largest=("amount", "max"),
 )

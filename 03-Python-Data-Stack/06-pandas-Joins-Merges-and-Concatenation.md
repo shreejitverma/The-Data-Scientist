@@ -79,9 +79,10 @@ A lookup table that unexpectedly has two rows for one customer silently duplicat
 ### Auditing a merge
 
 ```python
-merged = orders.merge(customers, on="customer_id", how="left",
-                      validate="many_to_one", indicator=True)
-merged["_merge"].value_counts()     # both / left_only / right_only
+merged = orders.merge(
+    customers, on="customer_id", how="left", validate="many_to_one", indicator=True
+)
+merged["_merge"].value_counts()  # both / left_only / right_only
 assert len(merged) == len(orders)
 ```
 

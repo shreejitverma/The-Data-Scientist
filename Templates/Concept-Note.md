@@ -29,7 +29,7 @@ sources: []
 
 ## Worked examples
 
-All numbers below are computed in [code/<note_id>.py](code/<note_id>.py).
+All numbers below are computed in `code/<note_id>.py`; link it once it exists.
 
 ### Example 1: 
 

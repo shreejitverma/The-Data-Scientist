@@ -67,13 +67,13 @@ A Dask DataFrame is many pandas DataFrames, each a **partition** holding a conti
 The API mirrors pandas; operations build the graph, and `.compute()` runs it with a scheduler (threads, processes or a distributed cluster).
 
 ```python
-import dask.dataframe as dd                      # not installed here: illustrative snippet
+import dask.dataframe as dd  # not installed here: illustrative snippet
 
 orders = dd.read_parquet("s3://bucket/orders/", columns=["user_id", "amount", "status"])
 paid = orders[orders["status"] == "paid"]
-by_user = paid.groupby("user_id")["amount"].sum()   # still lazy: a task graph
-top = by_user.nlargest(10).compute()                 # runs the graph, returns pandas
-paid = paid.persist()                                # keep in cluster memory for reuse
+by_user = paid.groupby("user_id")["amount"].sum()  # still lazy: a task graph
+top = by_user.nlargest(10).compute()  # runs the graph, returns pandas
+paid = paid.persist()  # keep in cluster memory for reuse
 orders.npartitions, orders.map_partitions(len).compute()
 ```
 
@@ -90,7 +90,7 @@ DataFrame operations are **transformations** that build a logical plan; **action
 The Catalyst optimizer rewrites the plan (predicate and projection pushdown, join reordering, constant folding), and the plan is cut into **stages** at shuffle boundaries.
 
 ```python
-from pyspark.sql import SparkSession, functions as F   # not installed here: illustrative snippet
+from pyspark.sql import SparkSession, functions as F  # not installed here: illustrative snippet
 
 spark = SparkSession.builder.appName("orders").getOrCreate()
 orders = spark.read.parquet("s3://bucket/orders/")
@@ -98,12 +98,12 @@ users = spark.read.parquet("s3://bucket/users/")
 
 result = (
     orders.filter(F.col("status") == "paid")
-    .join(F.broadcast(users), "user_id", "left")       # small table copied to every executor
+    .join(F.broadcast(users), "user_id", "left")  # small table copied to every executor
     .groupBy("country")
     .agg(F.sum("amount").alias("revenue"), F.countDistinct("user_id").alias("n_users"))
 )
-result.explain()                 # physical plan: look for Exchange (shuffle) and BroadcastHashJoin
-pdf = result.toPandas()          # action: runs the job, returns a small pandas frame to the driver
+result.explain()  # physical plan: look for Exchange (shuffle) and BroadcastHashJoin
+pdf = result.toPandas()  # action: runs the job, returns a small pandas frame to the driver
 ```
 
 | pandas habit | PySpark | Why it differs |
@@ -159,17 +159,20 @@ Options from fastest to slowest:
 3. **Row UDFs** (`@udf`): one Python call per row; opaque to the optimizer.
 
 ```python
-from pyspark.sql.functions import pandas_udf, udf     # not installed here: illustrative snippet
+from pyspark.sql.functions import pandas_udf, udf  # not installed here: illustrative snippet
+
 
 @udf("double")
-def discount_row(x):                 # one Python call per row
+def discount_row(x):  # one Python call per row
     return x * 0.9 if x > 50 else x
 
+
 @pandas_udf("double")
-def discount_vec(x: pd.Series) -> pd.Series:   # one call per Arrow batch
+def discount_vec(x: pd.Series) -> pd.Series:  # one call per Arrow batch
     return x.where(x <= 50, x * 0.9)
 
-native = F.when(F.col("x") > 50, F.col("x") * 0.9).otherwise(F.col("x"))   # best
+
+native = F.when(F.col("x") > 50, F.col("x") * 0.9).otherwise(F.col("x"))  # best
 ```
 
 ## Worked examples

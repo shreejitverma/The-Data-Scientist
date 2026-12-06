@@ -145,9 +145,14 @@ Not executed here: pymc_marketing is not installed in this vault's environment.
 ```python
 from pymc_marketing.mmm import MMM, GeometricAdstock, LogisticSaturation
 
-mmm = MMM(date_column="week", channel_columns=["tv", "search", "social"],
-          adstock=GeometricAdstock(l_max=8), saturation=LogisticSaturation(),
-          control_columns=["price", "promo"], yearly_seasonality=2)
+mmm = MMM(
+    date_column="week",
+    channel_columns=["tv", "search", "social"],
+    adstock=GeometricAdstock(l_max=8),
+    saturation=LogisticSaturation(),
+    control_columns=["price", "promo"],
+    yearly_seasonality=2,
+)
 mmm.fit(X, y)
 ```
 

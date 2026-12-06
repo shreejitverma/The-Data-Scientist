@@ -171,11 +171,11 @@ It can produce tiny negative values from rounding; clip at zero before a square 
 ### The random Generator API
 
 ```python
-rng = np.random.default_rng(42)          # PCG64 bit generator
+rng = np.random.default_rng(42)  # PCG64 bit generator
 rng.normal(0, 1, size=(3, 2))
-rng.integers(0, 10, size=5)              # high is exclusive
+rng.integers(0, 10, size=5)  # high is exclusive
 rng.choice(100, size=10, replace=False)  # sampling without replacement
-rng.permutation(n)                       # shuffled copy of arange(n)
+rng.permutation(n)  # shuffled copy of arange(n)
 child_rngs = [np.random.default_rng(s) for s in np.random.SeedSequence(42).spawn(4)]
 ```
 

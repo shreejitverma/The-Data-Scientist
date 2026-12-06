@@ -150,7 +150,9 @@ The modern one creates explicit `Generator` objects: `rng = np.random.default_rn
 ```python
 from numpy.random import SeedSequence, default_rng
 
-split_rng, model_rng, bootstrap_rng = (default_rng(s) for s in SeedSequence(42).spawn(3))  # independent streams
+split_rng, model_rng, bootstrap_rng = (
+    default_rng(s) for s in SeedSequence(42).spawn(3)
+)  # independent streams
 ```
 
 Pass the `Generator` (or an integer `random_state`) into every function that needs randomness.

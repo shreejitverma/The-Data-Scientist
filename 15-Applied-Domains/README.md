@@ -32,6 +32,18 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Recommender Systems](01-Recommender-Systems.md) | concept | core | solid | 5 | [Distance, Similarity and Kernels](../02-Math-for-Data-Science/03-Distance-Similarity-and-Kernels.md), [Matrix Factorization SVD and NMF](../10-Unsupervised-Learning/08-Matrix-Factorization-SVD-and-NMF.md), [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md) |
+| 02 | [Search Ranking and Learning to Rank](02-Search-Ranking-and-Learning-to-Rank.md) | concept | advanced | solid | 5 | [Recommender Systems](01-Recommender-Systems.md), [Bag of Words TF IDF and Text Classification](../12-Natural-Language-Processing/02-Bag-of-Words-TF-IDF-and-Text-Classification.md), [Gradient Boosting XGBoost LightGBM and CatBoost](../09-Supervised-Learning/08-Gradient-Boosting-XGBoost-LightGBM-and-CatBoost.md) |
+| 03 | [Graph Analytics and Network Science](03-Graph-Analytics-and-Network-Science.md) | concept | core | solid | 4 | [Clustering Overview and Evaluation](../10-Unsupervised-Learning/01-Clustering-Overview-and-Evaluation.md), [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md) |
+| 04 | [Graph Neural Networks](04-Graph-Neural-Networks.md) | concept | advanced | solid | 5 | [Graph Analytics and Network Science](03-Graph-Analytics-and-Network-Science.md), [PyTorch Fundamentals](../11-Deep-Learning/04-PyTorch-Fundamentals.md), [Neural Network Fundamentals and Backpropagation](../11-Deep-Learning/01-Neural-Network-Fundamentals-and-Backpropagation.md) |
+| 05 | [Reinforcement Learning Fundamentals](05-Reinforcement-Learning-Fundamentals.md) | concept | advanced | solid | 5 | [The Machine Learning Problem Setup](../08-Machine-Learning-Foundations/01-The-Machine-Learning-Problem-Setup.md), [Multi Armed Bandits](../07-Experimentation-and-Causal-Inference/07-Multi-Armed-Bandits.md) |
+| 06 | [Geospatial Data Science](06-Geospatial-Data-Science.md) | concept | core | solid | 4 | [Train Validation Test Splits and Cross Validation](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md), [Distance, Similarity and Kernels](../02-Math-for-Data-Science/03-Distance-Similarity-and-Kernels.md) |
+| 07 | [Customer Analytics: Churn, CLV and Segmentation](07-Customer-Analytics-Churn-CLV-and-Segmentation.md) | concept | core | solid | 5 | [Survival Analysis](../06-Statistics-for-Data-Science/12-Survival-Analysis.md), [Classification Metrics](../08-Machine-Learning-Foundations/08-Classification-Metrics.md), [Probability Distributions in Practice](../06-Statistics-for-Data-Science/02-Probability-Distributions-in-Practice.md) |
+| 08 | [Marketing Analytics: Attribution and Marketing Mix Models](08-Marketing-Analytics-Attribution-and-Marketing-Mix-Models.md) | concept | advanced | solid | 5 | [A/B Testing Fundamentals and Design](../07-Experimentation-and-Causal-Inference/01-AB-Testing-Fundamentals-and-Design.md), [Causal Inference Foundations Potential Outcomes and DAGs](../07-Experimentation-and-Causal-Inference/08-Causal-Inference-Foundations-Potential-Outcomes-and-DAGs.md), [Difference in Differences and Synthetic Control](../07-Experimentation-and-Causal-Inference/10-Difference-in-Differences-and-Synthetic-Control.md) |
+
+8 notes, about 38 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

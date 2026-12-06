@@ -35,6 +35,14 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Matrix Calculus and Gradients for ML](01-Matrix-Calculus-and-Gradients-for-ML.md) | concept | core | solid | 4 |  |
+| 02 | [Information Theory for ML](02-Information-Theory-for-ML.md) | concept | core | solid | 3 | [Matrix Calculus and Gradients for ML](01-Matrix-Calculus-and-Gradients-for-ML.md) |
+| 03 | [Distance, Similarity and Kernels](03-Distance-Similarity-and-Kernels.md) | concept | core | solid | 3 |  |
+| 04 | [Optimization for Machine Learning](04-Optimization-for-Machine-Learning.md) | concept | core | solid | 4 | [Matrix Calculus and Gradients for ML](01-Matrix-Calculus-and-Gradients-for-ML.md) |
+
+4 notes, about 14 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Prerequisite map: probability (The-Quant-Prep 01)

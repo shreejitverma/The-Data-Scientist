@@ -76,15 +76,18 @@ The snippet below is not executed here; plotly is not installed in this vault's 
 import plotly.express as px
 
 fig = px.scatter(
-    df, x="total_bill", y="tip",
-    color="time", facet_col="day",          # semantic roles, like seaborn's hue and col
-    hover_data=["size", "party_id"],        # details on demand
-    trendline="ols",                        # needs statsmodels
+    df,
+    x="total_bill",
+    y="tip",
+    color="time",
+    facet_col="day",  # semantic roles, like seaborn's hue and col
+    hover_data=["size", "party_id"],  # details on demand
+    trendline="ols",  # needs statsmodels
     labels={"total_bill": "Total bill ($)", "tip": "Tip ($)"},
 )
 fig.update_layout(title="Tips rise about 13 cents per extra dollar of bill")
-fig.write_html("tips.html", include_plotlyjs="cdn")   # a small file that loads plotly.js from a CDN
-fig.write_image("tips.png", scale=2)                    # static export; needs the kaleido package
+fig.write_html("tips.html", include_plotlyjs="cdn")  # a small file that loads plotly.js from a CDN
+fig.write_image("tips.png", scale=2)  # static export; needs the kaleido package
 ```
 
 Useful facts:
@@ -106,23 +109,26 @@ The snippet below is not executed here; altair is not installed in this vault's 
 ```python
 import altair as alt
 
-brush = alt.selection_interval(encodings=["x"])          # drag to select an x range
+brush = alt.selection_interval(encodings=["x"])  # drag to select an x range
 
 points = (
-    alt.Chart(df).mark_point()
+    alt.Chart(df)
+    .mark_point()
     .encode(
-        x="total_bill:Q", y="tip:Q",
+        x="total_bill:Q",
+        y="tip:Q",
         color=alt.condition(brush, "time:N", alt.value("lightgray")),
         tooltip=["day:N", "size:Q", "tip:Q"],
     )
     .add_params(brush)
 )
 bars = (
-    alt.Chart(df).mark_bar()
+    alt.Chart(df)
+    .mark_bar()
     .encode(x="count():Q", y="day:N")
-    .transform_filter(brush)                             # bars show only the brushed bills
+    .transform_filter(brush)  # bars show only the brushed bills
 )
-chart = points & bars                                    # vertical concatenation
+chart = points & bars  # vertical concatenation
 chart.save("tips.html")
 ```
 

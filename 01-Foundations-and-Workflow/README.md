@@ -31,6 +31,16 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [What Data Science Is and the Role Landscape](01-What-Data-Science-Is-and-the-Role-Landscape.md) | concept | foundation | solid | 1.5 |  |
+| 02 | [The Data Science Lifecycle](02-The-Data-Science-Lifecycle.md) | concept | foundation | solid | 2 | [What Data Science Is and the Role Landscape](01-What-Data-Science-Is-and-the-Role-Landscape.md) |
+| 03 | [Problem Framing and Success Metrics](03-Problem-Framing-and-Success-Metrics.md) | concept | foundation | solid | 2.5 | [The Data Science Lifecycle](02-The-Data-Science-Lifecycle.md) |
+| 04 | [Data Types, Measurement and Data Quality](04-Data-Types-Measurement-and-Data-Quality.md) | concept | foundation | solid | 2.5 | [Problem Framing and Success Metrics](03-Problem-Framing-and-Success-Metrics.md) |
+| 05 | [Reproducible Data Science Projects](05-Reproducible-Data-Science-Projects.md) | concept | foundation | solid | 3 | [The Data Science Lifecycle](02-The-Data-Science-Lifecycle.md) |
+| 06 | [Ethics, Privacy and Responsible Data Science](06-Ethics-Privacy-and-Responsible-Data-Science.md) | concept | foundation | solid | 2.5 | [Data Types, Measurement and Data Quality](04-Data-Types-Measurement-and-Data-Quality.md) |
+
+6 notes, about 14 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

@@ -158,6 +158,7 @@ Not executed here: PyTorch Geometric is not installed in this vault's environmen
 ```python
 from torch_geometric.nn import GCNConv, SAGEConv
 
+
 class Net(torch.nn.Module):
     def __init__(self, d, h, k):
         super().__init__()

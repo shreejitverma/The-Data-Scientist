@@ -132,9 +132,11 @@ The snippets below are not executed here; Streamlit and Dash are not installed i
 ```python
 import streamlit as st  # the script reruns on every widget change, so cache expensive work
 
-@st.cache_data(ttl=900)                       # recompute at most every 15 minutes per argument set
+
+@st.cache_data(ttl=900)  # recompute at most every 15 minutes per argument set
 def load_daily(platform: str) -> pd.DataFrame:
     return run_query("select day, dau from daily where platform = ?", platform)
+
 
 platform = st.selectbox("Platform", ["ios", "android", "web"])
 df = load_daily(platform)
@@ -143,12 +145,21 @@ st.line_chart(df, x="day", y="dau")
 ```
 
 ```python
-from dash import Dash, Input, Output, dcc, html, callback  # explicit callbacks map inputs to outputs
+from dash import (
+    Dash,
+    Input,
+    Output,
+    dcc,
+    html,
+    callback,
+)  # explicit callbacks map inputs to outputs
 import plotly.express as px
 
 app = Dash(__name__)
-app.layout = html.Div([dcc.Dropdown(["ios", "android", "web"], "ios", id="platform"),
-                       dcc.Graph(id="trend")])
+app.layout = html.Div(
+    [dcc.Dropdown(["ios", "android", "web"], "ios", id="platform"), dcc.Graph(id="trend")]
+)
+
 
 @callback(Output("trend", "figure"), Input("platform", "value"))
 def update(platform):

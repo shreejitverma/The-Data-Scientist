@@ -36,6 +36,20 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Environments, Notebooks and Tooling](01-Environments-Notebooks-and-Tooling.md) | concept | foundation | solid | 2 |  |
+| 02 | [NumPy Arrays, Broadcasting and Vectorization](02-NumPy-Arrays-Broadcasting-and-Vectorization.md) | concept | foundation | solid | 4 | [Environments, Notebooks and Tooling](01-Environments-Notebooks-and-Tooling.md) |
+| 03 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md) | concept | foundation | solid | 4 | [NumPy Arrays, Broadcasting and Vectorization](02-NumPy-Arrays-Broadcasting-and-Vectorization.md) |
+| 04 | [pandas GroupBy, Aggregation and Window Operations](04-pandas-GroupBy-Aggregation-and-Window-Operations.md) | concept | foundation | solid | 4 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md) |
+| 05 | [pandas Reshaping: Pivot, Melt and Tidy Data](05-pandas-Reshaping-Pivot-Melt-and-Tidy-Data.md) | concept | foundation | solid | 3 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md), [pandas GroupBy, Aggregation and Window Operations](04-pandas-GroupBy-Aggregation-and-Window-Operations.md) |
+| 06 | [pandas Joins, Merges and Concatenation](06-pandas-Joins-Merges-and-Concatenation.md) | concept | foundation | solid | 3 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md) |
+| 07 | [pandas Performance and Memory](07-pandas-Performance-and-Memory.md) | concept | core | solid | 3 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md), [pandas GroupBy, Aggregation and Window Operations](04-pandas-GroupBy-Aggregation-and-Window-Operations.md) |
+| 08 | [Polars, DuckDB and Arrow](08-Polars-DuckDB-and-Arrow.md) | concept | core | solid | 4 | [pandas Data Model, Indexing and Selection](03-pandas-Data-Model-Indexing-and-Selection.md), [pandas Performance and Memory](07-pandas-Performance-and-Memory.md) |
+| 09 | [Scaling Beyond Memory: Dask and PySpark](09-Scaling-Beyond-Memory-Dask-and-PySpark.md) | concept | advanced | solid | 4 | [pandas Performance and Memory](07-pandas-Performance-and-Memory.md), [Polars, DuckDB and Arrow](08-Polars-DuckDB-and-Arrow.md) |
+| 10 | [Writing Efficient and Testable Data Code](10-Writing-Efficient-and-Testable-Data-Code.md) | concept | core | solid | 4 | [Environments, Notebooks and Tooling](01-Environments-Notebooks-and-Tooling.md), [pandas Performance and Memory](07-pandas-Performance-and-Memory.md) |
+
+10 notes, about 35 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

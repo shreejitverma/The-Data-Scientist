@@ -38,6 +38,20 @@ flowchart TD
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Reading and Writing Data Files](01-Reading-and-Writing-Data-Files.md) | concept | foundation | solid | 3 | [pandas Data Model, Indexing and Selection](../03-Python-Data-Stack/03-pandas-Data-Model-Indexing-and-Selection.md), [Data Types, Measurement and Data Quality](../01-Foundations-and-Workflow/04-Data-Types-Measurement-and-Data-Quality.md) |
+| 02 | [APIs and Web Scraping](02-APIs-and-Web-Scraping.md) | concept | core | solid | 3 | [Reading and Writing Data Files](01-Reading-and-Writing-Data-Files.md), [Ethics, Privacy and Responsible Data Science](../01-Foundations-and-Workflow/06-Ethics-Privacy-and-Responsible-Data-Science.md) |
+| 03 | [SQL for Data Scientists](03-SQL-for-Data-Scientists.md) | concept | foundation | solid | 3 | [pandas GroupBy, Aggregation and Window Operations](../03-Python-Data-Stack/04-pandas-GroupBy-Aggregation-and-Window-Operations.md), [pandas Joins, Merges and Concatenation](../03-Python-Data-Stack/06-pandas-Joins-Merges-and-Concatenation.md) |
+| 04 | [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md) | concept | foundation | solid | 3 | [Reading and Writing Data Files](01-Reading-and-Writing-Data-Files.md), [Data Types, Measurement and Data Quality](../01-Foundations-and-Workflow/04-Data-Types-Measurement-and-Data-Quality.md) |
+| 05 | [Missing Data: Mechanisms and Imputation](05-Missing-Data-Mechanisms-and-Imputation.md) | concept | core | solid | 4 | [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md), [Train Validation Test Splits and Cross Validation](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md) |
+| 06 | [Outliers and Anomalous Values](06-Outliers-and-Anomalous-Values.md) | concept | core | solid | 3 | [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md), [Descriptive Statistics and Robust Summaries](../06-Statistics-for-Data-Science/01-Descriptive-Statistics-and-Robust-Summaries.md) |
+| 07 | [Dates, Times and Time Zones](07-Dates-Times-and-Time-Zones.md) | concept | core | solid | 3 | [Reading and Writing Data Files](01-Reading-and-Writing-Data-Files.md), [pandas Data Model, Indexing and Selection](../03-Python-Data-Stack/03-pandas-Data-Model-Indexing-and-Selection.md) |
+| 08 | [Text Cleaning and Regular Expressions](08-Text-Cleaning-and-Regular-Expressions.md) | concept | core | solid | 3 | [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md), [pandas Data Model, Indexing and Selection](../03-Python-Data-Stack/03-pandas-Data-Model-Indexing-and-Selection.md) |
+| 09 | [Deduplication and Entity Resolution](09-Deduplication-and-Entity-Resolution.md) | concept | core | solid | 4 | [Text Cleaning and Regular Expressions](08-Text-Cleaning-and-Regular-Expressions.md), [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md) |
+| 10 | [Data Validation and Contracts](10-Data-Validation-and-Contracts.md) | concept | core | solid | 3 | [Data Cleaning Workflow](04-Data-Cleaning-Workflow.md), [Data Types, Measurement and Data Quality](../01-Foundations-and-Workflow/04-Data-Types-Measurement-and-Data-Quality.md) |
+
+10 notes, about 32 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

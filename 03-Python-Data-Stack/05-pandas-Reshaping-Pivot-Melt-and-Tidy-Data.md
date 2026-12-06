@@ -91,7 +91,7 @@ A `pivot_table` is a `groupby` followed by an `unstack`:
 
 ```python
 df.pivot_table(index="store", columns="month", values="revenue", aggfunc="sum")
-df.groupby(["store", "month"])["revenue"].sum().unstack("month")   # same table
+df.groupby(["store", "month"])["revenue"].sum().unstack("month")  # same table
 ```
 
 ### Why `pivot` refuses duplicates

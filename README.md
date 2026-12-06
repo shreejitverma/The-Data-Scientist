@@ -22,6 +22,28 @@ A complete, runnable curriculum for data science, written as an Obsidian vault t
 ## Syllabus
 
 <!-- vault:catalog:start -->
+| Section | Notes | Solid | Hours |
+| :-- | --: | --: | --: |
+| [01-Foundations-and-Workflow](01-Foundations-and-Workflow/README.md) | 6 | 6 | 14 |
+| [02-Math-for-Data-Science](02-Math-for-Data-Science/README.md) | 4 | 4 | 14 |
+| [03-Python-Data-Stack](03-Python-Data-Stack/README.md) | 10 | 10 | 35 |
+| [04-Data-Acquisition-and-Wrangling](04-Data-Acquisition-and-Wrangling/README.md) | 10 | 10 | 32 |
+| [05-EDA-and-Visualization](05-EDA-and-Visualization/README.md) | 9 | 9 | 29 |
+| [06-Statistics-for-Data-Science](06-Statistics-for-Data-Science/README.md) | 13 | 0 | 39 |
+| [07-Experimentation-and-Causal-Inference](07-Experimentation-and-Causal-Inference/README.md) | 13 | 0 | 39 |
+| [08-Machine-Learning-Foundations](08-Machine-Learning-Foundations/README.md) | 14 | 1 | 42 |
+| [09-Supervised-Learning](09-Supervised-Learning/README.md) | 10 | 0 | 30 |
+| [10-Unsupervised-Learning](10-Unsupervised-Learning/README.md) | 10 | 0 | 30 |
+| [11-Deep-Learning](11-Deep-Learning/README.md) | 12 | 0 | 36 |
+| [12-Natural-Language-Processing](12-Natural-Language-Processing/README.md) | 8 | 0 | 24 |
+| [13-Computer-Vision](13-Computer-Vision/README.md) | 6 | 0 | 18 |
+| [14-Time-Series-and-Forecasting](14-Time-Series-and-Forecasting/README.md) | 8 | 0 | 24 |
+| [15-Applied-Domains](15-Applied-Domains/README.md) | 8 | 8 | 38 |
+| [16-Product-Analytics](16-Product-Analytics/README.md) | 4 | 0 | 12 |
+| [17-ML-in-Production](17-ML-in-Production/README.md) | 7 | 0 | 21 |
+| [18-Interview-Playbook](18-Interview-Playbook/README.md) | 7 | 0 | 21 |
+| [19-Projects-and-Case-Studies](19-Projects-and-Case-Studies/README.md) | 5 | 5 | 16 |
+| [20-Resources](20-Resources/README.md) | 7 | 7 | 0 |
 <!-- vault:catalog:end -->
 
 Also: [Resources](20-Resources/README.md) (books, courses, papers, datasets, tools, glossary) and the [Course Archive](90-Archive/README.md) of notebooks and datasets used as labs.

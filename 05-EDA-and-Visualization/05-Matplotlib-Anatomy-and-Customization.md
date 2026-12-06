@@ -57,8 +57,8 @@ Plotting methods return the primitives they create, which is how you change one 
 
 ```python
 fig, ax = plt.subplots()
-(line,) = ax.plot(x, y)          # a list with one Line2D
-line.set(color="0.5", lw=1)      # recolor just this line
+(line,) = ax.plot(x, y)  # a list with one Line2D
+line.set(color="0.5", lw=1)  # recolor just this line
 ```
 
 > [!tip] Intuition
@@ -113,9 +113,15 @@ Matplotlib draws in display pixels but lets you place things in four coordinate 
 | Blended | `ax.get_xaxis_transform()` | x in data, y in axes | A label at a date, pinned to the top of the panel |
 
 ```python
-ax.annotate("launch", xy=(launch_date, 1.0), xycoords=ax.get_xaxis_transform(),
-            xytext=(0, 4), textcoords="offset points", ha="center")
-ax.axvspan(start, end, color="0.9", zorder=0)   # shade a period behind the data
+ax.annotate(
+    "launch",
+    xy=(launch_date, 1.0),
+    xycoords=ax.get_xaxis_transform(),
+    xytext=(0, 4),
+    textcoords="offset points",
+    ha="center",
+)
+ax.axvspan(start, end, color="0.9", zorder=0)  # shade a period behind the data
 ax.text(0.02, 0.95, "n = 4,812", transform=ax.transAxes, va="top")
 ```
 
@@ -127,7 +133,8 @@ ax.text(0.02, 0.95, "n = 4,812", transform=ax.transAxes, va="top")
 
 ```python
 from matplotlib.ticker import PercentFormatter
-ax.yaxis.set_major_formatter(PercentFormatter(xmax=1.0))   # 0.25 -> 25%
+
+ax.yaxis.set_major_formatter(PercentFormatter(xmax=1.0))  # 0.25 -> 25%
 ```
 
 ### Styles and global settings

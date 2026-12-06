@@ -154,8 +154,8 @@ import seaborn.objects as so
 
 (
     so.Plot(df, x="total_bill", y="tip", color="time")
-    .add(so.Dots(alpha=0.4))                  # a mark
-    .add(so.Line(), so.PolyFit(order=1))      # a mark plus a stat
+    .add(so.Dots(alpha=0.4))  # a mark
+    .add(so.Line(), so.PolyFit(order=1))  # a mark plus a stat
     .facet(col="time")
     .label(x="Total bill ($)", y="Tip ($)")
 )

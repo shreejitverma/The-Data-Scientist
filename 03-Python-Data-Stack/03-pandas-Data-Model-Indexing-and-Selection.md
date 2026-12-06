@@ -149,8 +149,7 @@ A chain reads top to bottom like a recipe, creates no half-processed variables, 
 
 ```python
 clean = (
-    raw
-    .pipe(drop_missing_price)                       # any function DataFrame -> DataFrame
+    raw.pipe(drop_missing_price)  # any function DataFrame -> DataFrame
     .assign(
         country=lambda d: d["country"].str.upper(),  # lambda sees the frame at this step
         revenue=lambda d: d["price"] * d["qty"],

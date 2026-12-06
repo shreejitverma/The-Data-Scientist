@@ -34,6 +34,17 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Books](01-Books.md) | reference |  | solid |  |  |
+| 02 | [Courses and Lectures](02-Courses-and-Lectures.md) | reference |  | solid |  |  |
+| 03 | [Papers Every Data Scientist Should Read](03-Papers-Every-Data-Scientist-Should-Read.md) | reference |  | solid |  |  |
+| 04 | [Blogs, Newsletters and Podcasts](04-Blogs-Newsletters-and-Podcasts.md) | reference |  | solid |  |  |
+| 05 | [Datasets and Competitions](05-Datasets-and-Competitions.md) | reference |  | solid |  |  |
+| 06 | [Tools and Libraries](06-Tools-and-Libraries.md) | reference |  | solid |  |  |
+| 07 | [Glossary](07-Glossary.md) | reference |  | solid |  |  |
+
+7 notes, about 0 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

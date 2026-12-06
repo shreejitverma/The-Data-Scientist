@@ -36,6 +36,19 @@ flowchart LR
 ## Notes
 
 <!-- vault:moc:start -->
+| # | Note | Type | Level | Status | Hours | Prerequisites |
+| :-- | :-- | :-- | :-- | :-- | --: | :-- |
+| 01 | [Exploratory Data Analysis Workflow](01-Exploratory-Data-Analysis-Workflow.md) | concept | foundation | solid | 3 | [Data Types, Measurement and Data Quality](../01-Foundations-and-Workflow/04-Data-Types-Measurement-and-Data-Quality.md), [pandas Data Model, Indexing and Selection](../03-Python-Data-Stack/03-pandas-Data-Model-Indexing-and-Selection.md) |
+| 02 | [Univariate Analysis and Distributions](02-Univariate-Analysis-and-Distributions.md) | concept | foundation | solid | 3 | [Exploratory Data Analysis Workflow](01-Exploratory-Data-Analysis-Workflow.md) |
+| 03 | [Bivariate and Multivariate Analysis](03-Bivariate-and-Multivariate-Analysis.md) | concept | foundation | solid | 4 | [Univariate Analysis and Distributions](02-Univariate-Analysis-and-Distributions.md) |
+| 04 | [Principles of Effective Visualization](04-Principles-of-Effective-Visualization.md) | concept | core | solid | 4 | [Exploratory Data Analysis Workflow](01-Exploratory-Data-Analysis-Workflow.md), [Bivariate and Multivariate Analysis](03-Bivariate-and-Multivariate-Analysis.md) |
+| 05 | [Matplotlib Anatomy and Customization](05-Matplotlib-Anatomy-and-Customization.md) | concept | core | solid | 3 | [NumPy Arrays, Broadcasting and Vectorization](../03-Python-Data-Stack/02-NumPy-Arrays-Broadcasting-and-Vectorization.md), [Principles of Effective Visualization](04-Principles-of-Effective-Visualization.md) |
+| 06 | [Seaborn Statistical Visualization](06-Seaborn-Statistical-Visualization.md) | concept | core | solid | 3 | [Matplotlib Anatomy and Customization](05-Matplotlib-Anatomy-and-Customization.md), [pandas Reshaping: Pivot, Melt and Tidy Data](../03-Python-Data-Stack/05-pandas-Reshaping-Pivot-Melt-and-Tidy-Data.md) |
+| 07 | [Interactive Visualization with Plotly and Altair](07-Interactive-Visualization-Plotly-and-Altair.md) | concept | core | solid | 3 | [Seaborn Statistical Visualization](06-Seaborn-Statistical-Visualization.md), [Principles of Effective Visualization](04-Principles-of-Effective-Visualization.md) |
+| 08 | [Dashboards and Data Apps](08-Dashboards-and-Data-Apps.md) | concept | core | solid | 3 | [Principles of Effective Visualization](04-Principles-of-Effective-Visualization.md), [Interactive Visualization with Plotly and Altair](07-Interactive-Visualization-Plotly-and-Altair.md) |
+| 09 | [Data Storytelling and Communicating Results](09-Data-Storytelling-and-Communicating-Results.md) | concept | core | solid | 3 | [Principles of Effective Visualization](04-Principles-of-Effective-Visualization.md) |
+
+9 notes, about 29 hours of focused study.
 <!-- vault:moc:end -->
 
 ## Covered in other vaults

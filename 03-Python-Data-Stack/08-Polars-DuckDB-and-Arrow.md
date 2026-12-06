@@ -67,7 +67,7 @@ Polars code is built from **expressions**, descriptions of a column computation 
 import polars as pl
 
 result = (
-    pl.scan_parquet("orders/*.parquet")               # lazy: nothing is read yet
+    pl.scan_parquet("orders/*.parquet")  # lazy: nothing is read yet
     .filter(pl.col("status") == "paid")
     .join(users.lazy(), on="user_id", how="left", validate="m:1")
     .group_by("country")
@@ -77,7 +77,7 @@ result = (
         pl.col("user_id").n_unique().alias("n_users"),
     )
     .sort("country")
-    .collect()                                         # optimize the whole plan, then run it
+    .collect()  # optimize the whole plan, then run it
 )
 ```
 
@@ -106,15 +106,15 @@ DuckDB runs inside the Python process and stores nothing unless you ask it to:
 ```python
 import duckdb
 
-con = duckdb.connect()                          # in-memory database
-con.register("orders", orders_pandas_df)        # or let DuckDB find a local variable by name
+con = duckdb.connect()  # in-memory database
+con.register("orders", orders_pandas_df)  # or let DuckDB find a local variable by name
 paid = con.sql("""
     SELECT u.country, SUM(o.amount) AS revenue, COUNT(DISTINCT o.user_id) AS n_users
     FROM orders o LEFT JOIN read_parquet('users/*.parquet') u USING (user_id)
     WHERE o.status = 'paid'
     GROUP BY ALL
 """)
-paid.df()      # pandas;  paid.pl() for Polars, paid.arrow() for Arrow
+paid.df()  # pandas;  paid.pl() for Polars, paid.arrow() for Arrow
 ```
 
 - It scans pandas and Polars frames and Arrow tables in place, and Parquet, CSV and JSON files (local or remote) with `read_parquet`, `read_csv` and globs.
