@@ -111,11 +111,13 @@ Daily buyers in Germany and their trailing 7-day average.
 > ```python
 > idx = pd.date_range("2026-01-01", "2026-02-28", freq="D")
 > buyers = daily.reindex(idx, fill_value=0)
-> buyers.rolling(7, min_periods=1).mean()     # or daily.rolling("7D") on a DatetimeIndex
+> buyers.rolling(7, min_periods=1).mean()
 > ```
 > German buyers are missing on 4 of 59 days.
 > On 11 January, the first day the rows-only window holds a full 7 rows, the spine gives 0.714 buyers a day and the rows-only window gives 1.143, 1.6 times as much.
 > Those 7 rows reach back 11 calendar days to 1 January and average only the days that had orders.
+> A time window on the sparse series is no substitute: `daily.rolling("7D").mean()` also averages only the days with rows and gives 1.0 on 11 January.
+> `daily.rolling("7D").sum() / 7` matches the spine on every order day from 7 January, but it returns only the 55 days that have rows.
 > PostgreSQL uses `generate_series` for the spine; BigQuery uses `GENERATE_DATE_ARRAY`.
 
 ### Problem 5: month-over-month growth
@@ -163,7 +165,7 @@ For each weekly signup cohort, the share of users who ordered 7 to 13 days after
 
 ### Problem 7: longest streak of consecutive days
 
-User 1 logged in on 1, 2, 3, 5, 6, 7 and 8 March; user 2 on 1, 3, 4, 4 and 9 March.
+User 1 logged in on 1, 2, 3, 5, 6, 7 and 8 March; user 2 on 3, 4, 4, 5 and 9 March.
 Find each user's longest streak.
 
 > [!success]- Solution
@@ -183,8 +185,8 @@ Find each user's longest streak.
 > x["grp"] = x["day"] - pd.to_timedelta(x.groupby("user_id").cumcount(), unit="D")
 > x.groupby(["user_id", "grp"]).size().groupby("user_id").max()
 > ```
-> User 1: 4 (5 to 8 March); user 2: 2 (3 and 4 March).
-> Deduplicating first matters: user 2's repeated 4 March would otherwise break the island.
+> User 1: 4 (5 to 8 March); user 2: 3 (3 to 5 March).
+> Deduplicating first matters: without it, user 2's repeated 4 March shifts the row number and splits 3 to 5 March into two islands of 2, so the answer drops to 2.
 
 ### Problem 8: an ordered funnel
 

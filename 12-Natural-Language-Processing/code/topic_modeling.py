@@ -128,6 +128,8 @@ def example_2_movie_topics() -> None:
             print(f"ex2 {name} topic {t} npmi={cohs[-1]:+.3f}: {' '.join(vocab[top[:8]])}")
         res[name] = float(np.mean(cohs))
         per_topic[name] = sorted(cohs, reverse=True)
+        if name == "NMF":
+            nmf_coh = {frozenset(t[:3]): c for t, c in zip(nmf_top, cohs, strict=True)}
         print(f"ex2 {name} mean NPMI={res[name]:.3f}")
 
     by_k = {}
@@ -154,11 +156,14 @@ def example_2_movie_topics() -> None:
     ]
     assert min(g[0] for g in gaps) > 0.01 and min(g[1] for g in gaps) > 0.005, gaps
     by_top3 = {frozenset(t[:3]): t for t in nmf_top}
-    for words in map(str.split, nmf_words):
-        top10 = by_top3[frozenset(words[:3])]
+    for words, ref in zip(map(str.split, nmf_words), nmf_ref, strict=True):
+        key = frozenset(words[:3])
+        top10 = by_top3[key]
         assert set(words) <= set(top10), (words, top10)
+        assert abs(nmf_coh[key] - ref) < 0.02, (words, nmf_coh[key], ref)
     film = next(i for i, t in enumerate(nmf_top) if t[0] == "film")
     assert gaps[film][2] > 5, gaps[film]
+    assert frozenset(nmf_top[film][:3]) in sorted(nmf_coh, key=nmf_coh.get)[:2], nmf_coh
 
 
 if __name__ == "__main__":

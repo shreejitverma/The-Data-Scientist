@@ -97,12 +97,16 @@ def example_3_zipf_heaps(plots: list[str]) -> None:
     half_vocab = len(set(toks[: n // 2]))
     print(f"ex3 zipf slope={zipf_slope:.2f} heaps beta={beta:.2f}")
     print(f"ex3 vocab at half corpus={half_vocab} at full={v} growth={v / half_vocab - 1:.2f}")
+    local_beta = np.log2(v / half_vocab)
+    print(f"ex3 fitted growth on doubling 2^beta - 1={2**beta - 1:.3f} local beta={local_beta:.2f}")
     assert (n, v) == (427995, 24413)
     assert round(top10, 3) == 0.246 and round(hapax, 3) == 0.379 and round(stop_share, 3) == 0.472
     assert counts.most_common(1)[0][0] == "the"
     assert -1.15 < zipf_slope < -0.85 and abs(zipf_slope + 0.91) < 0.01
     assert 0.55 < beta < 0.75 and abs(beta - 0.65) < 0.01
     assert round(v / half_vocab - 1, 2) == 0.39
+    assert abs(2**beta - 1 - 0.57) < 0.015
+    assert round(local_beta, 2) == 0.48 and local_beta < beta - 0.1
 
 
 class BPE:

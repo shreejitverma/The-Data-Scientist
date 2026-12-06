@@ -196,6 +196,7 @@ Complement NB matches a logistic regression with a fixed, untuned $C = 0.1$ here
 ### Example 4: fast to learn, worse in the limit
 
 Twenty Gaussian features with small mean shifts between two classes, averaged over 20 training samples per size and scored on 20,000 test rows.
+Logistic regression uses a weak fixed penalty, $C = 100$, to stand in for the unpenalized fit of Ng and Jordan: every 50-row sample is perfectly separable, so the unpenalized optimum does not exist and its accuracy would depend on where the solver stopped.
 
 | Rows | NB, independent features | LR, independent | NB, correlation 0.5 | LR, correlation 0.5 |
 | ---: | ---: | ---: | ---: | ---: |
@@ -204,7 +205,8 @@ Twenty Gaussian features with small mean shifts between two classes, averaged ov
 | 1,000 | about 0.86 | about 0.86 | about 0.65 | about 0.77 |
 | 5,000 | about 0.87 | about 0.87 | about 0.65 | about 0.77 |
 
-With independent features (the NB assumption holds), naive Bayes wins clearly at 50 rows and both meet at the same limit.
+With independent features (the NB assumption holds), naive Bayes beats the nearly unpenalized logistic regression clearly at 50 rows and both meet at the same limit.
+A moderate penalty, $C = 1$, is the other way to borrow strength with few rows: it lifts logistic regression on 50 rows of independent features to about 0.78, level with naive Bayes.
 With equicorrelated features, naive Bayes plateaus at about 0.65 immediately, while logistic regression keeps learning to about 0.77.
 
 ## Pitfalls

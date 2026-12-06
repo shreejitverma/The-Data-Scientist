@@ -39,12 +39,14 @@ $$
 \big(\underbrace{y_{i,t}, y_{i,t-1}, \dots}_{\text{lags}},\ \underbrace{\bar y_{i,t-6:t}, \dots}_{\text{rolling}},\ \underbrace{\text{dow}(t+h), \text{holiday}(t+h)}_{\text{calendar}},\ \underbrace{\text{price}_{i,t+h}}_{\text{known future}},\ \underbrace{i,\ \text{store}, \text{category}}_{\text{static}}\big) \;\longmapsto\; y_{i,t+h}.
 $$
 
+As in the formula, $t$ in the table is the forecast origin and $t+h$ the target date; in a pandas frame indexed by target date, "ends at $t$" means `shift(h)`.
+
 | Feature family | Examples | Rule |
 | :--- | :--- | :--- |
-| Lags | $y_{t-h}, y_{t-h-1}, \dots, y_{t-h-6}$, $y_{t-h-364}$ | Smallest lag must be at least $h$ |
+| Lags | $y_{t}, y_{t-1}, \dots, y_{t-6}$, $y_{t-364}$ | At or before the origin, so at least $h$ days before the target |
 | Rolling statistics | Mean, std, min, max, quantiles over 7, 28, 91 days | Window must end at $t$, i.e. `shift(h)` before `rolling` |
 | Exponentially weighted | EWM means with several half-lives | Same shift rule |
-| Calendar | Day of week, week of year, month, holiday flags, days to holiday, paydays | Known in advance: computed for the target date |
+| Calendar | Day of week, week of year, month, holiday flags, days to holiday, paydays | Known in advance: computed for the target date $t+h$ |
 | Known future drivers | Planned price, promotion calendar, store opening hours | Only if fixed at the origin |
 | Static | Series id, store, product category, region | Free |
 | Target encodings | Mean sales by product and weekday | Computed only on rows before the origin |
@@ -131,7 +133,7 @@ skforecast, sktime and Darts offer similar wrappers.
 
 All numbers below are computed in [code/forecasting_with_machine_learning.py](code/forecasting_with_machine_learning.py).
 The data are 40 simulated stores over 730 days: store-specific level and growth, a weekly pattern, promotions on 8 percent of days (+30 percent) and AR(1) noise on the log scale.
-Every model is LightGBM with 200 trees, trained on the scale-normalized target.
+In Examples 1 to 3 every model is LightGBM with 200 trees, trained on the scale-normalized target; Example 4 uses a separate single series without scaling.
 
 ### Example 1: shuffled k-fold is optimistic
 

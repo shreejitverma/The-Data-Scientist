@@ -164,7 +164,8 @@ The outcome has standard deviation 3, the true effect is $\tau = 0.1$, and the p
 
 The CUPED estimates average to the true 0.1 at every $\rho$ (for example 0.0997 at $\rho = 0.7$): the reduction costs no bias.
 With 1,000 experiments, a single variance estimate has a relative sampling error of $\sqrt{2/999} \approx 4.5$ percent.
-The ratio is less noisy than that, because the CUPED difference is the raw difference minus its covariate-explained part, so across experiments the two are correlated ($\sqrt{1 - \rho^2}$); the delta method gives a relative error of about $2\rho/\sqrt{999}$, from 1.9 percent at $\rho = 0.3$ to 5.7 percent at $\rho = 0.9$.
+The CUPED difference is the raw difference minus its covariate-explained part, so across experiments the two are correlated ($\sqrt{1 - \rho^2}$); the delta method gives the ratio a relative error of about $2\rho/\sqrt{999}$, from 1.9 percent at $\rho = 0.3$ to 5.7 percent at $\rho = 0.9$.
+So the ratio is less noisy than a single variance estimate only when $\rho < 1/\sqrt 2 \approx 0.707$, and noisier above that.
 Every gap to theory is within one such standard error.
 
 ### Example 2: the power gain

@@ -77,7 +77,8 @@ An **explainable boosting machine** (EBM, in Microsoft's InterpretML) fits a GA2
 
 Prediction is a sum of table lookups, so it is fast, and each term can be plotted and edited by a domain expert.
 
-scikit-learn's histogram gradient boosting gets close with `interaction_cst`: `"no_interactions"` gives a boosted GAM, and a list of feature groups such as `[[0], [1], [4, 5]]` allows only the listed interactions, giving a GA2M.
+scikit-learn's histogram gradient boosting gets close with `interaction_cst`: `"no_interactions"` gives a boosted GAM, and a list of feature groups such as `[[0], [1], [2], [3], [4, 5], [6], [7]]` for 8 features allows only the interaction inside $\{4, 5\}$, giving a GA2M.
+List every feature: scikit-learn puts any unlisted features into one extra group whose members can all interact, so `[[0], [1], [4, 5]]` would let features 2, 3, 6 and 7 interact freely.
 
 ```python
 # Not executed: pygam and interpret are not installed in this vault's environment.
@@ -112,13 +113,13 @@ A scorecard is a logistic regression on binned features, rescaled so that each b
 Credit scoring has used it for decades because a loan officer can compute and explain a score by hand (Siddiqi 2006).
 
 1. Bin each feature (quantiles or domain cut points; credit practice often uses weight of evidence and enforces monotone bins).
-2. Fit a logistic regression on the bin indicators.
+2. Fit a logistic regression on the bin indicators, leaving out one reference bin per feature: a full set of indicators sums to one, which is collinear with the intercept and leaves the solver crawling along a flat direction.
 3. Scale: choose a base score $S_0$ at base odds $O_0$ (good to bad) and the points to double the odds, PDO.
    Then $\text{factor} = \text{PDO}/\ln 2$ and $\text{offset} = S_0 - \text{factor}\cdot\ln O_0$, and
    $$
    \text{score} = \text{offset} + \text{factor}\cdot\ln(\text{odds of good}) .
    $$
-4. Each bin's points are $-\text{factor}\times$ its coefficient on the log-odds of bad, rounded; the base points absorb the intercept.
+4. Each bin's points are $-\text{factor}\times$ its coefficient on the log-odds of bad, rounded; the reference bins get 0 points and the base points absorb the intercept.
 
 Integer-programming methods such as RiskSLIM (Ustun and Rudin 2019) learn small-integer scores directly instead of rounding a fitted model.
 
@@ -157,7 +158,8 @@ The noise caps test $R^2$ at 0.899.
 | Gradient boosting with all interactions | about 0.84 |
 
 The additive models capture all four main effects but not the $x_4x_5$ interaction, which explains the gap to 0.899.
-Allowing that single pair closes the gap entirely: the GA2M matches unrestricted boosting while remaining fully inspectable.
+Allowing that single pair lifts the GA2M to about 0.85, level with unrestricted boosting, while it remains fully inspectable.
+The rest of the gap to 0.899 is estimation error that neither model removes with 3,000 training rows.
 The mini-EBM is about 15 lines: 300 rounds over 8 features, each step a 4-leaf tree on one feature with learning rate 0.1.
 
 ### Example 2: the shape functions are the explanation
@@ -181,15 +183,15 @@ Real EBMs bag many runs and use a much smaller learning rate, which smooths thei
 Scale: 600 points at good-to-bad odds of 50 to 1, and 20 points to double the odds.
 Then $\text{factor} = 20/\ln 2 = 28.854$ and $\text{offset} = 600 - 28.854\ln 50 = 487.12$; odds of 100 to 1 score 620 and odds of 25 to 1 score 580.
 
-On 20,000 simulated applicants, where the risk of default rises with credit utilization and falls with age, utilization and age are each cut into four quantile bins and a logistic regression is fitted to the bin indicators:
+On 20,000 simulated applicants, where the risk of default rises with credit utilization and falls with age, utilization and age are each cut into four quantile bins and a logistic regression is fitted to the bin indicators, with the lowest bin of each feature as the 0-point reference:
 
 | Feature | Bin edges | Points per bin |
 | :--- | :--- | :--- |
-| Utilization | 0.01, 0.24, 0.39, 0.55, 0.96 | 27, 20, 15, -12 |
-| Age | 21, 33.3, 45.7, 57.8, 70 | -4, 6, 18, 29 |
+| Utilization | 0.01, 0.24, 0.39, 0.55, 0.96 | 0, -7, -12, -39 |
+| Age | 21, 33.3, 45.7, 57.8, 70 | 0, 11, 22, 34 |
 
-Base points are about 536.6, rounded to 537 on the printed card.
-An applicant with utilization 0.75 and age 30 scores $537 - 12 - 4 = 521$, which maps back to a default probability of 0.236; without rounding the score is about 520.0 and the model's probability about 0.2421.
+Base points are about 559.2, rounded to 559 on the printed card.
+An applicant with utilization 0.75 and age 30 scores $559 - 39 + 0 = 520$, which maps back to a default probability of 0.242; without rounding the score is about 520.0 and the model's probability about 0.242.
 The scorecard's 5-fold CV AUC (about 0.69) and gradient boosting's on the raw features (about 0.68) agree to within 0.01: with two features and monotone effects, nothing is lost.
 
 ### Example 4: how small can a rule model be?
@@ -246,7 +248,7 @@ By cyclic gradient boosting: round-robin over features, each step a tiny tree on
 
 How do you get a boosted GAM from scikit-learn?
 ?
-`HistGradientBoostingRegressor` or `Classifier` with `interaction_cst="no_interactions"`; a list of feature groups allows chosen interactions (a GA2M).
+`HistGradientBoostingRegressor` or `Classifier` with `interaction_cst="no_interactions"`; a list of feature groups that names every feature allows only the interactions inside each group (a GA2M).
 
 Give the PDO scaling of a scorecard.
 ?

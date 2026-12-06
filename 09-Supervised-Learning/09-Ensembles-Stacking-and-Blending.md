@@ -127,7 +127,7 @@ Caruana et al. (2004) offer a practical alternative: greedy forward selection fr
 ## Worked examples
 
 All numbers below are computed in [code/ensembles_stacking_and_blending.py](code/ensembles_stacking_and_blending.py).
-Examples 1 and 2 use a synthetic 20-feature classification problem with 3,000 training and 3,000 test rows and 5 percent label noise.
+Examples 1 and 2 use a synthetic 20-feature classification problem with 3,000 training and 3,000 test rows and label noise from `flip_y=0.05` (5 percent of labels redrawn at random, so about half of those actually change).
 Fitted weights and scores can move in the last quoted digit on another platform.
 
 ### Example 1: the leaky stack
@@ -176,25 +176,25 @@ Regression on Friedman's benchmark (1,000 training and 3,000 test rows):
 
 | Model | Test MSE |
 | :--- | ---: |
-| Random forest | 3.65 |
-| Extra trees | 3.51 |
-| Gradient boosting | 2.15 |
-| kNN | 7.01 |
-| Ridge | 7.07 |
+| Random forest | about 3.65 |
+| Extra trees | about 3.51 |
+| Gradient boosting | about 2.15 |
+| kNN | about 7.01 |
+| Ridge | about 7.07 |
 
 Equal averages of pairs:
 
 | Pair | Error correlation | Averaging helps only if correlation below | MSE of average | Better single model |
 | :--- | ---: | ---: | ---: | ---: |
-| Forest + extra trees | 0.93 | 0.96 | 3.45 | 3.51 |
-| Forest + boosting | 0.81 | 0.50 | 2.58 | 2.15 |
-| Boosting + kNN | 0.57 | -0.07 | 3.38 | 2.15 |
-| Boosting + ridge | 0.59 | -0.08 | 3.44 | 2.15 |
+| Forest + extra trees | about 0.93 | about 0.96 | about 3.45 | about 3.51 |
+| Forest + boosting | about 0.81 | about 0.50 | about 2.58 | about 2.15 |
+| Boosting + kNN | about 0.57 | about -0.07 | about 3.38 | about 2.15 |
+| Boosting + ridge | about 0.59 | about -0.08 | about 3.44 | about 2.15 |
 
 The threshold column uses $k = \sqrt{\text{MSE}_b/\text{MSE}_a}$ in $\rho < (3 - k^2)/(2k)$, and every MSE of an average matches the formula above, plus the small squared mean error, exactly.
-Forest and extra trees are almost equally good but so correlated (0.93, just under the 0.96 threshold) that averaging gains only about 0.06.
-kNN's errors are much less correlated with boosting's (0.57), but kNN is so much worse that averaging would need negative correlation to help.
-A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, on par with boosting's 2.15, with weights of about boosting 0.87, extra trees 0.13, kNN 0.11, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
+Forest and extra trees are almost equally good but so correlated (about 0.93, just under the threshold of about 0.96) that averaging gains only about 0.06.
+kNN's errors are much less correlated with boosting's (about 0.57), but kNN is so much worse that averaging would need negative correlation to help.
+A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, on par with boosting's about 2.15, with weights of about boosting 0.87, extra trees 0.13, kNN 0.11, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
 
 ## Pitfalls
 

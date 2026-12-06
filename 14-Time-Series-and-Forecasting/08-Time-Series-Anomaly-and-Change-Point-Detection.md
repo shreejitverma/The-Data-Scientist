@@ -90,7 +90,8 @@ $$
 
 with $z_t$ the standardized residual, $k$ about half the shift you want to detect (in sigma units) and $h$ the decision threshold.
 Performance is measured by the **average run length**: ARL$_0$ is the mean time to a false alarm when nothing changed, ARL$_1$ the mean delay to detect a real shift.
-With $k = 0.5$ and $h = 5$, the one-sided CUSUM's ARL$_0$ is about 930 and its ARL$_1$ for a 1-sigma shift about 10 (Montgomery, chapter 9).
+With $k = 0.5$ and $h = 5$, the one-sided CUSUM's ARL$_0$ is about 930 and its ARL$_1$ for a 1-sigma shift about 10.
+Montgomery (chapter 9) tabulates 465 and 10.4 for the two-sided scheme: either side can raise a false alarm, so its ARL$_0$ is about half the one-sided value, while after an upward shift the lower side almost never fires, so ARL$_1$ barely changes.
 Run a lower-side CUSUM ($z_t \to -z_t$) as well to catch drops.
 
 ### Change-point detection
@@ -157,7 +158,7 @@ Simulated standardized residuals, one-sided detectors:
 | CUSUM, $k = 0.5$, $h = 5$ (20,000 runs) | 934 | 10.5 |
 | Shewhart, alert above 3 sigma (exact) | 741 | 44.0 |
 
-CUSUM has fewer false alarms and detects a 1-sigma shift four times faster, matching the textbook values of about 930 and 10.4.
+CUSUM has fewer false alarms and detects a 1-sigma shift four times faster, matching the one-sided values of about 930 and 10.4 implied by Montgomery's two-sided table.
 For small persistent shifts (a conversion rate dropping a few percent after a release), accumulate evidence instead of waiting for one extreme point.
 
 ### Example 4: change points by PELT and binary segmentation

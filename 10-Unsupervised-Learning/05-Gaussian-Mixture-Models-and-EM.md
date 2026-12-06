@@ -165,7 +165,7 @@ so $r = (1/55.6, 54.6/55.6) \approx (0.018, 0.982)$: the point belongs almost su
 500 points: 300 from $\mathcal{N}(0, 1)$ and 200 from $\mathcal{N}(4, 0.8^2)$, so the true weights are 0.6 and 0.4.
 Starting from the guess above, the numpy EM in the example file gives:
 
-- Log-likelihood $-1745.6$, $-1048.6$, $-1042.3$, ... rising monotonically to $-975.27$ after 28 E-steps.
+- Log-likelihood $-1745.6$, $-1048.6$, $-1042.3$, ... rising monotonically to $-975.27$ after about 28 E-steps.
 - Weights $(0.602, 0.398)$, means $(-0.04, 4.02)$, standard deviations $(1.00, 0.74)$, close to the truth.
 - scikit-learn's `GaussianMixture` converges to the same parameters and log-likelihood.
 

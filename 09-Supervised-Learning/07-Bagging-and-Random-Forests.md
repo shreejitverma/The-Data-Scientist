@@ -125,7 +125,7 @@ Limits:
 ## Worked examples
 
 All numbers below are computed in [code/bagging_and_random_forests.py](code/bagging_and_random_forests.py).
-Tree fits can move by about 1 percent on another platform, so the numbers are rounded accordingly.
+Tree fits can differ slightly between platforms, so the code asserts them within 2 to 3 percent and the note quotes them with "about" at that precision.
 
 ### Example 1: checking the variance formula
 
@@ -148,7 +148,7 @@ Decorrelation is a trade, not a free lunch, which is why `max_features` must be 
 
 ### Example 2: OOB against cross-validation
 
-A 20-feature classification problem with 2,100 training and 900 test rows and 5 percent label noise; 300-tree forest:
+A 20-feature classification problem with 2,100 training and 900 test rows and label noise from `flip_y=0.05` (5 percent of labels redrawn at random, so about half of those actually change); 300-tree forest:
 
 - OOB accuracy about 0.89.
 - 5-fold CV accuracy about 0.89 (fold standard deviation about 0.01), which cost five extra fits.
@@ -162,7 +162,7 @@ Test MSE of a forest on Friedman data (500 training rows) as trees are added:
 
 | Trees | 1 | 5 | 25 | 100 | 400 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Test MSE | 16.1 | 8.8 | 6.3 | 6.0 | 5.8 |
+| Test MSE | about 16 | about 8.8 | about 6.3 | about 6.0 | about 5.8 |
 
 The error falls quickly and then flattens at the floor set by bias and $\rho\sigma^2$; it never turns back up.
 Contrast boosting, where extra rounds eventually overfit ([Gradient Boosting](08-Gradient-Boosting-XGBoost-LightGBM-and-CatBoost.md)).
@@ -173,11 +173,11 @@ Same setup, 300 trees each:
 
 | Model | Test MSE |
 | :--- | ---: |
-| Forest, $m = 1$ | 9.0 |
-| Forest, $m = 3$ | 5.2 |
-| Forest, $m = 5$ | 4.9 |
-| Forest, $m = 10$ (bagging) | 5.0 |
-| Extra trees, $m = 10$ | 4.4 |
+| Forest, $m = 1$ | about 9.0 |
+| Forest, $m = 3$ | about 5.2 |
+| Forest, $m = 5$ | about 4.9 |
+| Forest, $m = 10$ (bagging) | about 5.0 |
+| Extra trees, $m = 10$ | about 4.4 |
 
 With $m = 1$ a split often has only a noise feature to choose from, and the forest collapses.
 A moderate $m$ does about as well as bagging all 10 features here, and extra trees, randomizing thresholds instead of features, wins on this smooth target.
@@ -187,7 +187,7 @@ A moderate $m$ does about as well as bagging all 10 features here, and extra tre
 On the same data, 200 bootstrap fits:
 
 - Linear regression: test MSE about 7.0 alone and the same bagged.
-- Fully grown tree: test MSE about 10.6 alone and 4.4 bagged.
+- Fully grown tree: test MSE about 11 alone and about 4.4 bagged.
 
 The linear model has almost no variance to remove; the tree has plenty.
 

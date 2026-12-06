@@ -214,11 +214,11 @@ A gradient-boosted tree ensemble (depth 3, learning rate 0.1) on 400 points, sco
 
 A different setup to see the effect clearly: 100 training rows with 20 Gaussian inputs, a target that is linear plus a small interaction, noise standard deviation 0.5, and $p$ random ReLU features fitted by minimum-norm least squares (the pseudo-inverse).
 Error is the MSE against the noise-free true function on fresh test inputs, so it excludes label noise.
-The table shows its median over 20 repetitions, quoted approximately because least squares near the threshold is numerically fragile:
+The table shows its median over 20 repetitions, quoted to two significant figures and asserted within 5 percent because least squares near the threshold is numerically fragile:
 
 | Features $p$ | 10 | 50 | 90 | 100 | 110 | 200 | 1,000 | 3,000 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| MSE against the true function on test inputs | 1.15 | 0.82 | 3.8 | above 100 | 4.3 | 0.72 | 0.33 | 0.28 |
+| MSE against the true function on test inputs | about 1.1 | about 0.82 | about 3.8 | above 100 | about 4.3 | about 0.72 | about 0.33 | about 0.28 |
 
 - The classical U bottoms at about 0.82 with 25 to 50 features, then error explodes to more than 100 at $p = n = 100$, the interpolation threshold.
 - Past the threshold it falls again, and at 3,000 features it reaches about 0.28, a third of the best underparameterized model.

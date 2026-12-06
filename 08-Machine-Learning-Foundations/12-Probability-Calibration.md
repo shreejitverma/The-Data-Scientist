@@ -18,7 +18,7 @@ Ranking quality (AUC) and calibration are different properties, and any decision
 - Calibration means $P(Y = 1 \mid \hat p = p) = p$; check it with a reliability diagram and summarize with the expected calibration error (ECE).
 - Discrimination and calibration are independent: a model can rank perfectly and be badly miscalibrated, or be perfectly calibrated and barely better than the base rate.
 - The Brier score decomposes into reliability (miscalibration, lower is better) minus resolution (discrimination, higher is better) plus uncertainty (the base rate's variance).
-- Naive Bayes and boosted trees tend to be overconfident, random forests underconfident near 0 and 1, SVM decision scores are not probabilities at all until calibrated, and logistic regression is usually close to calibrated.
+- Naive Bayes tends to be overconfident, random forests and AdaBoost-style boosted trees push predictions away from 0 and 1 (a sigmoid-shaped distortion), SVM decision scores are not probabilities at all until calibrated, and logistic regression is usually close to calibrated.
 - Fix calibration with Platt scaling (a logistic fit on the score, few parameters, good for small data) or isotonic regression (a monotone step function, flexible, needs more data), fit on data the model was not trained on: `CalibratedClassifierCV` with cross-validation, or `FrozenEstimator` plus a held-out set.
 - Resampling and class weights wreck calibration; correct with the prior-shift formula or recalibrate on data with the natural class ratio.
 
@@ -92,7 +92,7 @@ $$
 | Gaussian naive Bayes | Overconfident, pushed to 0 and 1 | The independence assumption double-counts correlated evidence |
 | Random forest | Underconfident near 0 and 1 | Averaging trees rarely gives all-0 or all-1 votes |
 | SVM (decision function) | Not a probability at all | Margins are unbounded distances |
-| Boosted trees | Often overconfident with many rounds on log loss, distorted with other losses | Fits training log loss aggressively |
+| Boosted trees | AdaBoost-style boosting pushes predictions away from 0 and 1 (sigmoid-shaped); log-loss gradient boosting is closer, but can turn overconfident with many rounds | Boosting maximizes margins (Niculescu-Mizil and Caruana, 2005); long log-loss training fits the training labels aggressively |
 | Deep neural networks | Often overconfident | Large capacity plus cross-entropy training past zero error (Guo et al., 2017) |
 | Any model trained on resampled or weighted data | Shifted toward the minority class | The learned prior is wrong ([Imbalanced Data](11-Imbalanced-Data.md)) |
 

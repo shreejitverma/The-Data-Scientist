@@ -141,7 +141,7 @@ True churn times are Weibull with shape 0.8 (falling hazard) and an annual-plan 
 
 Monthly-plan customers: 1,435, of whom 47 percent are censored (still subscribed at the analysis date).
 
-- The numpy Kaplan-Meier and its Greenwood SEs match `statsmodels` `SurvfuncRight` to machine precision.
+- The numpy Kaplan-Meier and its Greenwood SEs match `statsmodels` `SurvfuncRight` to rounding error: the example asserts a relative difference below $10^{-12}$.
 - $\hat S(12) = 0.421$ (SE 0.015); the true value is 0.413.
 - Median survival 8.46 months; the true median is 8.85.
 

@@ -173,7 +173,8 @@ The honest model is the 0.75 one, and that is the number the business case must 
 
 600 customers, each appearing three times with tiny jitter, with a weak signal and noisy labels.
 A 1-nearest-neighbor classifier scores about 0.98 with random 5-fold CV, because each test row's twin is in the training folds.
-Grouping the folds by customer drops it to about 0.54, close to what the weak signal supports.
+Grouping the folds by customer drops it to about 0.54, the honest score of a 1-nearest-neighbor model that must find one weak signal among ten features.
+The best possible rule, the sign of the signal feature, would score about 0.65, so the grouped score is low because 1-NN is a weak learner here, not because of leakage.
 
 ### Example 6: temporal leakage
 

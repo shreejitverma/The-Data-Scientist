@@ -151,9 +151,14 @@ The cosines come from SVD and training, so each is about right, within 0.02.
 | king - man + woman | queen | queen |
 | cos(king, queen) | 0.60 | 0.64 |
 | cos(king, tax) | 0.04 | 0.45 |
+| cos(king, toy) | 0.11 | 0.14 |
+| Mean cosine over all word pairs | 0.24 | 0.33 |
 
 Both recover the planted structure.
-The last row is a warning about raw scores: SGNS vectors share a common direction, so even unrelated words have cosine about 0.45, while PPMI-SVD vectors of unrelated words are near 0.
+The last three rows are a warning about raw scores.
+"king" and "toy" never share a sentence (toys belong to child words, kings to adult ones), and the two methods agree that they are far apart, at about 0.11 and 0.14.
+"king" and "tax" are not similar either, but king sentences often draw "tax" from the adult context words, and the two methods disagree sharply on that pair: about 0.04 for PPMI-SVD against about 0.45 for SGNS.
+SGNS cosines also run higher across the board: the mean over all word pairs is about 0.33 against about 0.24.
 Cosine thresholds do not transfer between embedding methods; compare rankings, or calibrate thresholds per model.
 
 ### Example 2: a planted bias, measured and "removed"
@@ -249,9 +254,9 @@ What is the main limitation of static word embeddings?
 ?
 One vector per word type, so polysemous words ("bank") get a blend of senses; contextual models give one vector per occurrence.
 
-Why can two unrelated words have cosine about 0.45 in an SGNS space?
+Why is a fixed cosine threshold unsafe when you switch from PPMI-SVD to SGNS vectors?
 ?
-SGNS vectors share a common mean direction (anisotropy), so raw cosines are shifted upward; only relative rankings or per-model calibrated thresholds are meaningful.
+The methods score the same pair differently: in Example 1, (king, tax), which co-occur but are not similar, get about 0.04 from PPMI-SVD and about 0.45 from SGNS, and SGNS cosines run higher on average; only rankings or per-model calibrated thresholds are meaningful.
 
 ## Connections
 

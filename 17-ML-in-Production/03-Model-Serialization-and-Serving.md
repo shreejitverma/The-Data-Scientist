@@ -41,7 +41,7 @@ This note covers how to save a model safely, the three ways to serve it, how to 
 | `joblib` | Pickle with efficient NumPy arrays | Yes, arbitrary | No | scikit-learn models in a trusted registry |
 | `skops.io` | scikit-learn objects with an allow-list of types | Only allow-listed types | Partly | Sharing scikit-learn models across a trust boundary |
 | ONNX | A computation graph of standard operators | No | Yes, across languages and runtimes | Low-latency serving, non-Python runtimes |
-| Native booster formats (LightGBM text, XGBoost JSON) | Trees as data | No | Yes, forward compatible within the library | Gradient-boosted trees |
+| Native booster formats (LightGBM text, XGBoost JSON) | Trees as data | No | Yes, backward compatible within the library (newer versions load older files) | Gradient-boosted trees |
 | TorchScript or `torch.export`, `state_dict` | Graph or weights | `state_dict` with `weights_only=True` loads tensors only | Partly | PyTorch models |
 
 > [!warning] Unpickling runs code

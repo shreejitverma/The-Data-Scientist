@@ -156,7 +156,9 @@ On the 30,000 holdout customers, compared with the true effects (the learners pa
 
 The X-learner is the most accurate and comes within 5 percent of the oracle's Qini.
 The T-learner is the noisiest, as expected from differencing two separately fitted models.
-The response model is partly correlated with uplift here, because customers with a higher baseline have more room on the probability scale, but it misses more than a third of the achievable Qini.
+The response model is partly correlated with uplift here, but not because of the baseline: the true baseline $P(Y=1 \mid T=0)$ is slightly anti-correlated with the effect (-0.08).
+The correlation comes from scoring $P(Y=1 \mid T=1)$, which is the baseline plus the effect, so the true treated probability correlates 0.66 with the effect.
+Even so, the response model misses more than a third of the achievable Qini.
 The oracle's Qini curve peaks at 875 incremental conversions when 37 percent of customers are targeted, and the X-learner's at about 850 when about 45 percent are, against 119 when everyone is treated: beyond the peak, extra coupons increasingly go to customers they hurt.
 
 ### Example 3: targeting policies

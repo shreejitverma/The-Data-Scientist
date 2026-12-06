@@ -63,7 +63,10 @@ def example_1_km_by_hand() -> None:
     m = df[df["annual"] == 0]
     t, s, se = kaplan_meier(m["duration"].to_numpy(), m["churned"].to_numpy())
     sf = SurvfuncRight(m["duration"], m["churned"])
-    assert np.allclose(s, sf.surv_prob) and np.allclose(se, sf.surv_prob_se)
+    rel_diff = max(np.max(np.abs(s / sf.surv_prob - 1)), np.max(np.abs(se / sf.surv_prob_se - 1)))
+    print(f"ex1 max relative difference from statsmodels: {rel_diff:.1e}")
+    assert np.allclose(s, sf.surv_prob, rtol=1e-12, atol=0)
+    assert np.allclose(se, sf.surv_prob_se, rtol=1e-12, atol=0)
     s12, se12 = surv_at(t, s, 12.0), se[np.searchsorted(t, 12.0, side="right") - 1]
     med = km_median(t, s)
     true_med = SCALE_MONTHLY * np.log(2) ** (1 / SHAPE)

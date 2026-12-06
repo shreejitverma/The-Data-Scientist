@@ -116,7 +116,8 @@ def c08_funnel() -> None:
     for s, rate in zip(steps[1:], step_rate, strict=True):
         print(f"c08 {s:12s} step conversion={rate:.3f}")
     # Relative gain in purchases from a +10 percent relative improvement at each step is the same,
-    # so prioritize by cost and feasibility; absolute drop-off is largest at view -> cart.
+    # so prioritize by cost and feasibility; absolute drop-off is largest at visit -> search
+    # and step conversion is lowest at view -> cart.
     drops = counts[:-1] - counts[1:]
     biggest = steps[int(np.argmax(drops)) + 1]
     print(f"c08 largest absolute drop is into '{biggest}' ({drops.max():,} users)")

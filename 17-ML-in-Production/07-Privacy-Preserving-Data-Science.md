@@ -167,10 +167,10 @@ A simulated city of 50,000 people: 40 ZIP codes, birth dates spread over 60 year
 | :--- | ---: | ---: |
 | ZIP, full birth date, sex | 0.973 | 1 |
 | ZIP, birth year, sex | 2 people | 1 |
-| 3-digit ZIP, birth decade, sex | 0 | 993 |
+| 4-digit ZIP prefix, birth decade, sex | 0 | 993 |
 
 With full birth dates almost everyone is unique, so a voter roll links every record to a name.
-Generalizing to 3-digit ZIP and birth decade gives $k = 993$ and every class contains all 4 diagnoses ($l = 4$).
+Generalizing to a 4-digit ZIP prefix (4 areas of 10 ZIP codes) and birth decade gives $k = 993$ and every class contains all 4 diagnoses ($l = 4$).
 
 A small release shows the homogeneity attack: two classes of 3 records each ($k = 3$), but in one class all three have diabetes ($l = 1$).
 Anyone who knows a 1970s-born woman in ZIP 100** is in the data learns her diagnosis.

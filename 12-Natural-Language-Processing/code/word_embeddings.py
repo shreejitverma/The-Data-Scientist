@@ -184,17 +184,25 @@ def example_1_analogies() -> dict[str, np.ndarray]:
         U = unit(E)
         cos_kq = float(U[vocab["king"]] @ U[vocab["queen"]])
         cos_kt = float(U[vocab["king"]] @ U[vocab["tax"]])
+        cos_ky = float(U[vocab["king"]] @ U[vocab["toy"]])
+        S = U @ U.T
+        mean_cos = float(S[~np.eye(len(S), dtype=bool)].mean())
         print(f"ex1 {name}: analogies {sum(hits)}/{len(hits)}  cos(king,queen)={cos_kq:.2f}")
-        print(f"ex1 {name}: cos(king,tax)={cos_kt:.2f}")
+        print(f"ex1 {name}: cos(king,tax)={cos_kt:.2f}  cos(king,toy)={cos_ky:.2f}")
+        print(f"ex1 {name}: mean cosine over all word pairs={mean_cos:.2f}")
         print(f"ex1 {name}: king - man + woman = {analogy(E, vocab, 'man', 'woman', 'king')}")
-        out[name] = (sum(hits), cos_kq, cos_kt)
+        out[name] = (sum(hits), cos_kq, cos_kt, cos_ky, mean_cos)
     print(f"ex1 corpus sentences={len(sents)} tokens={tokens} vocab={len(vocab)}")
     assert (len(sents), tokens, len(vocab)) == (40000, 400000, 47)
     assert out["PPMI-SVD"][0] == 12 and out["SGNS"][0] == 12
     # Cosines come from an SVD and from SGD training, so allow cross-platform drift.
     assert abs(out["PPMI-SVD"][1] - 0.60) < 0.02 and abs(out["SGNS"][1] - 0.64) < 0.02
     assert abs(out["PPMI-SVD"][2] - 0.04) < 0.02 and abs(out["SGNS"][2] - 0.45) < 0.02
-    assert out["SGNS"][2] - out["PPMI-SVD"][2] > 0.3  # SGNS cosines are shifted upward
+    assert abs(out["PPMI-SVD"][3] - 0.11) < 0.02 and abs(out["SGNS"][3] - 0.14) < 0.02
+    assert abs(out["PPMI-SVD"][4] - 0.24) < 0.02 and abs(out["SGNS"][4] - 0.33) < 0.02
+    assert out["SGNS"][2] - out["PPMI-SVD"][2] > 0.3
+    assert out["SGNS"][4] - out["PPMI-SVD"][4] > 0.05
+    assert max(out["PPMI-SVD"][3], out["SGNS"][3]) < 0.2
     return {"vocab": vocab, "E": E_sgns, "res": out}
 
 

@@ -143,22 +143,34 @@ def example_4_learning_curves(reps: int = 20) -> None:
             for s in range(reps):
                 X, y = gaussian_data(n, seed=s, rho=rho)
                 acc[0] += accuracy_score(y_te, GaussianNB().fit(X, y).predict(X_te))
-                lr = LogisticRegression(C=np.inf, max_iter=5000).fit(X, y)
+                lr = LogisticRegression(C=100.0, max_iter=5000).fit(X, y)
                 acc[1] += accuracy_score(y_te, lr.predict(X_te))
             table[(rho, n)] = acc / reps
             print(f"ex4 rho={rho} n={n:5d} NB={table[(rho, n)][0]:.3f} LR={table[(rho, n)][1]:.3f}")
+    X_te, y_te = gaussian_data(20_000, seed=99, rho=0.0)
+    lr_c1 = np.mean(
+        [
+            accuracy_score(
+                y_te,
+                LogisticRegression(C=1.0).fit(*gaussian_data(50, seed=s, rho=0.0)).predict(X_te),
+            )
+            for s in range(reps)
+        ]
+    )
+    print(f"ex4 rho=0.0 n=   50 LR with C=1: {lr_c1:.3f}")
     ref = {
-        (0.0, 50): [0.782, 0.747],
+        (0.0, 50): [0.782, 0.750],
         (0.0, 200): [0.848, 0.841],
         (0.0, 1000): [0.865, 0.863],
         (0.0, 5000): [0.868, 0.868],
-        (0.5, 50): [0.644, 0.648],
+        (0.5, 50): [0.644, 0.649],
         (0.5, 200): [0.645, 0.744],
         (0.5, 1000): [0.646, 0.767],
         (0.5, 5000): [0.647, 0.772],
     }
     assert all(np.allclose(table[k], v, rtol=0, atol=0.01) for k, v in ref.items())
     assert table[(0.0, 50)][0] > table[(0.0, 50)][1] + 0.02
+    assert abs(lr_c1 - 0.782) < 0.01 and abs(lr_c1 - table[(0.0, 50)][0]) < 0.01
     assert abs(table[(0.0, 5000)][0] - table[(0.0, 5000)][1]) < 0.005
 
 

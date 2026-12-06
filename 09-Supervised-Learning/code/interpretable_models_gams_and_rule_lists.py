@@ -16,7 +16,12 @@ from sklearn.linear_model import LinearRegression, LogisticRegression, RidgeCV
 from sklearn.metrics import r2_score
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import KBinsDiscretizer, SplineTransformer, StandardScaler
+from sklearn.preprocessing import (
+    KBinsDiscretizer,
+    OneHotEncoder,
+    SplineTransformer,
+    StandardScaler,
+)
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from threadpoolctl import threadpool_limits
 
@@ -131,21 +136,24 @@ def example_3_scorecard() -> None:
     logit_bad = -3.0 + 3.0 * util**2 - 0.03 * (age - 40)
     bad = (rng.random(n) < 1 / (1 + np.exp(-logit_bad))).astype(int)
     X = np.column_stack([util, age])
-    binner = KBinsDiscretizer(
+    kbins = KBinsDiscretizer(
         n_bins=4,
-        encode="onehot-dense",
+        encode="ordinal",
         strategy="quantile",
         quantile_method="averaged_inverted_cdf",
     )
+    binner = make_pipeline(kbins, OneHotEncoder(drop="first", sparse_output=False))
     Z = binner.fit_transform(X)
-    lr = LogisticRegression(C=10.0, max_iter=1000).fit(Z, bad)
+    lr = LogisticRegression(C=10.0, tol=1e-8, max_iter=1000).fit(Z, bad)
     w = -lr.coef_[0]  # sign flip: points reward good odds
     base_points = offset + factor * (-lr.intercept_[0])
-    points = np.round(factor * w).astype(int)
-    edges = [np.round(e, 2) for e in binner.bin_edges_]
-    print(f"ex3 base points={base_points:.1f}")
-    print(f"ex3 utilization edges={edges[0].tolist()} points={points[:4].tolist()}")
-    print(f"ex3 age edges={edges[1].tolist()} points={points[4:].tolist()}")
+    raw_points = factor * w
+    points = np.round(raw_points).astype(int)
+    edges = [np.round(e, 2) for e in kbins.bin_edges_]
+    print(f"ex3 base points={base_points:.1f} solver iterations={lr.n_iter_[0]}")
+    print(f"ex3 raw points={np.round(raw_points, 2).tolist()}")
+    print(f"ex3 utilization edges={edges[0].tolist()} points={[0, *points[:3].tolist()]}")
+    print(f"ex3 age edges={edges[1].tolist()} points={[0, *points[3:].tolist()]}")
     applicant = np.array([[0.75, 30.0]])
     za = binner.transform(applicant)[0]
     score = base_points + factor * (za @ w)
@@ -160,16 +168,17 @@ def example_3_scorecard() -> None:
         HistGradientBoostingClassifier(random_state=0), X, bad, cv=cv, scoring="roc_auc"
     ).mean()
     print(f"ex3 cv auc scorecard={auc_card:.4f} boosting={auc_gbm:.4f}")
-    assert abs(base_points - 536.6) < 0.1
-    assert points.tolist() == [27, 20, 15, -12, -4, 6, 18, 29]
+    assert abs(base_points - 559.23) < 0.05
+    assert np.allclose(raw_points, [-6.86, -12.41, -39.19, 10.65, 22.30, 33.67], rtol=0, atol=0.05)
+    assert points.tolist() == [-7, -12, -39, 11, 22, 34]
     assert edges[0].tolist() == [0.01, 0.24, 0.39, 0.55, 0.96]
-    assert np.round(binner.bin_edges_[1], 1).tolist() == [21.0, 33.3, 45.7, 57.8, 70.0]
-    assert abs(score - 520.0) < 0.1 and abs(p_bad - 0.2421) < 1e-4 and np.isclose(implied, p_bad)
+    assert np.round(kbins.bin_edges_[1], 1).tolist() == [21.0, 33.3, 45.7, 57.8, 70.0]
+    assert abs(score - 520.04) < 0.05 and abs(p_bad - 0.2422) < 1e-3 and np.isclose(implied, p_bad)
     # The printed card uses whole points: rounded base plus the points of the applicant's bins.
     card = int(round(base_points)) + int(points[np.flatnonzero(za)].sum())
     card_p = 1 / (1 + np.exp((card - offset) / factor))
     print(f"ex3 integer card score={card} implied p_bad={card_p:.4f}")
-    assert card == 521 and round(card_p, 3) == 0.236
+    assert card == 520 and round(card_p, 3) == 0.242
     assert abs(auc_card - 0.687) < 0.01 and abs(auc_gbm - 0.684) < 0.01
     assert abs(auc_card - auc_gbm) < 0.01
 

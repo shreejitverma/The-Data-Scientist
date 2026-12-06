@@ -106,6 +106,9 @@ def example_5_duplicate_leakage() -> tuple[float, float]:
     random_acc = cross_val_score(knn, X, y, cv=KFold(5, shuffle=True, random_state=0)).mean()
     group_acc = cross_val_score(knn, X, y, cv=GroupKFold(5), groups=groups).mean()
     print(f"ex5 1-NN accuracy random folds={random_acc:.3f} grouped by customer={group_acc:.3f}")
+    bayes_acc = 0.5 + np.arctan(0.5) / np.pi
+    print(f"ex5 Bayes accuracy of the label rule x0 + N(0, 2) > 0: {bayes_acc:.3f}")
+    assert round(bayes_acc, 2) == 0.65 and group_acc < bayes_acc - 0.05
     return random_acc, group_acc
 
 

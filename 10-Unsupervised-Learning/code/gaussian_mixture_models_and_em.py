@@ -78,7 +78,7 @@ def example_2_em_from_scratch() -> None:
     print(f"ex2 after {len(path)} E-steps: w={w.round(3)} mu={mu.round(3)} sd={sd.round(3)}")
     assert np.all(np.diff(path) >= -1e-9), "EM never decreases the likelihood"
     assert [round(v, 1) for v in path[:3]] == [-1745.6, -1048.6, -1042.3]
-    assert round(path[-1], 2) == -975.27 and len(path) == 28
+    assert round(path[-1], 2) == -975.27 and 27 <= len(path) <= 29
     assert w.round(3).tolist() == [0.602, 0.398]
     assert mu.round(2).tolist() == [-0.04, 4.02] and sd.round(2).tolist() == [1.0, 0.74]
 

@@ -192,6 +192,17 @@ def q04_rolling_with_date_spine(d) -> None:
     assert zero_days == 4 and full.index[0] == day and np.isclose(gap[day], full.max())
     assert round(with_spine[day], 3) == 0.714 and round(no_spine[day], 3) == 1.143
     assert round(no_spine[day] / with_spine[day], 2) == 1.6 and span == 11
+    time_sum = daily.rolling("7D").sum() / 7
+    time_mean = daily.rolling("7D").mean()
+    from_day7 = time_sum.index >= idx[6]
+    assert np.allclose(time_sum[from_day7], with_spine[from_day7])
+    assert len(time_sum) == len(daily) == len(p) - zero_days
+    print(
+        f"q04 7D time window on {day:%Y-%m-%d}: sum/7={time_sum[day]:.3f} "
+        f"mean={time_mean[day]:.3f}; sum/7 matches the spine on every order day from "
+        f"{idx[6]:%Y-%m-%d} and returns {len(time_sum)} of {len(p)} days"
+    )
+    assert round(time_sum[day], 3) == 0.714 and time_mean[day] == 1.0
     return zero_days
 
 
@@ -262,8 +273,8 @@ def q07_longest_streak() -> None:
             "user_id": [1] * 7 + [2] * 5,
             "day": pd.to_datetime(
                 ["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-05", "2026-03-06",
-                 "2026-03-07", "2026-03-08", "2026-03-01", "2026-03-03", "2026-03-04",
-                 "2026-03-04", "2026-03-09"]
+                 "2026-03-07", "2026-03-08", "2026-03-03", "2026-03-04", "2026-03-04",
+                 "2026-03-05", "2026-03-09"]
             ),
         }
     )  # fmt: skip
@@ -289,7 +300,30 @@ def q07_longest_streak() -> None:
     )  # fmt: skip
     same(s, p)
     print(f"q07 longest streaks: {dict(zip(s.user_id, s.longest_streak, strict=True))}")
-    assert s.longest_streak.tolist() == [4, 2]
+    assert s.longest_streak.tolist() == [4, 3]
+    s_dup = sql(
+        """
+        WITH g AS (SELECT user_id, day,
+                          CAST(day AS DATE)
+                              - CAST(ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day)
+                                     AS INTEGER) AS grp
+                   FROM logins)
+        SELECT user_id, MAX(n) AS longest_streak
+        FROM (SELECT user_id, grp, COUNT(*) AS n FROM g GROUP BY user_id, grp)
+        GROUP BY user_id ORDER BY user_id
+        """
+    )
+    y = logins.sort_values(["user_id", "day"]).copy()
+    y["grp"] = y["day"] - pd.to_timedelta(y.groupby("user_id").cumcount(), unit="D")
+    p_dup = (
+        y.groupby(["user_id", "grp"]).size().groupby("user_id").max()
+        .rename("longest_streak").reset_index()
+    )  # fmt: skip
+    same(s_dup, p_dup)
+    print(
+        f"q07 without deduplication: {dict(zip(s_dup.user_id, s_dup.longest_streak, strict=True))}"
+    )
+    assert s_dup.longest_streak.tolist() == [4, 2]
 
 
 def q08_ordered_funnel() -> None:

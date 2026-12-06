@@ -186,7 +186,9 @@ Whether it matters depends on the question: the 99.9th percentile is 3.55 under 
 
 Three hundred stores, each with 2,000 visits and a true conversion rate drawn from Beta(8, 92) (mean 8 percent).
 A Beta fit to the observed rates gives $a \approx 8.3$, $b \approx 93.3$, mean about 0.082, and says 90 percent of stores convert between about 0.042 and 0.131.
-The true 90 percent range is 0.041 to 0.129; the fit is slightly wide because each observed rate also carries binomial noise.
+The true 90 percent range is 0.041 to 0.129.
+The fit has the same width as the true range, about 0.088, but sits slightly higher, a sampling shift: these 300 stores' observed rates average 0.082 against the true mean of 0.080.
+Binomial noise does widen the fit: a Beta fitted to the 300 true rates gives a 90 percent range about 6 percent narrower than one fitted to the observed rates.
 With fewer visits per store that noise dominates, and you should fit a beta-binomial or a hierarchical model instead, as in [Mixed Effects and Hierarchical Models](10-Mixed-Effects-and-Hierarchical-Models.md).
 
 ### Example 6: a lognormal fit to a power-law tail

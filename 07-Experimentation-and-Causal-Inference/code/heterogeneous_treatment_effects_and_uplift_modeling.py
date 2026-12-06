@@ -22,11 +22,15 @@ def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
 
-def simulate(n: int, rng):
-    x = rng.normal(size=(n, 5))
+def true_probs(x):
     base = -1.5 + 0.8 * x[:, 0] + 0.5 * x[:, 1]
     delta = 0.9 * x[:, 2] + 0.4 * (x[:, 3] > 0) - 0.3
-    p0, p1 = sigmoid(base), sigmoid(base + delta)
+    return sigmoid(base), sigmoid(base + delta)
+
+
+def simulate(n: int, rng):
+    x = rng.normal(size=(n, 5))
+    p0, p1 = true_probs(x)
     t = rng.integers(0, 2, n)
     y = (rng.random(n) < np.where(t == 1, p1, p0)).astype(int)
     return x, t, y, p1 - p0, p1
@@ -104,7 +108,7 @@ def example_1_population(train, test) -> None:
 
 
 def example_2_learners(test, preds) -> None:
-    _, tt, yt, taut = test
+    xt, tt, yt, taut = test
     rows = {}
     for name in ("S-learner", "T-learner", "X-learner"):
         p = preds[name]
@@ -148,6 +152,10 @@ def example_2_learners(test, preds) -> None:
         assert abs(got[2] / qc - 1) < 0.03, (k, got)
     resp, oracle = rows["response model"], rows["oracle (true effect)"]
     assert abs(resp[1] - 0.66) < 0.02 and abs(resp[2] / 374 - 1) < 0.03, resp
+    p0_true, p1_true = true_probs(xt)
+    corr_p0, corr_p1 = np.corrcoef(p0_true, taut)[0, 1], np.corrcoef(p1_true, taut)[0, 1]
+    print(f"ex2 corr with true effect: baseline p0={corr_p0:+.3f} treated p1={corr_p1:+.3f}")
+    assert round(corr_p0, 2) == -0.08 and round(corr_p1, 2) == 0.66
     assert round(oracle[2], 1) == 592.4 and round(rows["random"][2], 1) == -24.8
     assert 1 - rows["X-learner"][2] / oracle[2] < 0.05 and 1 - resp[2] / oracle[2] > 1 / 3
 

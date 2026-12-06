@@ -164,7 +164,8 @@ Real text is never generated this way, which is why the next example matters mor
 ### Example 2: topics in 1,000 movie plots
 
 The vocabulary keeps words written in lower case at least 80 percent of the time (which removes character and place names), drops scikit-learn stop words and words in fewer than 10 or more than half the documents: 2,640 terms and 91,663 nonzeros.
-NMF on TF-IDF with $K = 8$ finds, with per-topic NPMI over the top 10 words (each NPMI about right, within 0.02).
+NMF on TF-IDF with $K = 8$ finds the topics below, each with its NPMI over its top 10 words.
+The example finds each topic by its three heaviest words and asserts that topic's NPMI within 0.02 of the value shown, so each value is about right.
 Near-tied word weights can swap between platforms, so the example asserts only that the first three words listed are each topic's three heaviest, in any order, and that the other five are among its ten heaviest.
 
 | NPMI | Top words | A human label |
@@ -179,7 +180,7 @@ Near-tied word weights can swap between platforms, so the example asserts only t
 | 0.05 | gang gold outlaw prison saloon leader men undercover | Outlaws |
 
 Mean NPMI is about 0.14 for NMF and 0.15 for LDA with the same $K$.
-The lowest-coherence topics are the ones a reader also finds weakest: "film director ... plot" is dominated by the word "film", with more than five times the weight of the next word, and mixes plots about filmmaking with summary boilerplate.
+The lowest-coherence topics are the ones a reader also finds weakest, and the example asserts that the film topic is one of the two least coherent: "film director ... plot" is dominated by the word "film", with more than five times the weight of the next word, and mixes plots about filmmaking with summary boilerplate.
 
 Varying $K$ for NMF (each mean NPMI about right, within 0.01):
 

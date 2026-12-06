@@ -120,8 +120,8 @@ def example_3_what_tsne_distorts() -> None:
     Z = tsne(X)
     m = [Z[i * 150 : (i + 1) * 150].mean(0) for i in range(3)]
     ratio = np.linalg.norm(m[0] - m[2]) / np.linalg.norm(m[0] - m[1])
-    print(f"ex3 far/near cluster distance: original 10.0, t-SNE {ratio:.2f}")
-    assert abs(ratio - 1.0) < 0.1, "the 10x gap difference is gone"
+    print(f"ex3 distance 0-to-200 over 0-to-20: original 10.0, t-SNE {ratio:.2f}")
+    assert abs(ratio - 1.0) < 0.1, "the 10x distance ratio is gone"
     pairs = {(0, 20): (0, 1), (0, 200): (0, 2), (20, 200): (1, 2)}
     gaps = {k: np.linalg.norm(m[i] - m[j]) for k, (i, j) in pairs.items()}
     farthest = max(gaps, key=gaps.get)
@@ -180,7 +180,7 @@ def figures(assets: Path) -> None:
     for i, c in enumerate((0, 20, 200)):
         axes[1].scatter(Z[i * 150 : (i + 1) * 150, 0], Z[i * 150 : (i + 1) * 150, 1], s=4)
         axes[1].annotate(f"at {c}", Z[i * 150 : (i + 1) * 150].mean(0), fontsize=10)
-    axes[1].set_title("Clusters at 0, 20 and 200:\nthe gaps no longer differ 10x")
+    axes[1].set_title("Clusters at 0, 20 and 200: 0-to-200\nis no longer 10x as far as 0-to-20")
     for a in axes:
         a.set_xticks([])
         a.set_yticks([])

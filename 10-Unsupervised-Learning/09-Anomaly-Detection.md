@@ -191,8 +191,8 @@ LOF happens to do well on both, but a ranking on one kind of anomaly says little
 
 | Covariance estimate | Clump flagged | Inliers flagged |
 | :--- | :--- | :--- |
-| Classical (mean and covariance of all points) | about 1 percent | about 1.6 percent |
-| Robust (MCD) | 100 percent | about 1.6 percent |
+| Classical (mean and covariance of all points) | about 1 percent | about 2 percent |
+| Robust (MCD) | 100 percent | about 2 percent |
 
 The clump drags the classical mean toward itself and stretches the covariance along its direction, so its own points look ordinary.
 MCD fits the core of the data and exposes the whole clump.

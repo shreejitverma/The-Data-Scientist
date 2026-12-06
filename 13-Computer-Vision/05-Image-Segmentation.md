@@ -169,7 +169,10 @@ Otsu is exact; the trained networks' scores move between platforms (macOS arm64 
 - Skip connections are worth roughly 12 to 27 IoU points over the same encoder-decoder without them: the decoder gets back the fine spatial detail lost in pooling.
 - With plain BCE, one of two seeds never left the all-background solution within the training budget; with the Dice term both seeds trained, and both match or beat the successful BCE run.
   One stuck seed in two is the kind of failure a single-seed experiment hides, and the reason to check that a segmentation model predicts any foreground at all before reading its metrics.
-- Even the best masks get the object count right in only about 93 percent of images, mostly because touching objects merge into one component: counting needs instance segmentation.
+- Even the best masks get the component count right in only about 93 percent of images.
+  The truth count is also taken from connected components of the semantic mask, so objects that touch merge on both sides and do not cause these misses.
+  The misses are prediction errors: a thin bridge that joins two shapes, a small shape that is missed, a shape split in two, or a stray speck.
+  Counting real objects still needs instance segmentation, because connected components of any semantic mask merge touching objects.
 
 ## Pitfalls
 

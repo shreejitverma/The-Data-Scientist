@@ -152,6 +152,17 @@ def example_5_proportions(seed: int = 5) -> None:
     assert abs(a - 8.3) < 0.1 and abs(b - 93.3) < 0.1 and abs(a / (a + b) - 0.082) < 0.001
     assert abs(lo - 0.042) < 0.001 and abs(hi - 0.131) < 0.001
     assert round(true_lo, 3) == 0.041 and round(true_hi, 3) == 0.129
+    a0, b0, _, _ = stats.beta.fit(p_true, floc=0, fscale=1)
+    lo0, hi0 = stats.beta.ppf([0.05, 0.95], a0, b0)
+    widening = (hi - lo) / (hi0 - lo0)
+    print(
+        f"ex5 90% width: fit={hi - lo:.3f} true={true_hi - true_lo:.3f}; "
+        f"observed mean rate={rate.mean():.3f} (true 0.080); "
+        f"fit to observed rates is {widening - 1:.0%} wider than a fit to the true rates"
+    )
+    assert abs((hi - lo) - 0.088) < 0.001 and round(true_hi - true_lo, 3) == 0.088
+    assert round(rate.mean(), 3) == 0.082
+    assert abs(widening - 1.06) < 0.02
 
 
 def example_6_heavy_tail(seed: int = 6) -> None:

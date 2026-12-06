@@ -158,7 +158,7 @@ Two 10-D Gaussian clusters, one with standard deviation 1 and one with 10, far a
 The ratio of their spreads is 10.0 in the data and about 1 in the t-SNE plot: they look the same size.
 
 Three unit clusters on a line at positions 0, 20 and 200.
-The far gap is 10 times the near gap in the data; in the t-SNE plot the ratio is about 1.
+In the data the cluster at 200 is 10 times as far from the cluster at 0 as the cluster at 20 is; in the t-SNE plot that ratio is about 1.
 Worse, the farthest pair in the plot is the clusters at 20 and 200, so even the order along the line is lost: the cluster at 0 ends up between them.
 
 ![t-SNE equalizes cluster sizes and gaps](assets/tsne-distorts-size-and-distance.png)

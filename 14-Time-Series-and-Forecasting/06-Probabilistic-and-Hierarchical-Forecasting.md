@@ -51,7 +51,7 @@ $$
 
 which is minimized in expectation by the true $\tau$-quantile (Koenker and Bassett 1978).
 Under-forecasting by 10 at $\tau = 0.9$ costs 9; over-forecasting by 10 costs 1, because a 90th-percentile forecast should be exceeded only 10 percent of the time.
-Averaging pinball losses over a grid of $\tau$ approximates the continuous ranked probability score (CRPS), a proper scoring rule for whole predictive distributions (Gneiting and Raftery 2007).
+The continuous ranked probability score (CRPS), a proper scoring rule for whole predictive distributions, equals $2\int_0^1 L_\tau\,d\tau$ (Gneiting and Raftery 2007), so averaging pinball losses over an evenly spaced grid of $\tau$ approximates half the CRPS.
 
 Ways to produce quantiles: fit a model with a quantile loss (LightGBM `objective="quantile"`, scikit-learn `HistGradientBoostingRegressor(loss="quantile")`, linear quantile regression); simulate from a fitted model; or use a model that outputs a distribution (DeepAR-style, [Deep Learning for Forecasting](07-Deep-Learning-and-Foundation-Models-for-Forecasting.md)).
 

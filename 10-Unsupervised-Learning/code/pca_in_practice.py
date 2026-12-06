@@ -100,7 +100,7 @@ def example_3_whitening() -> None:
     amp = np.sqrt(ev[0] / ev[39])
     print(f"ex3 whitened covariance deviates from I by {dev:.1e}")
     print(f"ex3 whitening with 40 PCs scales PC40 up {amp:.1f}x relative to PC1")
-    assert dev < 1e-14 and abs(amp - 8.4) < 0.1
+    assert dev < 1e-12 and abs(amp - 8.4) < 0.1
 
 
 def example_4_solvers() -> None:

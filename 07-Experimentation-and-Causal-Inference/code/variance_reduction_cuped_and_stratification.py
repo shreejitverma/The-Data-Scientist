@@ -65,6 +65,10 @@ def example_1_cuped_by_rho() -> dict[float, float]:
     shown = ", ".join(f"rho={rho}: {se:.3f}" for rho, se in rel_se.items())
     print(f"ex1 relative standard error of the variance ratio: {shown}")
     assert round(rel_se[0.3], 3) == 0.019 and round(rel_se[0.9], 3) == 0.057
+    rho_equal = 1 / np.sqrt(2)
+    print(f"ex1 the ratio is less noisy than one variance estimate when rho < {rho_equal:.3f}")
+    assert round(rho_equal, 3) == 0.707
+    assert all((rel_se[r] < np.sqrt(2 / (sims - 1))) == (r < rho_equal) for r in rel_se)
     for rho, ratio in ratios.items():
         assert abs(ratio / (1 - rho**2) - 1) < rel_se[rho]
     return ratios

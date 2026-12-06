@@ -65,7 +65,7 @@ For a series $y_t$:
 - Difference: $\nabla y_t = y_t - y_{t-1}$ (`y.diff()`); seasonal difference $\nabla_m y_t = y_t - y_{t-m}$ (`y.diff(m)`).
 - Percent change and log return: $y_t/y_{t-1} - 1$ and $\ln y_t - \ln y_{t-1}$.
 - Rolling statistic over the last $w$ points: `y.rolling(w).mean()`, whose window **ends at and includes** row $t$.
-- Exponentially weighted mean: `y.ewm(alpha=a).mean()`, weights $a(1-a)^k$ on $y_{t-k}$.
+- Exponentially weighted mean: `y.ewm(alpha=a, adjust=False).mean()` is the recursion $s_t = a y_t + (1-a) s_{t-1}$, with weight $a(1-a)^k$ on $y_{t-k}$; the default `adjust=True` instead divides the weights $(1-a)^k$ by their sum over the points seen so far, which differs only early in the series.
 
 The default rolling window includes the current row.
 That is correct for a descriptive chart and wrong for a feature that predicts $y_t$: the feature then contains its own target.

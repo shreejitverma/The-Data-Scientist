@@ -130,7 +130,7 @@ def example_3_cusum() -> None:
     sh0, sh1 = shewhart_run_length(0.0), shewhart_run_length(1.0)
     print(f"ex3 CUSUM k=0.5 h=5: ARL in control={arl0:.0f}, after a 1-sd shift={arl1:.1f}")
     print(f"ex3 Shewhart 3-sd (one-sided): ARL in control={sh0:.0f}, after a 1-sd shift={sh1:.1f}")
-    assert 880 < arl0 < 980 and 9.5 < arl1 < 11  # tables: about 930 and 10.4
+    assert 880 < arl0 < 980 and 9.5 < arl1 < 11  # one-sided: about 930 (2 x 465) and 10.4
     assert round(arl0) == 934 and round(arl1, 1) == 10.5
     assert round(sh0) == 741 and round(sh1, 1) == 44.0
 

@@ -18,7 +18,7 @@ When the game works, the generator learns to produce samples the discriminator c
 - The minimax game $\min_G \max_D \mathbb{E}_{x \sim p_{data}}[\log D(x)] + \mathbb{E}_z[\log(1 - D(G(z)))]$ has optimal discriminator $D^* = p_{data}/(p_{data} + p_g)$, at which the value is $-\log 4 + 2\,\mathrm{JSD}(p_{data} \Vert p_g)$, minimized exactly when $p_g = p_{data}$.
 - In practice the generator minimizes $-\log D(G(z))$ instead (non-saturating loss): when the discriminator confidently rejects a fake ($D = 0.01$), the original loss gives the generator a gradient of $-0.01$, the non-saturating one $-0.99$.
 - Mode collapse (the generator covers only a few modes of the data) and unstable training are the classic failures; Wasserstein GANs replace the Jensen-Shannon divergence, which is stuck at $\log 2$ for non-overlapping distributions, with an earth-mover distance that keeps shrinking as distributions approach.
-- FID compares Gaussian fits of real and generated features; it is biased upward at small sample sizes (two samples of the same distribution score 11.286 at $n = 200$), so compare FIDs only at equal $n$.
+- FID compares Gaussian fits of real and generated features; it is biased upward at small sample sizes (two samples of the same distribution score about 11.286 at $n = 200$), so compare FIDs only at equal $n$.
 - For most data-science uses (synthetic tabular data, augmentation, anomaly detection) GANs now compete with diffusion models and simpler methods; reach for them when sampling speed matters.
 
 ## Learning objectives
@@ -175,7 +175,7 @@ Results on this toy depend on seeds, step counts and even the CPU platform (the 
 
 FID between two independent samples from the same 64-dimensional standard normal, using the raw coordinates as features:
 
-| Sample size $n$ | FID |
+| Sample size $n$ | FID (about) |
 | :--- | :--- |
 | 200 | 11.286 |
 | 2,000 | 1.089 |

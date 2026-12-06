@@ -92,7 +92,8 @@ Real tables mix numeric, categorical, text and date columns that need different 
 - `get_feature_names_out()` returns names prefixed by the transformer name, such as `num__tenure_months` and `cat__plan_basic`, which makes coefficients and importances readable.
 
 > [!warning] pandas 3 string columns
-> pandas 3 stores text as the `str` dtype by default, so select categoricals with `dtype_exclude="number"` (or list them explicitly) rather than `dtype_include="object"`, which no longer matches.
+> pandas 3 stores text as the `str` dtype by default, so select categoricals with `dtype_exclude="number"` (or list them explicitly) rather than `dtype_include="object"`.
+> pandas 3 still matches `str` columns to `"object"` for backward compatibility, but emits a deprecation warning saying that matching will be removed.
 
 ### Unseen categories and missing values
 

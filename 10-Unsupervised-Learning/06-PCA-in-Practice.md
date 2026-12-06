@@ -130,7 +130,7 @@ The wine dataset has 13 chemical measurements; proline has a standard deviation 
 The 8x8 digits data has 64 pixel features.
 Reaching 80, 90, 95 and 99 percent of the variance takes 13, 21, 29 and 41 components; the first two explain only 28.5 percent, so any 2-D picture of digits hides most of the structure.
 
-Reconstruction error matches the theory: it is about 314.7 with 10 components and about 127.1 with 20, each equal to the sum of the dropped eigenvalues up to floating-point rounding.
+Reconstruction error, the squared error summed over all pixels and rows and divided by $n-1$, matches the theory: it is about 314.7 with 10 components and about 127.1 with 20, each equal to the sum of the dropped eigenvalues up to floating-point rounding.
 
 ![Cumulative explained variance and downstream accuracy against the number of components](assets/pca-digits-variance-and-accuracy.png)
 
@@ -145,7 +145,7 @@ Minka's automatic MLE choice returns 61 of 64 dimensions on this data, which is 
 
 ### Example 3: whitening and noise
 
-Whitening the first 10 digit components produces a covariance equal to the identity to within $10^{-14}$, floating-point rounding.
+Whitening the first 10 digit components produces a covariance equal to the identity up to floating-point rounding (the code checks within $10^{-12}$).
 Keeping 40 components and whitening would scale the 40th up by $\sqrt{\lambda_1/\lambda_{40}} \approx 8.4$ times relative to the first, so pixel noise in that direction would count as much as the dominant stroke pattern.
 
 ### Example 4: randomized and incremental solvers

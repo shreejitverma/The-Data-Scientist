@@ -36,6 +36,14 @@ def example_1_standard_error(reps: int = 4_000, n: int = 400, seed: int = 1) -> 
     assert abs(se_sim / se_formula - 1) < 0.03
     assert round(se_formula, 2) == 1.30 and round(se_sim, 2) == 1.29
     assert round(se_plugin, 2) == 1.23 and round(se_median_sim, 2) == 1.23
+    pop_mean, pop_median = pop.mean(), np.median(pop)
+    rel_mean, rel_median = 100 * se_sim / pop_mean, 100 * se_median_sim / pop_median
+    print(
+        f"ex1 targets: mean={pop_mean:.1f} median={pop_median:.1f}; "
+        f"relative SE: mean={rel_mean:.1f}% median={rel_median:.1f}%"
+    )
+    assert round(pop_mean, 1) == 39.6 and round(pop_median, 1) == 33.1
+    assert round(rel_mean, 1) == 3.3 and round(rel_median, 1) == 3.7
 
     se_1600 = sigma / np.sqrt(4 * n)
     se_sim_1600 = pop[rng.integers(0, pop.size, size=(reps, 4 * n))].mean(axis=1).std()
