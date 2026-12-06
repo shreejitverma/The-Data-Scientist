@@ -148,12 +148,12 @@ With 980 negatives and 20 positives, `compute_class_weight("balanced")` gives $1
 
 60,000 rows from a true logistic model with 8 features, split 50/25/25 into training, validation and test; the training set has 897 positives (2.99 percent).
 All models are logistic regressions.
-Metrics of fitted models are quoted to two decimals.
+Metrics of fitted models are quoted to two decimals; the baseline's precision, recall and F1 rest on a few dozen flagged cases or a tuned threshold, so they are asserted only within 0.03 and quoted with "about".
 
 | Method | Threshold | ROC AUC | PR AUC | Precision | Recall | F1 | Mean predicted $p$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Baseline | 0.50 | 0.86 | 0.26 | 0.69 | 0.04 | 0.08 | 0.03 |
-| Baseline | about 0.16 (tuned) | 0.86 | 0.26 | 0.29 | 0.35 | 0.31 | 0.03 |
+| Baseline | 0.50 | 0.86 | 0.26 | about 0.7 | about 0.04 | about 0.08 | 0.03 |
+| Baseline | about 0.16 (tuned) | 0.86 | 0.26 | about 0.29 | about 0.35 | about 0.31 | 0.03 |
 | Class weight balanced | 0.50 | 0.86 | 0.26 | 0.09 | 0.78 | 0.17 | 0.31 |
 | Random oversampling | 0.50 | 0.86 | 0.26 | 0.09 | 0.78 | 0.17 | 0.31 |
 | Random undersampling | 0.50 | 0.86 | 0.26 | 0.09 | 0.77 | 0.16 | 0.32 |
