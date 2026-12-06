@@ -49,6 +49,10 @@ def example_1_reading_the_table() -> None:
     assert abs(m.condition_number - 44) < 1
     assert round(np.exp(0.40) - 1, 2) == 0.49 and round(np.exp(0.03) - 1, 3) == 0.030
     assert abs(b["remote"] - -0.0310) < 0.0001 and abs(m.tvalues["remote"] - -3.44) < 0.01
+    assert np.allclose(b.to_numpy(), [10.7007, 0.2406, 0.3968, 0.0317, -0.0310], rtol=0, atol=1e-4)
+    assert np.allclose(m.bse.to_numpy(), [0.012, 0.010, 0.013, 0.001, 0.009], rtol=0, atol=1e-3)
+    ci = [[10.677, 10.725], [0.220, 0.261], [0.371, 0.423], [0.030, 0.033], [-0.049, -0.013]]
+    assert np.allclose(m.conf_int().to_numpy(), ci, rtol=0, atol=1e-3)
 
 
 def example_2_interaction_and_centering() -> None:
@@ -65,6 +69,8 @@ def example_2_interaction_and_centering() -> None:
     print(f"ex2 experience mean={df['experience'].mean():.2f}")
     assert abs(np.exp(r0) - 1 - -0.086) < 0.001 and abs(np.exp(r_mean) - 1 - -0.031) < 0.001
     assert abs(inter - 0.0059) < 0.0001 and round(df["experience"].mean(), 2) == 9.98
+    assert 1e-7 < raw.pvalues["remote"] < 1e-6
+    assert abs(raw.pvalues["experience:remote"] - 1.5e-4) < 5e-6
     assert np.isclose(raw.rsquared, cen.rsquared)
 
 
@@ -81,6 +87,7 @@ def example_3_coding_changes_coefficients_not_fit() -> None:
     assert np.allclose(fits["HS"].fittedvalues, fits["MS"].fittedvalues)
     assert np.allclose(fits["HS"].fittedvalues, fits["sum"].fittedvalues)
     assert np.allclose(fits["HS"].params.to_numpy(), [10.997, 0.245, 0.404], atol=5e-4)
+    assert np.allclose(fits["MS"].params.to_numpy(), [11.401, -0.159, -0.404], atol=5e-4)
     assert np.allclose(fits["sum"].params.to_numpy(), [11.213, 0.029, -0.216], atol=5e-4)
 
 
@@ -125,17 +132,19 @@ def example_5_robust_and_clustered(seed: int = 2, reps: int = 2_000) -> None:
     # Clustered: a training program assigned per team, 40 teams of 25 people.
     teams, m = 40, 25
     team = np.repeat(np.arange(teams), m)
-    treated = np.repeat(rng.integers(0, 2, teams), m)
+    treated_teams = rng.integers(0, 2, teams)
+    treated = np.repeat(treated_teams, m)
     team_effect = np.repeat(rng.normal(0, 1, teams), m)
     score = 0.3 * treated + team_effect + rng.normal(0, 1, teams * m)
     df = pd.DataFrame({"score": score, "treated": treated, "team": team})
     classic = smf.ols("score ~ treated", data=df).fit()
     clus = smf.ols("score ~ treated", data=df).fit(cov_type="cluster", cov_kwds={"groups": team})
     se_c, se_cl = classic.bse["treated"], clus.bse["treated"]
+    print(f"ex5 treated teams={treated_teams.sum()} of {teams}")
     print(f"ex5 treated SE classic={se_c:.3f} cluster={se_cl:.3f} ratio={se_cl / se_c:.2f}")
     print(f"ex5 p classic={classic.pvalues['treated']:.1e} cluster={clus.pvalues['treated']:.3f}")
     assert abs(se_c - 0.090) < 0.001 and abs(se_cl - 0.338) < 0.001
-    assert abs(se_cl / se_c - 3.75) < 0.01
+    assert abs(se_cl / se_c - 3.75) < 0.01 and treated_teams.sum() == 21
     assert classic.pvalues["treated"] < 1e-10 and abs(clus.pvalues["treated"] - 0.078) < 0.001
 
 
@@ -161,7 +170,7 @@ def example_7_retransformation(seed: int = 4) -> None:
     actual = df["salary"].mean()
     print(f"ex7 mean salary={actual:,.0f} naive exp(fit)={naive:,.0f} smeared={naive * smear:,.0f}")
     print(f"ex7 smearing factor={smear:.4f}")
-    assert abs(smear - 1.020) < 0.001 and abs(1 - naive / actual - 0.019) < 0.001
+    assert abs(smear - 1.0204) < 0.0001 and abs(1 - naive / actual - 0.019) < 0.001
     assert round(actual) == 76_624 and abs(naive - 75_133) < 1 and abs(naive * smear - 76_666) < 1
 
 

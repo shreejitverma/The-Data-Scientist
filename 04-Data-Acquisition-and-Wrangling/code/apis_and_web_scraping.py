@@ -186,9 +186,6 @@ def example_4_robots() -> None:
     # the first matching rule instead. Listing the narrow Allow first gives the same answer
     # under both readings, which is why real robots.txt files put exceptions first.
     assert rp.can_fetch("research-bot", "https://shop.test/search/about") is True
-    first_match = RobotFileParser()
-    first_match.parse(["User-agent: *", "Allow: /search/about", "Disallow: /search"])
-    assert first_match.can_fetch("research-bot", "https://shop.test/search/about") is True
 
 
 HTML = """

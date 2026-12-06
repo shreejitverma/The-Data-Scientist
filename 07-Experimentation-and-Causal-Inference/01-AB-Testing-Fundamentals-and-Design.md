@@ -194,7 +194,7 @@ Users differ a lot, so the pageviews of one user are correlated.
 
 | Analysis | Share of A/A tests with $p < 0.05$ | Kolmogorov-Smirnov test of uniform p-values |
 | :--- | :--- | :--- |
-| Per user: clicks per user, Welch $t$ test | 4.7 percent | $p = 0.61$, consistent with uniform |
+| Per user: clicks per user, Welch $t$ test | 4.7 percent | $p = 0.605$, consistent with uniform |
 | Per pageview: two-proportion $z$ on clicks over views | 22.7 percent | $p \approx 10^{-202}$, clearly not uniform |
 
 With 4,000 tests the Monte Carlo standard error of a 5 percent rate is 0.34 points, so 4.7 percent is exactly what a valid test should produce.

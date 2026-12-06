@@ -127,7 +127,7 @@ The three arms convert at 10, 11 and 13 percent.
 | Policy | Mean regret after 10,000 rounds | Share of traffic on the best arm |
 | :--- | :--- | :--- |
 | Uniform A/B test for the whole horizon | 166.7 | 0.333 |
-| Explore 1,000 per arm, then commit to the leader | 54.3 | 0.779 |
+| Explore 1,000 per arm, then commit to the leader | 65.4 | 0.726 |
 | Epsilon-greedy, $\varepsilon = 0.1$ | 67.2 | 0.717 |
 | UCB1 | 124.1 | 0.491 |
 | Thompson sampling | 42.5 | 0.817 |
@@ -135,6 +135,7 @@ The three arms convert at 10, 11 and 13 percent.
 The uniform regret matches the formula $T\,\overline\Delta = 10{,}000 \times (0.03 + 0.02 + 0)/3 = 166.7$.
 Thompson sampling loses a quarter of what the A/B test loses.
 Explore-then-commit, which is an A/B test followed by shipping the winner, is competitive once it commits, which is the practical point: a well-run A/B test is a reasonable bandit if the horizon after the decision is long.
+Its regret comes from two sources: the 3,000 exploration rounds, and the 10.6 percent of runs that commit to a worse arm (it picks the best arm in 89.4 percent) and keep it for the remaining 7,000 rounds.
 UCB1 is the weakest adaptive policy here because its Hoeffding bonus is sized for rewards with variance up to $1/4$.
 
 ![Mean cumulative regret of five policies over 10,000 rounds](assets/bandit-regret.png)
@@ -143,7 +144,7 @@ UCB1 is the weakest adaptive policy here because its Hoeffding bonus is sized fo
 
 Under Thompson sampling the three arms are played 594, 1,234 and 8,172 times on average.
 Averaged over the 500 simulations, the sample means are off by $-0.0110$, $-0.0079$ and $-0.0004$ from the true rates.
-The worst arm's estimate is 1.1 points too low, an 11 percent relative error, while the same estimates under uniform allocation are unbiased to within 0.0002.
+The worst arm's estimate is 1.1 points too low, an 11 percent relative error, while the same estimates under uniform allocation are unbiased to within 0.0003.
 The worst arm's estimate also has a median standard error of 0.0137, so even an unbiased estimate would barely separate it from the second arm.
 
 ### Example 3: when the world changes

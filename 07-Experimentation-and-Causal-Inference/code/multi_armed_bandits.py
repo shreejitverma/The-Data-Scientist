@@ -39,7 +39,9 @@ def run(policy: str, p_fn=None, seed: int = 0, discount: float = 1.0):
             if t < 3_000:
                 arm = np.full(REPS, t % k)
             else:
-                arm = np.argmax(wins / np.maximum(pulls, 1), axis=1)
+                if t == 3_000:
+                    committed = np.argmax(wins / pulls, axis=1)
+                arm = committed
         elif policy == "egreedy":
             if t < k:
                 arm = np.full(REPS, t)
@@ -84,11 +86,14 @@ def example_1_regret() -> tuple[dict[str, np.ndarray], dict[str, tuple]]:
     assert round(final["thompson"][0] / final["uniform"][0], 3) == 0.255
     assert final["thompson"][0] < final["etc"][0] < final["egreedy"][0] < final["ucb1"][0]
     got = {k: round(v[0], 1) for k, v in final.items()}
-    assert got == {"uniform": 166.7, "etc": 54.3, "egreedy": 67.2, "ucb1": 124.1, "thompson": 42.5}
+    assert got == {"uniform": 166.7, "etc": 65.4, "egreedy": 67.2, "ucb1": 124.1, "thompson": 42.5}
+    committed_best = (runs["etc"][0][:, 2] > 3_000).mean()
+    print(f"ex1 etc committed to the best arm in {committed_best:.1%} of runs")
+    assert round(committed_best, 3) == 0.894
     shares = {k: round(v[1], 3) for k, v in final.items()}
     assert shares == {
         "uniform": 0.333,
-        "etc": 0.779,
+        "etc": 0.726,
         "egreedy": 0.717,
         "ucb1": 0.491,
         "thompson": 0.817,
@@ -109,7 +114,7 @@ def example_2_adaptive_bias(runs: dict[str, tuple]) -> None:
     print(f"ex2 median SE of worst-arm estimate under Thompson={np.median(se_worst):.4f}")
     assert np.round(pulls.mean(axis=0)).astype(int).tolist() == [594, 1234, 8172]
     assert np.round(bias, 4).tolist() == [-0.011, -0.0079, -0.0004]
-    assert np.all(np.abs(bias_u) < 0.0005)
+    assert np.all(np.abs(bias_u) < 0.0003)
     assert np.round(-bias[:2] / P[:2], 2).tolist() == [0.11, 0.07]  # relative downward bias
     assert round(float(np.median(se_worst)), 4) == 0.0137
 

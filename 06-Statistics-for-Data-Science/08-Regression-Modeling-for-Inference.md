@@ -20,7 +20,7 @@ Getting the question right (what to hold fixed), the scale right (logs, interact
 - Categorical coding changes coefficients and their meaning, never the fit; always name the reference level.
 - Controls are for confounders: omitting store size triples an ad-spend effect (6.41 versus 2.44); adjusting for a mediator erases a real effect (19.5 to $-0.3$).
   Draw the causal graph before choosing controls.
-- Default to heteroskedasticity-robust (HC3) standard errors, and cluster them when observations share a group; here clustering multiplies the SE by 3.75 and turns $p = 6 \times 10^{-11}$ into $p = 0.078$.
+- Default to heteroskedasticity-robust (HC3) standard errors, and cluster them when observations share a group; here clustering multiplies the SE by 3.75 and turns $p < 10^{-10}$ into $p = 0.078$.
 
 ## Learning objectives
 
@@ -164,7 +164,7 @@ The data are 2,000 simulated salaries where log salary rises with experience and
 
 ### Example 1: reading a log-salary regression
 
-`np.log(salary) ~ experience + C(edu, Treatment('HS')) + remote`:
+`np.log(salary) ~ experience + C(edu, Treatment('HS')) + remote` gives about these estimates:
 
 | Term | coef | std err | 95 percent CI |
 | :--- | :--- | :--- | :--- |
@@ -183,8 +183,8 @@ The data are 2,000 simulated salaries where log salary rises with experience and
 
 Adding `experience * remote`:
 
-- The `remote` coefficient becomes a $-8.6$ percent effect ($p = 5.8 \times 10^{-7}$): the remote penalty for someone with zero experience.
-- The interaction is $+0.0059$ per year ($p = 1.5 \times 10^{-4}$): the penalty shrinks by about 0.6 points per year of experience.
+- The `remote` coefficient becomes a $-8.6$ percent effect ($p < 10^{-6}$): the remote penalty for someone with zero experience.
+- The interaction is $+0.0059$ per year ($p$ about $1.5 \times 10^{-4}$): the penalty shrinks by about 0.6 points per year of experience.
 - Centering experience at its mean of 9.98 years makes the `remote` coefficient $-3.1$ percent: the penalty for a typical employee.
 
 Same model, same $R^2$; the uncentered main effect answered a question nobody asked.
@@ -196,7 +196,7 @@ Regressing log salary on education alone:
 | Coding | Intercept | Coefficient 1 | Coefficient 2 |
 | :--- | :--- | :--- | :--- |
 | Treatment, reference HS | 10.997 | BA $+0.245$ | MS $+0.404$ |
-| Treatment, reference MS | 11.401 | BA $-0.159$ | HS $-0.404$ |
+| Treatment, reference MS | about 11.401 | BA $-0.159$ | HS $-0.404$ |
 | Sum | 11.213 (grand mean of level means) | BA $+0.029$ | HS $-0.216$ |
 
 All three produce identical fitted values; only the questions the coefficients answer differ.
@@ -219,11 +219,11 @@ Heteroskedastic errors (noise SD proportional to $x^2$), $n = 200$, 2,000 simula
 | Classic | 0.881 |
 | HC3 | 0.951 |
 
-A training program assigned to 20 of 40 teams of 25 people, with team-level variation in scores:
+A training program assigned to 21 of 40 teams of 25 people, with team-level variation in scores:
 
 | SE | SE of treatment effect | p-value |
 | :--- | :--- | :--- |
-| Classic | 0.090 | $5.9 \times 10^{-11}$ |
+| Classic | 0.090 | below $10^{-10}$ |
 | Clustered by team | 0.338 | 0.078 |
 
 The ratio is 3.75: with treatment constant within teams there are effectively 40 observations, not 1,000.
@@ -241,7 +241,7 @@ If the question is "does the discount pay?", the first number is the answer.
 
 - Mean salary in the data: 76,624.
 - Mean of $e^{\text{fitted log salary}}$: 75,133, about 2 percent low.
-- Duan's smearing factor 1.0204 brings it to 76,666.
+- Duan's smearing factor, about 1.0204, brings it to 76,666.
 
 ## Pitfalls
 

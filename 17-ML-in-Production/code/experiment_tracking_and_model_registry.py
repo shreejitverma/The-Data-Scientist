@@ -197,7 +197,8 @@ def example_3_promotion_gate(
     assert promote and registry.aliases["champion"] == 2
     assert registry.history == [("champion", 1), ("challenger", 2), ("champion", 2)]
     assert abs(champion_run["metrics"]["test_auc"] - 0.92) < 0.01
-    for r in candidates:
+    assert 0.011 < mean_diff < 0.019 and lo > 0.005 and hi < 0.026
+    for r in (c for c in candidates if c is not best):
         p_r = load(r).predict_proba(test["X_te"])[:, 1]
         d_r, (lo_r, hi_r) = paired_bootstrap_auc_diff(test["y_te"], p_r, p_old)
         print(

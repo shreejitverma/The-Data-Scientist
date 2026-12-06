@@ -97,7 +97,7 @@ def example_2_aa_tests() -> None:
     print(f"ex2 KS uniformity p: user-level={ks_user:.3f} pageview-level={ks_view:.2e}")
     assert abs(fpr_user - ALPHA) < 3 * mc_se, "valid analysis holds its false positive rate"
     assert round(fpr_user, 3) == 0.047 and round(fpr_view, 3) == 0.227
-    assert ks_user > 0.05 and ks_view < 1e-6
+    assert round(ks_user, 3) == 0.605 and round(np.log10(ks_view)) == -202
     assert round(mc_se, 4) == 0.0034
 
 
@@ -118,11 +118,12 @@ def example_3_hash_assignment() -> None:
     first = [bucket("checkout_v2", u) for u in range(8)]
     print(f"ex3 first buckets under checkout_v2={first}")
     print(f"ex3 treatment share={share_a:.4f} srm p={srm_p:.3f}")
-    print(f"ex3 overlap cells={table.ravel().tolist()} independence p={indep_p:.3f}")
+    print(f"ex3 overlap cells={table.ravel().tolist()} independence p={indep_p:.2f}")
     assert first == [9361, 7072, 4360, 5199, 4147, 9270, 2410, 1593]
     assert round(share_a, 4) == 0.4967 and round(srm_p, 3) == 0.036
     assert srm_p > 0.001, "chance imbalance, not an SRM alarm at a strict threshold"
-    assert indep_p > 0.01
+    assert table.ravel().tolist() == [24862, 24806, 25266, 25066]
+    assert round(indep_p, 2) == 0.66
     assert all(abs(c / n - 0.25) < 0.005 for c in table.ravel())
 
 
