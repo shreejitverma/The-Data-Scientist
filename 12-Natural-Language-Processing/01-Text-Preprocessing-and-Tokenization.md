@@ -215,7 +215,7 @@ Trained on the word frequencies of the first 800 plots and evaluated on the othe
 | 1,000 | 1.83 |
 | 3,000 | 1.45 |
 
-A word vocabulary of the same size (the 3,027 most frequent training words) leaves 19.0 percent of held-out tokens OOV, covering 7,516 distinct unseen words, while BPE leaves none.
+A word vocabulary of the same size (the 3,027 most frequent training words) leaves 19.0 percent of held-out tokens OOV, covering 7,516 distinct out-of-vocabulary word types, while BPE leaves none.
 With 3,000 merges, "unbelievably" encodes as "un" + "believ" + "ably_", a sensible morphology, while "spaceships" becomes "sp" + "ac" + "es" + "hi" + "ps_": a frequency accident, because "space" was not frequent enough in movie plots to earn a merge.
 Real tokenizers are full of such accidents, which is why fertility on your domain is worth measuring before you trust a tokenizer.
 

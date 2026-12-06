@@ -219,7 +219,7 @@ $\frac{1}{n}\sum T_i Y_i/\hat e_i - \frac{1}{n}\sum (1-T_i) Y_i/(1-\hat e_i)$.
 
 What is the Hajek estimator and why prefer it?
 ?
-IPW with each arm's weighted sum divided by the sum of its weights; it is far more stable because weights need not sum to $n$.
+IPW with each arm's weighted sum divided by the sum of its weights; it is far more stable than Horvitz-Thompson, whose raw weights need not sum to $n$.
 
 Why is AIPW called doubly robust?
 ?

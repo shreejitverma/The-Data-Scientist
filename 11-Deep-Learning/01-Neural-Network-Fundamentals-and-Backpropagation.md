@@ -19,7 +19,7 @@ Backpropagation is the bookkeeping that makes the gradient of millions of parame
 - An MLP computes $a_l = \phi(a_{l-1} W_l + b_l)$ layer by layer; without the nonlinearity $\phi$ the whole stack collapses into one linear map.
 - Backpropagation is reverse-mode automatic differentiation: one backward sweep gives every gradient, with $\partial L/\partial W_l = a_{l-1}^\top \delta_l$ and $\delta_{l-1} = (\delta_l W_l^\top) \odot \phi'(z_{l-1})$.
 - Universal approximation says one wide hidden layer can approximate any continuous function; it says nothing about how many units, how much data, or whether gradient descent finds the weights.
-- Always check a hand-written gradient against finite differences or autograd before trusting it: in the example, numpy backprop matches torch autograd to within $10^{-15}$.
+- Always check a hand-written gradient against finite differences or autograd before trusting it: in the example, numpy backprop matches torch autograd to machine precision (below $10^{-13}$).
 
 ## Learning objectives
 
@@ -194,7 +194,7 @@ From width 4 to 16 it cuts the error only about elevenfold, because with four kn
 A 4-5-3 ReLU network with softmax cross-entropy on 16 random points, implemented with the `forward`, `softmax_xent` and `backward` functions in the code:
 
 - Loss from numpy and from `torch.nn.functional.cross_entropy` agree: 1.803355.
-- The largest difference between the numpy gradients and torch autograd's, in float64, is below $10^{-15}$: machine precision.
+- The largest difference between the numpy gradients and torch autograd's, in float64, is at machine precision (below $10^{-13}$).
 - Central finite differences with $\epsilon = 10^{-6}$ over all 35 weights give a relative error $\lVert g_{num} - g_{ana}\rVert / \lVert g_{num} + g_{ana}\rVert$ of order $10^{-10}$.
 
 > [!tip] Reading a gradient check
