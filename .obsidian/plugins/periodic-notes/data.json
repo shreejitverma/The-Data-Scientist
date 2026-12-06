@@ -1,0 +1,20 @@
+{
+  "showGettingStartedBanner": false,
+  "hasMigratedDailyNoteSettings": true,
+  "hasMigratedWeeklyNoteSettings": true,
+  "daily": {
+    "enabled": true,
+    "folder": "Study-Log",
+    "format": "YYYY-MM-DD",
+    "template": "Templates/Study-Log.md"
+  },
+  "weekly": {
+    "enabled": true,
+    "folder": "Study-Log/Weekly",
+    "format": "gggg-[W]ww",
+    "template": "Templates/Weekly-Review.md"
+  },
+  "monthly": { "enabled": false, "folder": "", "format": "", "template": "" },
+  "quarterly": { "enabled": false, "folder": "", "format": "", "template": "" },
+  "yearly": { "enabled": false, "folder": "", "format": "", "template": "" }
+}

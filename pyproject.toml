@@ -1,0 +1,44 @@
+[project]
+name = "the-data-scientist"
+version = "0.1.0"
+description = "Runnable examples and vault tooling for The-Data-Scientist Obsidian vault"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "polars>=1.10",
+    "pyarrow>=17",
+    "duckdb>=1.1",
+    "scipy>=1.14",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "lightgbm>=4.5",
+    "xgboost>=2.1",
+    "networkx>=3.3",
+    "torch>=2.5",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.7"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["90-Archive"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+# CPU-only torch on Linux (CI); macOS wheels from PyPI are already CPU/MPS builds.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

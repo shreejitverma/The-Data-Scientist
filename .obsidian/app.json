@@ -1,0 +1,13 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "showFrontmatter": true,
+  "attachmentFolderPath": "./assets",
+  "readableLineLength": true,
+  "showLineNumber": false,
+  "foldHeading": true,
+  "userIgnoreFilters": [
+    "90-Archive/Legacy/"
+  ]
+}
