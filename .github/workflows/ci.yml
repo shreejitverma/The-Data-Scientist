@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  vault:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: The-Data-Scientist
+          lfs: false
+      - name: Check out sibling vaults for cross-vault link checks
+        run: |
+          for repo in The-Quant-Prep The-Distinguished-Engineer The-Data-Engineer; do
+            git clone --depth 1 --filter=blob:none --sparse "https://github.com/shreejitverma/$repo.git" "$repo"
+            git -C "$repo" sparse-checkout set --no-cone '/*' '!*.pdf' '!*.zip'
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+      - name: Vault check (frontmatter, sections, flashcards, links, style, generated tables)
+        working-directory: The-Data-Scientist
+        run: python tools/vault.py check
+      - name: Tool tests
+        working-directory: The-Data-Scientist
+        run: python -m unittest discover -s tools/tests -t .
+      - name: Ruff
+        working-directory: The-Data-Scientist
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      - name: Examples (every guarded script under NN-*/code)
+        working-directory: The-Data-Scientist
+        env:
+          MPLBACKEND: Agg
+        run: uv run --frozen python tools/run_examples.py

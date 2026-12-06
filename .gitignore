@@ -1,1 +1,22 @@
 .DS_Store
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+# Obsidian per-machine state and plugin bundles (installed by tools/obsidian/bootstrap.py)
+.obsidian/workspace*.json
+.obsidian/cache
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+.obsidian/plugins/*/manifest.json
+.obsidian/plugins/*/.installed-tag
+.obsidian/plugins/*/data.json
+!.obsidian/plugins/obsidian-git/data.json
+!.obsidian/plugins/homepage/data.json
+!.obsidian/plugins/obsidian-spaced-repetition/data.json
+!.obsidian/plugins/templater-obsidian/data.json
+!.obsidian/plugins/obsidian-icon-folder/data.json
+.trash/
+!.obsidian/plugins/periodic-notes/data.json
+# Personal study state: daily logs and the study board stay on your machine
+Study-Log/

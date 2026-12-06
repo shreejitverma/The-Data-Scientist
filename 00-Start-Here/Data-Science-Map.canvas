@@ -1,0 +1,355 @@
+{
+ "nodes": [
+  {
+   "id": "title",
+   "type": "text",
+   "x": 0,
+   "y": -260,
+   "width": 1980,
+   "height": 160,
+   "text": "# The Data Scientist\nThe syllabus on one canvas. Rows: foundations, statistics and experimentation, machine learning, specializations, production and career. Click a card to open the section map."
+  },
+  {
+   "id": "s01",
+   "type": "file",
+   "file": "01-Foundations-and-Workflow/README.md",
+   "x": 0,
+   "y": 0,
+   "width": 420,
+   "height": 300,
+   "color": "1"
+  },
+  {
+   "id": "s03",
+   "type": "file",
+   "file": "03-Python-Data-Stack/README.md",
+   "x": 520,
+   "y": 0,
+   "width": 420,
+   "height": 300,
+   "color": "1"
+  },
+  {
+   "id": "s04",
+   "type": "file",
+   "file": "04-Data-Acquisition-and-Wrangling/README.md",
+   "x": 1040,
+   "y": 0,
+   "width": 420,
+   "height": 300,
+   "color": "1"
+  },
+  {
+   "id": "s05",
+   "type": "file",
+   "file": "05-EDA-and-Visualization/README.md",
+   "x": 1560,
+   "y": 0,
+   "width": 420,
+   "height": 300,
+   "color": "1"
+  },
+  {
+   "id": "s02",
+   "type": "file",
+   "file": "02-Math-for-Data-Science/README.md",
+   "x": 0,
+   "y": 420,
+   "width": 420,
+   "height": 300,
+   "color": "6"
+  },
+  {
+   "id": "s06",
+   "type": "file",
+   "file": "06-Statistics-for-Data-Science/README.md",
+   "x": 520,
+   "y": 420,
+   "width": 420,
+   "height": 300,
+   "color": "6"
+  },
+  {
+   "id": "s07",
+   "type": "file",
+   "file": "07-Experimentation-and-Causal-Inference/README.md",
+   "x": 1040,
+   "y": 420,
+   "width": 420,
+   "height": 300,
+   "color": "2"
+  },
+  {
+   "id": "s16",
+   "type": "file",
+   "file": "16-Product-Analytics/README.md",
+   "x": 1560,
+   "y": 420,
+   "width": 420,
+   "height": 300,
+   "color": "2"
+  },
+  {
+   "id": "s08",
+   "type": "file",
+   "file": "08-Machine-Learning-Foundations/README.md",
+   "x": 520,
+   "y": 840,
+   "width": 420,
+   "height": 300,
+   "color": "4"
+  },
+  {
+   "id": "s09",
+   "type": "file",
+   "file": "09-Supervised-Learning/README.md",
+   "x": 1040,
+   "y": 840,
+   "width": 420,
+   "height": 300,
+   "color": "4"
+  },
+  {
+   "id": "s10",
+   "type": "file",
+   "file": "10-Unsupervised-Learning/README.md",
+   "x": 0,
+   "y": 840,
+   "width": 420,
+   "height": 300,
+   "color": "4"
+  },
+  {
+   "id": "s14",
+   "type": "file",
+   "file": "14-Time-Series-and-Forecasting/README.md",
+   "x": 1560,
+   "y": 840,
+   "width": 420,
+   "height": 300,
+   "color": "4"
+  },
+  {
+   "id": "s11",
+   "type": "file",
+   "file": "11-Deep-Learning/README.md",
+   "x": 520,
+   "y": 1260,
+   "width": 420,
+   "height": 300,
+   "color": "5"
+  },
+  {
+   "id": "s12",
+   "type": "file",
+   "file": "12-Natural-Language-Processing/README.md",
+   "x": 0,
+   "y": 1260,
+   "width": 420,
+   "height": 300,
+   "color": "5"
+  },
+  {
+   "id": "s13",
+   "type": "file",
+   "file": "13-Computer-Vision/README.md",
+   "x": 1040,
+   "y": 1260,
+   "width": 420,
+   "height": 300,
+   "color": "5"
+  },
+  {
+   "id": "s15",
+   "type": "file",
+   "file": "15-Applied-Domains/README.md",
+   "x": 1560,
+   "y": 1260,
+   "width": 420,
+   "height": 300,
+   "color": "5"
+  },
+  {
+   "id": "s17",
+   "type": "file",
+   "file": "17-ML-in-Production/README.md",
+   "x": 520,
+   "y": 1680,
+   "width": 420,
+   "height": 300,
+   "color": "3"
+  },
+  {
+   "id": "s18",
+   "type": "file",
+   "file": "18-Interview-Playbook/README.md",
+   "x": 1040,
+   "y": 1680,
+   "width": 420,
+   "height": 300,
+   "color": "3"
+  },
+  {
+   "id": "s19",
+   "type": "file",
+   "file": "19-Projects-and-Case-Studies/README.md",
+   "x": 1560,
+   "y": 1680,
+   "width": 420,
+   "height": 300,
+   "color": "3"
+  },
+  {
+   "id": "s20",
+   "type": "file",
+   "file": "20-Resources/README.md",
+   "x": 0,
+   "y": 1680,
+   "width": 420,
+   "height": 300,
+   "color": "3"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0103",
+   "fromNode": "s01",
+   "fromSide": "right",
+   "toNode": "s03",
+   "toSide": "left"
+  },
+  {
+   "id": "e0304",
+   "fromNode": "s03",
+   "fromSide": "right",
+   "toNode": "s04",
+   "toSide": "left"
+  },
+  {
+   "id": "e0405",
+   "fromNode": "s04",
+   "fromSide": "right",
+   "toNode": "s05",
+   "toSide": "left"
+  },
+  {
+   "id": "e0206",
+   "fromNode": "s02",
+   "fromSide": "right",
+   "toNode": "s06",
+   "toSide": "left"
+  },
+  {
+   "id": "e0506",
+   "fromNode": "s05",
+   "fromSide": "bottom",
+   "toNode": "s06",
+   "toSide": "top"
+  },
+  {
+   "id": "e0607",
+   "fromNode": "s06",
+   "fromSide": "right",
+   "toNode": "s07",
+   "toSide": "left"
+  },
+  {
+   "id": "e0716",
+   "fromNode": "s07",
+   "fromSide": "right",
+   "toNode": "s16",
+   "toSide": "left"
+  },
+  {
+   "id": "e0608",
+   "fromNode": "s06",
+   "fromSide": "bottom",
+   "toNode": "s08",
+   "toSide": "top"
+  },
+  {
+   "id": "e0208",
+   "fromNode": "s02",
+   "fromSide": "bottom",
+   "toNode": "s08",
+   "toSide": "top"
+  },
+  {
+   "id": "e0809",
+   "fromNode": "s08",
+   "fromSide": "right",
+   "toNode": "s09",
+   "toSide": "left"
+  },
+  {
+   "id": "e0810",
+   "fromNode": "s08",
+   "fromSide": "left",
+   "toNode": "s10",
+   "toSide": "right"
+  },
+  {
+   "id": "e0914",
+   "fromNode": "s09",
+   "fromSide": "right",
+   "toNode": "s14",
+   "toSide": "left"
+  },
+  {
+   "id": "e0911",
+   "fromNode": "s09",
+   "fromSide": "bottom",
+   "toNode": "s11",
+   "toSide": "top"
+  },
+  {
+   "id": "e1112",
+   "fromNode": "s11",
+   "fromSide": "left",
+   "toNode": "s12",
+   "toSide": "right"
+  },
+  {
+   "id": "e1113",
+   "fromNode": "s11",
+   "fromSide": "right",
+   "toNode": "s13",
+   "toSide": "left"
+  },
+  {
+   "id": "e0915",
+   "fromNode": "s09",
+   "fromSide": "bottom",
+   "toNode": "s15",
+   "toSide": "top"
+  },
+  {
+   "id": "e0917",
+   "fromNode": "s09",
+   "fromSide": "bottom",
+   "toNode": "s17",
+   "toSide": "top"
+  },
+  {
+   "id": "e1718",
+   "fromNode": "s17",
+   "fromSide": "right",
+   "toNode": "s18",
+   "toSide": "left"
+  },
+  {
+   "id": "e1618",
+   "fromNode": "s16",
+   "fromSide": "bottom",
+   "toNode": "s18",
+   "toSide": "top"
+  },
+  {
+   "id": "e1819",
+   "fromNode": "s18",
+   "fromSide": "right",
+   "toNode": "s19",
+   "toSide": "left"
+  }
+ ]
+}
