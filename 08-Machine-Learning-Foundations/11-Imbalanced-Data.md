@@ -167,7 +167,7 @@ What the table shows:
   At 0.5 the rebalanced models flag far more cases (recall about 0.77, precision about 0.09), which looks like an improvement in F1 from about 0.08 to about 0.17.
   But the baseline with a threshold tuned for F1 on the validation set reaches about 0.31, beating all of them at 0.5.
 - **Tuned thresholds bring everything back together.**
-  With their own validation-tuned thresholds (between 0.8 and 0.9), the rebalanced models score test F1 of about 0.32, within noise of the tuned baseline.
+  With their own validation-tuned thresholds (about 0.8 to 0.9), the rebalanced models score test F1 of about 0.32, within noise of the tuned baseline.
 - **Calibration is destroyed.**
   The base rate of positives is about 3 percent, but the rebalanced models predict an average of 30 to 32 percent, and their Brier score is about 0.15 against the baseline's 0.025.
 

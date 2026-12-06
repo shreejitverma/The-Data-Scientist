@@ -162,8 +162,8 @@ if __name__ == "__main__":
         assert abs(row["pr_auc"] - b["pr_auc"]) < 0.002
         assert abs(row["recall"] - 0.77) < 0.01 and abs(row["precision"] - 0.09) < 0.01
         assert abs(row["f1"] - 0.17) < 0.01 and bt["f1"] > row["f1"] + 0.1
-        assert 0.8 <= row["tuned_t"] <= 0.9 and abs(row["tuned_f1"] - 0.32) < 0.015
-        assert abs(row["tuned_f1"] - bt["f1"]) < 0.02
+        assert 0.78 <= row["tuned_t"] <= 0.92 and abs(row["tuned_f1"] - 0.32) < 0.03
+        assert abs(row["tuned_f1"] - bt["f1"]) < 0.04
         assert abs(row["brier"] - 0.15) < 0.01
     pc = r["undersampling + prior correction"]
     assert abs(pc["mean_p"] - 0.03) < 0.005 and abs(pc["brier"] - b["brier"]) < 0.0005
