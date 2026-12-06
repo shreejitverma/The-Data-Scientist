@@ -145,7 +145,7 @@ Simulate 600 points of ARIMA(1,1,1) with $\phi = 0.6$, $\theta = 0.3$.
 - ADF on the level: $p = 0.299$, do not reject a unit root; on the first difference $p < 0.0001$: so $d = 1$.
 - Grid over $p, q \in \{0,1,2\}$ with $d = 1$: AIC picks (1,1) at 1708.5, with (2,1) next at 1710.4; the random walk (0,0) scores 2156.6.
 - Estimates $\hat\phi = 0.561$ (se 0.044) and $\hat\theta = 0.317$ (se 0.055), both within two standard errors of the truth.
-- Ljung-Box $Q(10)$ on the residuals with 2 fitted parameters: $p = 0.383$, no remaining autocorrelation.
+- Ljung-Box $Q(10)$ on the residuals with 2 fitted parameters: $p \approx 0.383$, no remaining autocorrelation.
 
 A 2-point AIC gap between (1,1) and (2,1) is small; either would forecast almost identically.
 
@@ -191,7 +191,7 @@ If promotions were scheduled in response to weak sales, both estimates would be 
 Data from an AR(2) with $\phi_1 = 0.5$, $\phi_2 = 0.3$ ($T = 800$):
 
 - AR(1) fit: Ljung-Box $Q(10)$ $p = 3.9 \times 10^{-21}$; the residuals still carry the lag-2 dependence.
-- AR(2) fit: $p = 0.569$.
+- AR(2) fit: $p \approx 0.569$.
 
 ## Pitfalls
 

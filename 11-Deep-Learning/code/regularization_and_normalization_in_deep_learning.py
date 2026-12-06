@@ -42,6 +42,8 @@ def example_1_adam_l2_vs_adamw() -> None:
     assert abs(out["AdamW"][0] - expected) < 0.06
     assert round(expected, 3) == 0.819
     assert abs(out["AdamW"][1] - expected) < 0.06
+    assert np.allclose(out["Adam + L2"], [0.020, 0.969], atol=0.002)
+    assert np.allclose(out["AdamW"], [0.778, 0.811], atol=0.002)
 
 
 def example_2_dropout() -> None:

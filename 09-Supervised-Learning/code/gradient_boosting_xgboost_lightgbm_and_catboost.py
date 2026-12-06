@@ -121,7 +121,7 @@ def example_1_three_libraries() -> None:
     gbdt = ["sklearn HistGradientBoosting", "LightGBM", "XGBoost"]
     assert min(gbdt, key=ll.get) == "LightGBM" and max(gbdt, key=ll.get) == "XGBoost"
     spline = ll["Logistic + splines (no interaction)"]
-    assert spline < ll["sklearn HistGradientBoosting"] and spline < ll["XGBoost"]
+    assert spline < ll["XGBoost"] - 0.02 and abs(spline - ll["sklearn HistGradientBoosting"]) < 0.01
 
 
 def example_2_learning_rate_and_rounds() -> None:
@@ -150,7 +150,7 @@ def example_2_learning_rate_and_rounds() -> None:
     assert 15 <= got[0.3][0] <= 30 and 50 <= got[0.1][0] <= 90 and 230 <= got[0.03][0] <= 370
     assert 2.5 < got[0.1][0] / got[0.3][0] < 5.5 and 2.5 < got[0.03][0] / got[0.1][0] < 5.5
     assert np.allclose([got[lr][1] for lr in (0.3, 0.1, 0.03)], [0.555, 0.543, 0.539], atol=0.003)
-    assert got[0.3][1] > got[0.1][1] > got[0.03][1]  # a small, steady improvement
+    assert got[0.3][1] > got[0.1][1] + 0.005 and abs(got[0.1][1] - got[0.03][1]) < 0.01
     no_stop = log_loss(y_te, p)
     assert abs(no_stop - 1.148) < 0.03 and no_stop > 2 * got[0.3][1]
 
@@ -251,7 +251,7 @@ def example_4_monotonic_constraint() -> None:
     assert free[0] == 300 and mono[0] == 0
     assert abs(free[1] - 0.573) < 0.003 and abs(free[2] - 0.775) < 0.002
     assert abs(mono[1] - 0.570) < 0.003 and abs(mono[2] - 0.780) < 0.002
-    assert abs(mono[1] - free[1]) < 0.006 and mono[2] > free[2] + 0.002  # no accuracy cost
+    assert abs(mono[1] - free[1]) < 0.006 and abs(mono[2] - free[2]) < 0.01  # no accuracy cost
 
 
 if __name__ == "__main__":

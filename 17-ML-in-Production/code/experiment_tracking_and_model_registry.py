@@ -131,7 +131,9 @@ def example_1_sweep_and_lineage(tmp: Path) -> tuple[Tracker, list[dict], dict]:
 
 def example_2_selection_optimism(runs: list[dict]) -> dict:
     """The best validation score of 12 runs is optimistic; the untouched test set is not."""
-    best = max(runs, key=lambda r: r["metrics"]["val_auc"])
+    top_val = max(r["metrics"]["val_auc"] for r in runs)
+    tied = [r for r in runs if top_val - r["metrics"]["val_auc"] < 0.0005]
+    best = min(tied, key=lambda r: (r["params"]["max_leaf_nodes"], r["run_id"]))
     worst = min(runs, key=lambda r: r["metrics"]["val_auc"])
     val_best, test_best = best["metrics"]["val_auc"], best["metrics"]["test_auc"]
     gaps = [r["metrics"]["val_auc"] - r["metrics"]["test_auc"] for r in runs]
@@ -143,6 +145,7 @@ def example_2_selection_optimism(runs: list[dict]) -> dict:
     top = {(r["params"]["learning_rate"], r["params"]["max_leaf_nodes"]) for r in ranked[-2:]}
     assert top == {(0.03, 31), (0.1, 63)}
     assert ranked[-1]["metrics"]["val_auc"] - ranked[-2]["metrics"]["val_auc"] < 0.001
+    assert len(tied) == 2 and best["run_id"] == "run-02"
     assert abs(val_best - 0.94) < 0.01 and abs(test_best - 0.94) < 0.01
     assert abs(val_best - test_best - 0.006) < 0.001, "the selected validation score is optimistic"
     assert (worst["params"]["learning_rate"], worst["params"]["max_leaf_nodes"]) == (0.03, 4)

@@ -180,8 +180,8 @@ Their data gradients are pure noise with standard deviation 0.001 (the quiet wei
 
 | Optimizer | Quiet weight | Noisy weight |
 | :--- | :--- | :--- |
-| `Adam(weight_decay=0.1)` (L2) | 0.020 | 0.969 |
-| `AdamW(weight_decay=0.1)` | 0.778 | 0.811 |
+| `Adam(weight_decay=0.1)` (L2) | about 0.020 | about 0.969 |
+| `AdamW(weight_decay=0.1)` | about 0.778 | about 0.811 |
 
 The decoupled decay factor is $(1 - \eta\lambda)^{2000} = 0.819$, and AdamW shrinks both weights close to it; the small differences come from the noise random-walking each weight.
 Adam with L2 crushes the quiet weight to zero and barely touches the noisy one: the regularization strength depends on gradient history, which is not what anyone intends.

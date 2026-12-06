@@ -147,9 +147,9 @@ Random unit-variance queries against 16 random keys, 2,000 trials per width:
 
 | $d_k$ | Std of $q \cdot k$ | Mean max weight, unscaled | Mean max weight, scaled |
 | :--- | :--- | :--- | :--- |
-| 16 | 4.0 | 0.690 | 0.246 |
-| 64 | 8.0 | 0.844 | 0.245 |
-| 512 | 22.7 | 0.947 | 0.248 |
+| 16 | 4.0 | about 0.690 | about 0.246 |
+| 64 | 8.0 | about 0.844 | about 0.245 |
+| 512 | 22.7 | about 0.947 | about 0.248 |
 
 The score standard deviation tracks $\sqrt{d_k}$ exactly.
 Unscaled, wider models attend ever more sharply to a single random key; scaled, the attention is equally soft at every width, which is the property training needs.
@@ -167,7 +167,7 @@ At $d = 64$ it has 16,640 parameters with 1, 4 or 8 heads, the $4d^2 + 4d$ of th
 
 ### Example 5: the causal mask
 
-With a causal mask on 8 positions, the gradient of output 3 with respect to inputs 4 to 7 is exactly 0, while its gradient with respect to inputs 0 to 3 is not (4.163 in total absolute value).
+With a causal mask on 8 positions, the gradient of output 3 with respect to inputs 4 to 7 is exactly 0, while its gradient with respect to inputs 0 to 3 is not (about 4.163 in total absolute value).
 
 ### Example 6: a tiny transformer reverses sequences
 

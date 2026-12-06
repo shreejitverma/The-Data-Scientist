@@ -222,7 +222,7 @@ The common bias of 1 is still short-memory over 100 steps; for long dependencies
 
 ### Example 5: bidirectional models read the future
 
-For a GRU over 10 steps, the gradient of the output at step 2 with respect to inputs 5 to 9 is exactly 0 for the unidirectional model and nonzero (0.273) for the bidirectional one, whose output has twice the width (16 instead of 8).
+For a GRU over 10 steps, the gradient of the output at step 2 with respect to inputs 5 to 9 is exactly 0 for the unidirectional model and nonzero (about 0.27) for the bidirectional one, whose output has twice the width (16 instead of 8).
 
 ### Example 6: a seq2seq model and its bottleneck
 

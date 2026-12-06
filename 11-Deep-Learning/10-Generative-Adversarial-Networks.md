@@ -181,7 +181,7 @@ FID between two independent samples from the same 64-dimensional standard normal
 | 20,000 | 0.115 |
 
 The true value is 0, but the estimate is far from it at small $n$ because the covariance estimates are noisy.
-A real difference, shifting every coordinate's mean by 0.1, has a true FID of $64 \times 0.1^2 = 0.64$; at $n = 20{,}000$ the estimate is 0.778, which is the true 0.64 plus roughly the 0.115 of bias seen between identical distributions at that size, while at $n = 200$ the bias alone (11.286) is more than ten times the whole estimate at $n = 20{,}000$.
+A real difference, shifting every coordinate's mean by 0.1, has a true FID of $64 \times 0.1^2 = 0.64$; at $n = 20{,}000$ the estimate is about 0.778, which is the true 0.64 plus roughly the 0.115 of bias seen between identical distributions at that size, while at $n = 200$ the bias alone (about 11.286) is more than ten times the whole estimate at $n = 20{,}000$.
 Always compare FIDs at the same $n$, and preferably report the spread over resamples.
 
 ## Pitfalls

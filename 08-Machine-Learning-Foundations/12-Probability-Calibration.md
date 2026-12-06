@@ -144,9 +144,9 @@ The model metrics can move in the last quoted digit on another platform.
 
 | Model | ROC AUC | Brier | Log loss | ECE |
 | :--- | :--- | :--- | :--- | :--- |
-| Logistic regression | 0.746 | 0.204 | 0.59 | 0.020 |
-| Gaussian naive Bayes | 0.821 | 0.221 | 0.97 | 0.199 |
-| Random forest | 0.982 | 0.048 | 0.19 | 0.030 |
+| Logistic regression | about 0.746 | about 0.204 | 0.59 | about 0.020 |
+| Gaussian naive Bayes | about 0.821 | about 0.221 | 0.97 | about 0.199 |
+| Random forest | about 0.982 | about 0.048 | 0.19 | about 0.030 |
 
 - Logistic regression is the best calibrated and the worst ranker: calibration and discrimination are separate.
 - Naive Bayes ranks better than logistic regression but has ten times its ECE, and its log loss is the worst of the three because it is confidently wrong.
@@ -157,27 +157,28 @@ The model metrics can move in the last quoted digit on another platform.
 Rounding naive Bayes' test probabilities to one decimal (as a weather service reports them), the Brier score of the rounded forecasts is
 
 $$
-0.224 = 0.047 \;(\text{reliability}) - 0.073 \;(\text{resolution}) + 0.250 \;(\text{uncertainty}).
+0.224 \approx 0.047 \;(\text{reliability}) - 0.073 \;(\text{resolution}) + 0.250 \;(\text{uncertainty}),
 $$
 
+with the first three values asserted to within 0.002.
 The base rate is close to 0.5, so uncertainty is 0.25.
-The model's resolution (0.073) is real, but its miscalibration (0.047) gives back almost two thirds of it.
+The model's resolution (about 0.073) is real, but its miscalibration (about 0.047) gives back almost two thirds of it.
 
 ### Example 3: Platt and isotonic recalibration
 
 | Model | ROC AUC | Brier | Log loss | ECE |
 | :--- | :--- | :--- | :--- | :--- |
-| Naive Bayes, raw | 0.821 | 0.221 | 0.97 | 0.199 |
-| Naive Bayes + sigmoid, `cv=5` | 0.821 | 0.180 | 0.54 | 0.031 |
-| Naive Bayes + isotonic, `cv=5` | 0.821 | 0.170 | 0.51 | 0.018 |
-| Random forest, raw | 0.982 | 0.048 | 0.19 | 0.030 |
-| Forest + sigmoid on held-out set | 0.982 | 0.047 | 0.17 | 0.010 |
-| Forest + isotonic on held-out set | 0.982 | 0.047 | 0.17 | 0.005 |
+| Naive Bayes, raw | about 0.821 | about 0.221 | 0.97 | about 0.199 |
+| Naive Bayes + sigmoid, `cv=5` | about 0.821 | about 0.180 | 0.54 | about 0.031 |
+| Naive Bayes + isotonic, `cv=5` | about 0.821 | about 0.170 | 0.51 | about 0.018 |
+| Random forest, raw | about 0.982 | about 0.048 | 0.19 | about 0.030 |
+| Forest + sigmoid on held-out set | about 0.982 | about 0.047 | 0.17 | about 0.010 |
+| Forest + isotonic on held-out set | about 0.982 | about 0.047 | 0.17 | about 0.005 |
 
 - ROC AUC does not move: recalibration is monotone.
-- Isotonic calibration cuts naive Bayes' ECE from 0.199 to 0.018 and its log loss from 0.97 to 0.51.
+- Isotonic calibration cuts naive Bayes' ECE from about 0.199 to about 0.018 and its log loss from 0.97 to 0.51.
 - With 10,000 calibration rows, isotonic has enough data and edges out sigmoid on Brier and ECE.
-- For the forest, a prefit model wrapped in `FrozenEstimator` and calibrated on the separate 10,000-row set cuts ECE from 0.030 to about 0.005.
+- For the forest, a prefit model wrapped in `FrozenEstimator` and calibrated on the separate 10,000-row set cuts ECE from about 0.030 to about 0.005.
 
 ### Example 4: repairing an undersampled model
 
@@ -185,11 +186,11 @@ A logistic model on a 6.41 percent positive problem, trained on a 50/50 undersam
 
 | Probabilities | Mean predicted | ECE |
 | :--- | :--- | :--- |
-| Raw, from the undersampled model | 0.344 | 0.280 |
-| Prior-corrected with $\beta$ | 0.064 | 0.001 |
-| Isotonic on a held-out natural-ratio set | 0.065 | 0.004 |
+| Raw, from the undersampled model | about 0.344 | about 0.280 |
+| Prior-corrected with $\beta$ | about 0.064 | about 0.001 |
+| Isotonic on a held-out natural-ratio set | about 0.065 | about 0.004 |
 
-ROC AUC is 0.846 before and after the correction: the ranking was always fine, only the probabilities were wrong.
+ROC AUC is about 0.846, identical before and after the correction: the ranking was always fine, only the probabilities were wrong.
 
 ## Pitfalls
 

@@ -18,8 +18,8 @@ This note is the practitioner's view: what the libraries do differently, which h
 - Boosting adds shallow trees one at a time, each fit to the negative gradient of the loss at the current predictions, scaled by a learning rate.
 - The modern libraries share histogram-based split finding; they differ in tree growth (LightGBM leaf-wise, XGBoost depth-wise by default, CatBoost symmetric trees), in categorical handling and in defaults.
 - Tune in order: fix a learning rate and let early stopping pick the rounds, then tree size and leaf minimums, then row and column subsampling, then penalties; lower the learning rate last.
-- Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.15 against 0.555 at the early-stopped best round (about 20).
-- Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss 0.561) lost to one-hot (0.522) and cross-fitted target encoding (0.526), and did no better than dropping the feature (0.558).
+- Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.15 against about 0.555 at the early-stopped best round (about 20).
+- Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss about 0.561) lost to one-hot (about 0.522) and cross-fitted target encoding (about 0.526), and did about as well as dropping the feature (about 0.558).
 - Monotonic constraints encode domain knowledge for free: the constrained model was monotone on every test row and at least as accurate.
 
 ## Learning objectives
@@ -192,7 +192,7 @@ model.fit(X_train, y_train, cat_features=["shop"], eval_set=(X_valid, y_valid))
 
 All numbers below are computed in [code/gradient_boosting_xgboost_lightgbm_and_catboost.py](code/gradient_boosting_xgboost_lightgbm_and_catboost.py), single-threaded so the results are reproducible.
 The data is a synthetic binary problem with 10,000 training, 5,000 validation and 20,000 test rows: eight numeric features with nonlinear effects and one interaction, plus a 200-level categorical feature `shop` with real signal.
-Boosted fits can move in the last quoted digit on another platform, and early-stopped round counts by a few rounds, so they are given approximately.
+Boosted fits can move by a few units in the third decimal on another platform (log losses are asserted within 0.003 and AUCs within 0.002), and early-stopped round counts by a few rounds, so they are given approximately.
 
 ### Example 1: three libraries on the same data
 
@@ -200,13 +200,13 @@ Each library uses learning rate 0.05, about 31-leaf trees, native categorical ha
 
 | Model | Rounds kept | Test log loss | Test ROC AUC |
 | :--- | ---: | ---: | ---: |
-| scikit-learn HistGradientBoosting | about 310 | 0.561 | 0.798 |
-| LightGBM | about 210 | 0.538 | 0.807 |
-| XGBoost (depth-wise, `max_depth=6`) | about 50 | 0.588 | 0.754 |
-| Logistic regression on splines plus one-hot (no interaction) | | 0.556 | 0.787 |
+| scikit-learn HistGradientBoosting | about 310 | about 0.561 | about 0.798 |
+| LightGBM | about 210 | about 0.538 | about 0.807 |
+| XGBoost (depth-wise, `max_depth=6`) | about 50 | about 0.588 | about 0.754 |
+| Logistic regression on splines plus one-hot (no interaction) | | about 0.556 | about 0.787 |
 
 With near-default settings the libraries differ more than their algorithms suggest, mostly through defaults: LightGBM did best, plausibly helped by the smoothing in its native categorical splits (`cat_smooth`, `min_data_per_group`), while XGBoost's depth-6 trees with native categories stopped earliest and did worst.
-The spline logistic regression beats two of the three GBDTs because the truth has only one interaction; always run the linear baseline.
+The spline logistic regression beats XGBoost and comes within about 0.01 of scikit-learn's model because the truth has only one interaction; always run the linear baseline.
 
 ### Example 2: learning rate against rounds
 
@@ -214,12 +214,12 @@ LightGBM with early stopping (patience 100):
 
 | Learning rate | Best round | Test log loss |
 | ---: | ---: | ---: |
-| 0.3 | about 20 | 0.555 |
-| 0.1 | about 70 | 0.543 |
-| 0.03 | about 300 | 0.539 |
-| 0.3, 1,000 rounds, no early stopping | 1,000 | 1.15 |
+| 0.3 | about 20 | about 0.555 |
+| 0.1 | about 70 | about 0.543 |
+| 0.03 | about 300 | about 0.539 |
+| 0.3, 1,000 rounds, no early stopping | 1,000 | about 1.15 |
 
-Dividing the learning rate by 3 multiplies the rounds by roughly 3 to 4.5 and buys a small, steady improvement.
+Dividing the learning rate by 3 multiplies the rounds by roughly 3 to 4.5; going from 0.3 to 0.1 buys a small improvement, and going on to 0.03 changes the log loss by less than 0.01.
 Without early stopping, the 0.3 model keeps fitting noise and its log loss is more than twice its value at the best round.
 
 ### Example 3: categorical strategies for a 200-level feature
@@ -228,11 +228,11 @@ scikit-learn `HistGradientBoostingClassifier` with identical settings and only t
 
 | Treatment | Test log loss | Test ROC AUC |
 | :--- | ---: | ---: |
-| Native categorical splits | 0.561 | 0.798 |
-| Integer codes treated as numeric | 0.541 | 0.802 |
-| One-hot (200 columns) | 0.522 | 0.817 |
-| Target encoding, cross-fitted (`TargetEncoder`) | 0.526 | 0.816 |
-| Category dropped | 0.558 | 0.786 |
+| Native categorical splits | about 0.561 | about 0.798 |
+| Integer codes treated as numeric | about 0.541 | about 0.802 |
+| One-hot (200 columns) | about 0.522 | about 0.817 |
+| Target encoding, cross-fitted (`TargetEncoder`) | about 0.526 | about 0.816 |
+| Category dropped | about 0.558 | about 0.786 |
 
 The category carries real signal: one-hot encoding it improves log loss by about 0.04 over dropping it.
 Native splits sort the 200 levels by gradient at each node and can carve out partitions that fit noise when each level has only about 50 rows; here their log loss was about the same as dropping the feature, although their ranking (AUC) was better.
@@ -246,10 +246,10 @@ For 300 test rows, sweep `x3` from -2.5 to 2.5 with the other features fixed and
 
 | Model | Rows with a decreasing curve | Test log loss | Test ROC AUC |
 | :--- | ---: | ---: | ---: |
-| Unconstrained (300 rounds, 63-leaf trees) | 300 of 300 | 0.573 | 0.775 |
-| `monotonic_cst` increasing in `x3` | 0 of 300 | 0.570 | 0.780 |
+| Unconstrained (300 rounds, 63-leaf trees) | 300 of 300 | about 0.573 | about 0.775 |
+| `monotonic_cst` increasing in `x3` | 0 of 300 | about 0.570 | about 0.780 |
 
-Every unconstrained curve has at least one noise-driven dip; the constraint removes them all at no cost: test log loss is about the same and AUC slightly higher.
+Every unconstrained curve has at least one noise-driven dip; the constraint removes them all at no cost: test log loss and AUC are both within about 0.01 of the unconstrained model's.
 For a credit or pricing model, the unconstrained version would be impossible to defend to a regulator even if its accuracy were equal.
 
 ## Pitfalls
@@ -306,7 +306,7 @@ The prediction never decreases (or never increases) as that feature rises, holdi
 
 Is native categorical handling always the best choice?
 ?
-No: on a 200-level feature scikit-learn's native splits lost to one-hot encoding (log loss 0.561 against 0.522); treat the categorical strategy as a hyperparameter.
+No: on a 200-level feature scikit-learn's native splits lost to one-hot encoding (log loss about 0.561 against about 0.522); treat the categorical strategy as a hyperparameter.
 
 When do GBDTs usually beat deep learning?
 ?

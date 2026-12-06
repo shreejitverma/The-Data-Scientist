@@ -148,14 +148,14 @@ TF-IDF with English stop words gives a $9 \times 19$ matrix with only 32 nonzero
 
 | Pair | Raw TF-IDF cosine | LSA cosine, $k = 2$ |
 | :--- | :--- | :--- |
-| "the car engine needs oil" and "automobile wheels and tires" | 0.000 | 0.986 |
-| "the doctor treats the patient" and "physician sees the patient" | 0.185 | 0.998 |
-| Car document and doctor document | | 0.029 |
+| "the car engine needs oil" and "automobile wheels and tires" | 0.000 | about 0.986 |
+| "the doctor treats the patient" and "physician sees the patient" | 0.185 | about 0.998 |
+| Car document and doctor document | | about 0.029 |
 
 The first pair shares no words at all, yet both documents sit among other documents that use "engine", "wheels" and "tires", so two components place them together.
 The bridge document scores 0.90 to 0.92 against the four medical documents: with only two factors it is forced to pick a side, and "patient" and "hospital" win.
 
-Rank matters: with three components the extra factor pulls the first pair apart, and their similarity drops to 0.003.
+Rank matters: with three components the extra factor pulls the first pair apart, and their similarity drops to about 0.003.
 The best $k$ is the one that serves the retrieval or classification task, chosen by validation.
 
 ### Example 2: why TruncatedSVD does not center

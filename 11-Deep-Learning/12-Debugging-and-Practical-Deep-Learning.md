@@ -125,8 +125,8 @@ All numbers below are computed in [code/debugging_and_practical_deep_learning.py
 
 ### Example 1: the initial loss
 
-The expected initial cross-entropy for 10 classes is $\log 10 = 2.303$; the freshly initialized MLP scores 2.311.
-Multiplying the last layer's weights by 30, a stand-in for a badly scaled head, gives 5.185: the model starts confidently wrong, and the first hundreds of steps are spent undoing it.
+The expected initial cross-entropy for 10 classes is $\log 10 = 2.303$; the freshly initialized MLP scores about 2.311.
+Multiplying the last layer's weights by 30, a stand-in for a badly scaled head, gives about 5.185: the model starts confidently wrong, and the first hundreds of steps are spent undoing it.
 
 ### Example 2: overfit one batch
 

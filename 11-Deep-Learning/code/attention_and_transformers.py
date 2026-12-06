@@ -60,6 +60,8 @@ def example_2_why_sqrt_d() -> None:
     assert abs(res[16][2] - res[512][2]) < 0.03, "scaled: same sharpness at any d"
     assert abs(res[16][1] - 0.690) < 0.002 and abs(res[512][1] - 0.947) < 0.002
     assert abs(res[16][2] - 0.246) < 0.002 and abs(res[512][2] - 0.248) < 0.002
+    assert abs(res[64][1] - 0.844) < 0.002 and abs(res[64][2] - 0.245) < 0.002
+    assert all(abs(res[d][0] - s) < 0.05 for d, s in [(16, 4.0), (64, 8.0), (512, 22.7)])
 
 
 class MultiHeadSelfAttention(nn.Module):

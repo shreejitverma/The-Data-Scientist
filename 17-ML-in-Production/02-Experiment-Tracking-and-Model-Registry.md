@@ -168,7 +168,8 @@ A histogram gradient boosting classifier is swept over 3 learning rates and 4 le
 
 ### Example 2: the winner's score
 
-- Two runs are within 0.001 of each other at the top, validation AUC about 0.94: learning rate 0.03 with 31 leaves, and 0.1 with 63 leaves; which one is selected comes down to the fourth decimal.
+- Two runs are within 0.001 of each other at the top, validation AUC about 0.94: learning rate 0.03 with 31 leaves (run 02), and 0.1 with 63 leaves (run 07).
+- A gap that small is noise, so the near-tie is broken by a rule fixed before looking: among runs within 0.0005 of the best validation AUC, the smallest model (fewest leaves) wins, which selects run 02 on every platform.
 - The selected model scores about 0.006 lower on the untouched test set.
 - The worst run (learning rate 0.03, 4 leaves) scores about 0.93 on validation.
 

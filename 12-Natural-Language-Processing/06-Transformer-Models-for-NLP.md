@@ -182,12 +182,12 @@ The same arithmetic for GPT-2 small (vocabulary 50,257, 1,024 positions, tied ou
 A 2-layer encoder with random weights processes the 3-token input `[5, 6, 7]` alone and padded to length 6:
 
 - With the padding mask, the 3 real-token outputs match the unpadded run to within $10^{-5}$ (floating-point noise).
-- Without the mask, they differ by up to 1.368: the real tokens attended to padding.
+- Without the mask, they differ by up to about 1.37: the real tokens attended to padding.
 
 Changing the last three tokens of a 6-token input:
 
 - With the causal mask, the outputs at the first three positions change by exactly 0.
-- Without it (bidirectional encoder), they change by up to 0.454, because every position sees the future.
+- Without it (bidirectional encoder), they change by up to about 0.45, because every position sees the future.
 
 ### Example 3: order matters, and positions provide it
 

@@ -136,16 +136,16 @@ Three base models: logistic regression, 1-nearest-neighbor and a 100-tree random
 
 | Base model | Training AUC | Test AUC |
 | :--- | ---: | ---: |
-| Logistic regression | 0.936 | 0.938 |
-| 1-NN | 1.000 | 0.866 |
-| Random forest | 1.000 | 0.966 |
+| Logistic regression | about 0.936 | about 0.938 |
+| 1-NN | about 1.000 | about 0.866 |
+| Random forest | about 1.000 | about 0.966 |
 
 A logistic meta-learner trained on each kind of base prediction:
 
 | Meta-features | Weights (logistic, 1-NN, forest) | Test log loss | Test AUC |
 | :--- | :--- | ---: | ---: |
-| In-sample predictions | 1.2, 6.6, 4.7 | 0.40 | 0.956 |
-| 5-fold out-of-fold predictions | 0.4, 0.8, 7.2 | 0.21 | 0.966 |
+| In-sample predictions | 1.2, 6.6, 4.7 | 0.40 | about 0.956 |
+| 5-fold out-of-fold predictions | 0.4, 0.8, 7.2 | 0.21 | about 0.966 |
 
 On in-sample predictions, 1-NN looks perfect, so the meta-learner gives it the largest weight; at test time 1-NN is the worst model, and the stack's log loss is almost twice as bad.
 Out-of-fold predictions reveal 1-NN's real quality, and the meta-learner correctly leans on the forest.
@@ -156,14 +156,14 @@ Five diverse base models, each evaluated on the same test set:
 
 | Model | Test log loss | Test AUC |
 | :--- | ---: | ---: |
-| Logistic regression | 0.319 | 0.938 |
-| kNN ($k = 25$) | 0.354 | 0.962 |
-| RBF SVM (calibrated) | 0.213 | 0.968 |
-| Random forest | 0.269 | 0.966 |
-| Gradient boosting | 0.206 | 0.970 |
-| Soft vote of all five | 0.232 | 0.968 |
-| Stacking (logistic meta-learner, 5-fold OOF) | 0.188 | 0.971 |
-| Blending (80/20 holdout) | 0.194 | 0.971 |
+| Logistic regression | about 0.319 | about 0.938 |
+| kNN ($k = 25$) | about 0.354 | about 0.962 |
+| RBF SVM (calibrated) | about 0.213 | about 0.968 |
+| Random forest | about 0.269 | about 0.966 |
+| Gradient boosting | about 0.206 | about 0.970 |
+| Soft vote of all five | about 0.232 | about 0.968 |
+| Stacking (logistic meta-learner, 5-fold OOF) | about 0.188 | about 0.971 |
+| Blending (80/20 holdout) | about 0.194 | about 0.971 |
 
 Soft voting is worse than the best single model: equal weights let the weak logistic and kNN models dilute the strong ones.
 Stacking learns weights (about logistic -1.7, kNN 1.5, SVM 3.3, forest 2.4, boosting 2.0 on the probabilities) and beats every base model on log loss, cutting it by about 9 percent relative to boosting alone, while matching the best base AUC.
