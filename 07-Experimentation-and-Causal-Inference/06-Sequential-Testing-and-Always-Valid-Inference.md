@@ -41,7 +41,7 @@ $$
 P_{H_0}\left(\bigcup_{k=1}^{K} \{|Z_k| \ge b_k\}\right) = \alpha .
 $$
 
-The look statistics are strongly correlated: with equally spaced looks, $\operatorname{corr}(Z_j, Z_k) = \sqrt{t_j/t_k}$ for $j \le k$, where $t_k$ is the information fraction (the share of the maximum sample observed so far).
+The look statistics are strongly correlated: $\operatorname{corr}(Z_j, Z_k) = \sqrt{t_j/t_k}$ for $j \le k$, where $t_k$ is the information fraction (the share of the maximum sample observed so far).
 That correlation is why the adjustment is milder than Bonferroni's $\alpha/K$.
 
 > [!tip] Intuition

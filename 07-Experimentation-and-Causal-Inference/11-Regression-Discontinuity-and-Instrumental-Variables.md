@@ -156,10 +156,10 @@ Spend also depends on the score through a smooth cubic curve.
 
 | Bandwidth $h$ | Bias | Standard deviation | 95 percent interval coverage |
 | :--- | :--- | :--- | :--- |
-| 0.1 | $-0.006$ | 0.233 | 0.920 |
-| 0.25 | $+0.003$ | 0.146 | 0.926 |
-| 0.5 | $+0.020$ | 0.103 | 0.926 |
-| 1.0 | $+0.160$ | 0.069 | 0.392 |
+| 0.1 | about $-0.006$ | about 0.233 | about 0.920 |
+| 0.25 | about $+0.003$ | about 0.146 | about 0.926 |
+| 0.5 | about $+0.020$ | about 0.103 | about 0.926 |
+| 1.0 | about $+0.160$ | about 0.069 | about 0.392 |
 
 Narrow bandwidths are nearly unbiased but noisy: the standard deviation at $h = 0.1$ is 2.26 times that at $h = 0.5$.
 At $h = 1$ the linear fit spans the whole curve, the bias is more than twice the standard deviation, and nominal 95 percent intervals cover the truth 39 percent of the time.
@@ -201,8 +201,8 @@ True effect 1, strong confounding, $n = 1{,}000$, 2,000 simulations; OLS converg
 
 | First stage | Median first-stage F | Median 2SLS | Interquartile range | 95 percent coverage |
 | :--- | :--- | :--- | :--- | :--- |
-| Strong ($\pi = 0.3$) | 86.5 | 1.004 | 0.84 to 1.13 | 0.949 |
-| Weak ($\pi = 0.05$) | 2.4 | 1.197 | 0.13 to 1.74 | 0.874 |
+| Strong ($\pi = 0.3$) | about 86.5 | about 1.004 | about 0.84 to 1.13 | about 0.949 |
+| Weak ($\pi = 0.05$) | about 2.4 | about 1.197 | about 0.13 to 1.74 | about 0.874 |
 
 With a weak instrument, the median estimate is pulled toward OLS, the interquartile range is more than five times wider, and the nominal 95 percent interval covers 87 percent of the time.
 

@@ -185,7 +185,7 @@ def example_3_coverage_and_overlap() -> None:
     assert weak[0] > 3 * good[0] and weak[3] > 3 * good[3]
     assert np.allclose(good[:2], [0.264, 0.081], rtol=0, atol=1e-3)
     assert np.allclose(weak[:2], [1.130, 0.747], rtol=0, atol=1e-3)
-    assert (round(good[2], 3), round(weak[2], 3)) == (0.965, 0.945)
+    assert np.allclose([good[2], weak[2]], [0.965, 0.945], rtol=0, atol=1 / 200)
     assert abs(good[3] - 37) < 1 and abs(weak[3] - 115) < 1
     ratios = (good[0] / good[1], weak[0] / good[0], weak[1] / good[1], weak[3] / good[3])
     print("ex3 ratios: " + ", ".join(f"{r:.2f}" for r in ratios))

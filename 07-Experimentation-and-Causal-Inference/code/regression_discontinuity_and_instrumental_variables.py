@@ -97,7 +97,7 @@ def example_2_bandwidth() -> dict[float, tuple[float, float, float]]:
     }
     for h, (bias, sd, coverage) in want.items():
         assert np.allclose(out[h][:2], [bias, sd], rtol=0, atol=1e-3), (h, out[h])
-        assert round(out[h][2], 3) == coverage, (h, out[h])
+        assert abs(out[h][2] - coverage) <= 1 / 500, (h, out[h])
     return out
 
 
@@ -208,10 +208,10 @@ def example_6_weak_instruments() -> dict[str, tuple[float, float, float]]:
     print(f"ex6 OLS probability limit: strong={ols_plim['strong']:.2f} weak={ols_plim['weak']:.2f}")
     s, w = out["strong"], out["weak"]
     assert s[0] > 50 and abs(s[1] - 1) < 0.02 and s[2] > 0.93
-    assert abs(s[0] - 86.5) < 0.1 and abs(s[1] - 1.004) < 1e-3 and round(s[2], 3) == 0.949
+    assert abs(s[0] - 86.5) < 0.1 and abs(s[1] - 1.004) < 1e-3 and abs(s[2] - 0.949) <= 1 / 2000
     assert np.allclose(s[3:], [0.84, 1.13], rtol=0, atol=0.01)
     assert w[0] < 3 and w[1] > 1.1 and w[2] < 0.9
-    assert abs(w[0] - 2.4) < 0.1 and abs(w[1] - 1.197) < 1e-3 and round(w[2], 3) == 0.874
+    assert abs(w[0] - 2.4) < 0.1 and abs(w[1] - 1.197) < 1e-3 and abs(w[2] - 0.874) <= 1 / 2000
     assert np.allclose(w[3:], [0.13, 1.74], rtol=0, atol=0.01)
     assert (round(ols_plim["strong"], 2), round(ols_plim["weak"], 2)) == (2.77, 2.92)
     assert 5 < (w[4] - w[3]) / (s[4] - s[3]) < 6

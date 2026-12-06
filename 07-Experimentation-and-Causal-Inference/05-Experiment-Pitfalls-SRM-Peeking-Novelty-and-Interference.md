@@ -177,7 +177,7 @@ Treatment raises the share of interested buyers from 40 to 44 percent and lets t
 
 - **Truth**, from simulating everyone treated against nobody treated: bookings rise 5.12 percent, limited by supply.
 - **User-level A/B test** within every market: treated buyers book 28.38 percent more than control buyers, because they win items that control buyers would have booked.
-- **Market-level randomization** (100 markets each way, analyzed on market booking rates): $5.48 \pm 3.01$ percent, consistent with the truth.
+- **Market-level randomization** (100 markets each way, analyzed on market booking rates): 95 percent interval $5.48 \pm 3.01$ percent, consistent with the truth.
 
 The cluster design is unbiased but much noisier: its interval is as wide as the effect itself, which is the price of having 200 units instead of 100,000.
 

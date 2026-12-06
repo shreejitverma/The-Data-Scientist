@@ -172,8 +172,8 @@ Over 200 samples of 4,000 customers:
 
 | Scenario | SD of Hajek IPW | SD of AIPW | AIPW 95 percent interval coverage | Median largest weight |
 | :--- | :--- | :--- | :--- | :--- |
-| Good overlap | about 0.264 | about 0.081 | 0.965 | about 37 |
-| Weak overlap (confounding twice as strong) | about 1.130 | about 0.747 | 0.945 | about 115 |
+| Good overlap | about 0.264 | about 0.081 | about 0.965 | about 37 |
+| Weak overlap (confounding twice as strong) | about 1.130 | about 0.747 | about 0.945 | about 115 |
 
 With good overlap, AIPW is three times more precise than IPW and its influence-function intervals cover at about the nominal rate.
 When confounding is strong enough that some customers almost always or almost never enroll, the largest weights triple, IPW becomes four times noisier, and even AIPW is nine times noisier than before.
