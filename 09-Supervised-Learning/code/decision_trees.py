@@ -85,7 +85,7 @@ def example_3_cost_complexity_pruning() -> None:
         X_tr, y_tr
     )
     pruned = grid.best_estimator_
-    print(f"ex3 pruning path has {len(path.ccp_alphas)} alphas")
+    print(f"ex3 pruning path has {len(path.ccp_alphas)} alphas; CV compares {len(alphas)}")
     print(
         f"ex3 full tree: leaves={full.get_n_leaves()} depth={full.get_depth()} "
         f"train={full.score(X_tr, y_tr):.3f} test={full.score(X_te, y_te):.3f}"
@@ -106,7 +106,7 @@ def example_3_cost_complexity_pruning() -> None:
     leaf_classes = [int(np.argmax(v)) for v, f in zip(t.value, t.feature, strict=True) if f < 0]
     cv_full = cross_val_score(DecisionTreeClassifier(random_state=0), X_tr, y_tr, cv=CV).mean()
     print(f"ex3 5-fold cv accuracy full={cv_full:.3f} pruned={grid.best_score_:.3f}")
-    assert len(path.ccp_alphas) == 12 and full.score(X_tr, y_tr) == 1.0
+    assert len(path.ccp_alphas) == 12 and len(alphas) == 11 and full.score(X_tr, y_tr) == 1.0
     assert full.get_n_leaves() == 16 and full.get_depth() == 6
     assert abs(full.score(X_te, y_te) - 0.906) < 0.01
     assert abs(grid.best_params_["ccp_alpha"] - 0.0196) < 1e-4

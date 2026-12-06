@@ -157,7 +157,7 @@ A stratified 70/30 split of the 569 tumors:
 | Fully grown | 16 | 6 | 1.000 | about 0.92 | about 0.91 |
 | Pruned, $\alpha \approx 0.0196$ chosen by CV | 4 | 3 | about 0.96 | about 0.92 | about 0.90 |
 
-The pruning path has 12 candidate $\alpha$ values; CV picks one that leaves 4 leaves.
+The pruning path has 12 $\alpha$ values; CV compares the 11 that leave more than the root and picks one that leaves 4 leaves.
 The pruned tree gives up perfect training accuracy, keeps about the same test accuracy (about 0.90 against about 0.91 on 171 rows), and is a quarter of the size:
 
 ```text

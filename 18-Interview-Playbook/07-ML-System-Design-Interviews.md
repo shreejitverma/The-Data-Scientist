@@ -212,7 +212,7 @@ Gradient-boosted trees on tabular features are the strong baseline; graph and se
 Rules remain for hard policy constraints and for new attack patterns while the model catches up.
 
 **Decision policy.**
-A simulated model with AUC 0.961 at a 0.1 percent fraud rate:
+A simulated model whose binormal AUC is 0.961, at a 0.1 percent fraud rate:
 
 | Policy | Flagged per day | Precision | Recall | Net value per day |
 | :--- | ---: | ---: | ---: | ---: |

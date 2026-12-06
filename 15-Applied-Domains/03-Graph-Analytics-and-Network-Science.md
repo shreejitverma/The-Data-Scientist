@@ -191,7 +191,7 @@ The club network (34 members, 78 friendships, density 0.139) split in two after 
 | The real two-way split | 2 | 0.358 | 1 |
 | Kernighan-Lin bisection (2 parts) | 2 | - | 0.772 |
 
-- Louvain finds a higher-modularity partition than the one the club actually split into: it subdivides each faction.
+- Louvain finds a higher-modularity partition than the one the club actually split into: it splits the club into 4 groups that mostly, but not entirely, nest within the factions: one group mixes members of both.
 - When the number of groups is known, a two-way cut recovers the real split far better (ARI 0.772).
 - Modularity is a structural objective, not ground truth; the "right" communities depend on the question.
 

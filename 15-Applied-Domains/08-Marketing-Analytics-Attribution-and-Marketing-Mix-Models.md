@@ -195,7 +195,7 @@ The true lift of each channel is known, so incremental conversions can be comput
 - Last touch gives search 68 percent of the credit for a channel that causes 5 percent of incremental conversions; it sits last in every journey that includes it, and it reaches users who already intended to buy.
 - Shapley is less extreme, but still gives search 44 percent: its coalition values compare exposed with unexposed users, and search exposure is a proxy for intent.
   By efficiency its credits add up to 6,389 conversions, three times the true incremental total.
-- Display is undercredited by every observational method because part of its effect flows through the searches it prompts.
+- Display is undercredited by last touch, linear and Shapley because search exposure proxies purchase intent and takes the credit for intent-driven conversions; first touch, which ignores later touches, overcredits it.
 
 ### Example 2: a geo experiment
 

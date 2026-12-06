@@ -106,6 +106,9 @@ def example_3_communities() -> None:
     assert round(q_t, 3) == 0.358
     assert round(ari_l, 3) == 0.465 and round(ari_kl, 3) == 0.772
     assert q_l > q_t, "the real social split is not the modularity optimum"
+    mixed = sum(len({truth[v] for v in part}) > 1 for part in louvain)
+    print(f"ex3 louvain groups mixing both factions: {mixed}")
+    assert mixed == 1
 
 
 def example_4_link_prediction() -> None:

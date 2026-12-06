@@ -153,7 +153,7 @@ Give the median and a 95 percent BCa bootstrap interval.
 > The median is 6.15.
 > `scipy.stats.bootstrap` with 9,999 resamples (BCa, seed 12) gives [4.7, 12.2].
 > The interval is strongly asymmetric, as the skewed data demand; a symmetric "median plus or minus" interval would be wrong.
-> With 12 points the bootstrap median takes only a few distinct values, so treat the endpoints as rough.
+> With 12 points the bootstrap median takes a limited, lumpy set of values, so treat the endpoints as rough.
 
 ### Problem 13: a confidence interval for a correlation
 
