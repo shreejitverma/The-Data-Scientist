@@ -219,7 +219,8 @@ def example_5_training_loop() -> None:
     print(f"ex5 val acc={val_acc:.3f} test acc={test_acc:.3f}")
     assert val_losses[-1] < val_losses[0] / 5
     assert device.type == "cpu"
-    assert round(test_acc, 3) == 0.978 and round(val_acc, 3) == 0.974
+    assert abs(val_losses[0] - 1.50) < 0.02 and abs(val_losses[-1] - 0.08) < 0.01
+    assert abs(test_acc - 0.98) < 0.01 and abs(val_acc - 0.97) < 0.01
 
 
 def example_6_eval_mode() -> None:

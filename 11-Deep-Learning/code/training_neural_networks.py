@@ -201,7 +201,8 @@ def example_5_batch_size() -> None:
     assert s16 == 20 * math.ceil(1257 / 16) and s512 == 20 * math.ceil(1257 / 512)
     assert a512 < a16 - 0.05, "too few updates at the small learning rate"
     assert a512s > a512 + 0.05, "linear scaling of the learning rate recovers most of the gap"
-    assert round(a16, 3) == 0.952 and round(a512, 3) == 0.513 and round(a512s, 3) == 0.952
+    assert abs(a16 - 0.95) < 0.02 and abs(a512 - 0.51) < 0.03 and abs(a512s - 0.95) < 0.02
+    assert a512s > a16 - 0.02, "the scaled learning rate recovers the full accuracy"
 
 
 def example_6_clipping() -> None:

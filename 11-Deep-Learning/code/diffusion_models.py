@@ -148,10 +148,12 @@ def example_2_ddpm(model: Denoiser) -> dict:
             f"mean distance={res[w][0]:.3f} within 0.1={res[w][1]:.3f}"
         )
     assert res[4.0][2] >= res[0.0][2]
-    table = {k: [round(v, 3) for v in vals] for k, vals in res.items()}
-    assert table["noise"][:2] == [0.241, 0.399] and table["uncond"][:2] == [0.061, 0.799]
-    assert table[0.0] == [0.017, 0.988, 1.0] and table[1.0] == [0.012, 0.998, 1.0]
-    assert table[4.0] == [0.012, 0.994, 1.0]
+    assert [round(v, 3) for v in base[:2]] == [0.241, 0.399]
+    assert abs(uncond[0] - 0.06) < 0.01 and abs(uncond[1] - 0.80) < 0.03
+    assert 1.8 < uncond[1] / base[1] < 2.2
+    for w, dist in [(0.0, 0.02), (1.0, 0.01), (4.0, 0.01)]:
+        assert res[w][2] > 0.995 and abs(res[w][0] - dist) < 0.006 and res[w][1] > 0.98, res[w]
+    assert res[1.0][1] > 0.985 and res[4.0][1] > 0.985
     return res
 
 

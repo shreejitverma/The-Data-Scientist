@@ -218,8 +218,8 @@ Two loaders built with the same seeded generator yield the same first batch.
 
 The 9,610-parameter MLP with dropout 0.2, trained with AdamW at learning rate $3 \times 10^{-3}$ and batch size 64 for 30 epochs on the CPU:
 
-- Validation loss falls from 1.495 after the first epoch to 0.081 after the thirtieth.
-- Validation accuracy is 0.974 and test accuracy 0.978.
+- Validation loss falls from about 1.50 after the first epoch to about 0.08 after the thirtieth.
+- Validation accuracy is about 0.97 and test accuracy about 0.98.
 
 ### Example 6: eval mode matters
 

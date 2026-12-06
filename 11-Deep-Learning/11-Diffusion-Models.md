@@ -167,19 +167,19 @@ Quality is measured against 5,000 fresh real points:
 | Samples (2,000) | Mean distance to nearest real point | Fraction within 0.1 of a real point |
 | :--- | :--- | :--- |
 | Pure Gaussian noise | 0.241 | 0.399 |
-| DDPM, unconditional | 0.061 | 0.799 |
+| DDPM, unconditional | about 0.06 | about 0.80 |
 
-Conditioning on the upper moon (class 0) with different guidance weights:
+Conditioning on the upper moon (class 0) with different guidance weights (trained-model values, quoted to two decimals):
 
 | Guidance $w$ | On the requested moon | Mean distance | Within 0.1 |
 | :--- | :--- | :--- | :--- |
-| 0 (plain conditional) | 1.000 | 0.017 | 0.988 |
-| 1 | 1.000 | 0.012 | 0.998 |
-| 4 | 1.000 | 0.012 | 0.994 |
+| 0 (plain conditional) | 1.00 | about 0.02 | about 0.99 |
+| 1 | 1.00 | about 0.01 | about 1.00 |
+| 4 | 1.00 | about 0.01 | about 0.99 |
 
-The trained model turns noise into points that sit on the moons: the mean distance to the data falls from 0.241 for raw noise to 0.061, and the share of points within 0.1 of a real point doubles.
+The trained model turns noise into points that sit on the moons: the mean distance to the data falls from 0.241 for raw noise to about 0.06, and the share of points within 0.1 of a real point doubles.
 Conditioning helps even more than guidance: the conditional model always lands on the requested moon, and its samples are tighter than the unconditional ones, partly because the unconditional mode was trained only on the 20 percent of examples whose label was dropped.
-Guidance at $w = 1$ tightens the samples further (98.8 to 99.8 percent within 0.1); pushing to $w = 4$ buys nothing more and starts to cost a little, the toy version of the fidelity-diversity trade-off that makes practitioners sweep $w$.
+Guidance at $w = 1$ or $w = 4$ keeps more than 98.5 percent of samples within 0.1, so on this toy it has little left to improve; on real images too much guidance costs diversity, the fidelity-diversity trade-off that makes practitioners sweep $w$.
 
 ![Forward noising of two-moons data and samples from the trained DDPM](assets/diffusion-two-moons.png)
 

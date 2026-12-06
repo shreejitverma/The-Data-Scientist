@@ -203,12 +203,12 @@ A 4-5-3 ReLU network with softmax cross-entropy on 16 random points, implemented
 ### Example 5: an MLP from scratch on two moons
 
 1,000 points from `make_moons(noise=0.25)`, split half and half.
-A 2-32-32-2 ReLU MLP (1,218 parameters, He initialization) trained by full-batch gradient descent with learning rate 0.5 for 2,000 epochs takes the training loss from 2.063 to 0.130.
+A 2-32-32-2 ReLU MLP (1,218 parameters, He initialization) trained by full-batch gradient descent with learning rate 0.5 for 2,000 epochs takes the training loss from 2.063 to about 0.13.
 
 | Model | Test accuracy |
 | :--- | :--- |
-| Logistic regression | 0.876 |
-| Numpy MLP 2-32-32-2 | 0.936 |
+| Logistic regression | about 0.88 |
+| Numpy MLP 2-32-32-2 | about 0.94 |
 
 ![Decision boundaries of logistic regression and a numpy MLP on two moons](assets/mlp-vs-logistic-moons.png)
 

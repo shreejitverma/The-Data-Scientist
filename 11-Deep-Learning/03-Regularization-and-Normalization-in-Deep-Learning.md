@@ -17,7 +17,7 @@ Regularization is everything that makes them learn the pattern instead; normaliz
 
 - Weight decay is not the same as an L2 penalty under Adam: Adam divides the penalty's gradient by $\sqrt{v}$, so weights with large gradients barely decay; AdamW decouples the decay and shrinks every weight by the same factor $(1 - \eta\lambda)$ per step.
 - Dropout zeroes each unit with probability $p$ during training and scales survivors by $1/(1-p)$, so the expected activation is unchanged and evaluation needs no correction; it trains an implicit ensemble of subnetworks.
-- Early stopping is the cheapest regularizer and often the strongest: on 300 digits with 20 percent noisy labels it lifted test accuracy from 0.776 to 0.909.
+- Early stopping is the cheapest regularizer and often the strongest: on 300 digits with 20 percent noisy labels it lifted test accuracy from about 0.78 to about 0.91.
 - Batch norm normalizes each feature across the batch and behaves differently in train and eval mode; layer norm normalizes each sample across its features and never looks at other samples, which is why transformers use it.
 - Label smoothing replaces the one-hot target with $(1-\epsilon)$ on the true class plus $\epsilon/K$ everywhere, so the optimal logits stay finite and the model stays less overconfident.
 
@@ -195,15 +195,16 @@ In eval mode the output is identical to the input.
 
 A 64-512-512-10 MLP (about 300,000 parameters) trained with full-batch AdamW for 300 epochs on 300 digits, 20 percent of whose labels were replaced at random.
 Validation and test sets each hold about 750 clean digits.
+Accuracies come from training, so they are quoted to two decimals and the best epochs approximately.
 
 | Setting | Train accuracy (noisy labels) | Test accuracy, final epoch | Test accuracy at best validation epoch |
 | :--- | :--- | :--- | :--- |
-| No regularization | 1.000 | 0.776 | 0.909 (epoch 26) |
-| Dropout 0.5 | 1.000 | 0.845 | 0.916 (epoch 90) |
-| Weight decay 1.0 | 1.000 | 0.790 | 0.907 (epoch 26) |
+| No regularization | 1.00 | about 0.78 | about 0.91 (about epoch 26) |
+| Dropout 0.5 | 1.00 | about 0.85 | about 0.92 (about epoch 90) |
+| Weight decay 1.0 | 1.00 | about 0.79 | about 0.91 (about epoch 26) |
 
-- Every model eventually memorizes the corrupted labels, which costs 13 points of test accuracy without regularization.
-- Dropout slows the memorization (the best epoch moves from 26 to 90) and keeps more of the accuracy at the end.
+- Every model eventually memorizes the corrupted labels, which costs about 13 points of test accuracy without regularization.
+- Dropout slows the memorization (the best epoch moves from about 26 to about 90) and keeps more of the accuracy at the end.
 - Early stopping on clean validation data recovers almost everything in all three cases, which is why it belongs in every training loop.
 
 ### Example 4: what batch norm and layer norm normalize
@@ -227,8 +228,8 @@ An MLP trained on 300 digits, evaluated on the clean test set and on the same te
 
 | Training data | Clean test accuracy | Shifted test accuracy |
 | :--- | :--- | :--- |
-| Original images | 0.941 | 0.407 |
-| Random one-pixel shifts | 0.905 | 0.872 |
+| Original images | about 0.94 | about 0.41 |
+| Random one-pixel shifts | about 0.91 | about 0.87 |
 
 An MLP has no built-in notion that neighboring pixels are related, so a one-pixel shift destroys it.
 Augmentation teaches the invariance from data, at a small cost on unshifted images; a convolutional network builds much of it in, as [Convolutional Neural Networks](05-Convolutional-Neural-Networks.md) shows.

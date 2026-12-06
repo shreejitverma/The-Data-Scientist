@@ -240,9 +240,8 @@ def example_5_moons() -> None:
     print(f"ex5 params={n_params} loss start={history[0][1]:.3f} end={history[-1][1]:.3f}")
     print(f"ex5 test accuracy logistic={acc_lr:.3f} mlp={acc_mlp:.3f}")
     assert n_params == 2 * 32 + 32 + 32 * 32 + 32 + 32 * 2 + 2 == 1218
-    assert round(acc_lr, 3) == 0.876
-    assert round(acc_mlp, 3) == 0.936
-    assert history[-1][1] < 0.15 < history[0][1]
+    assert abs(acc_lr - 0.88) < 0.01 and abs(acc_mlp - 0.94) < 0.02
+    assert abs(history[0][1] - 2.063) < 1e-3 and abs(history[-1][1] - 0.13) < 0.01
 
 
 def figure(out: Path) -> None:

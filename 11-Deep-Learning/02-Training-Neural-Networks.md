@@ -230,9 +230,9 @@ The same MLP trained with plain SGD for 20 epochs:
 
 | Batch | Learning rate | Optimizer steps | Test accuracy |
 | :--- | :--- | :--- | :--- |
-| 16 | 0.01 | 1,580 | 0.952 |
-| 512 | 0.01 | 60 | 0.513 |
-| 512 | 0.32 | 60 | 0.952 |
+| 16 | 0.01 | 1,580 | about 0.95 |
+| 512 | 0.01 | 60 | about 0.51 |
+| 512 | 0.32 | 60 | about 0.95 |
 
 Raising the batch size 32-fold at a fixed learning rate leaves the model badly undertrained: same epochs, 26 times fewer steps.
 Scaling the learning rate by the same factor of 32 recovers the full accuracy here.

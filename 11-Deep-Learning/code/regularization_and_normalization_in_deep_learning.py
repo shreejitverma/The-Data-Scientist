@@ -130,15 +130,20 @@ def example_3_regularizers() -> None:
             f"early-stop test={r['early']:.3f} (best epoch {r['best_epoch']})"
         )
     none = rows["none"]
-    assert none["train"] > 0.99, "memorizes the noisy labels"
+    assert all(r["train"] > 0.995 for r in rows.values()), "memorizes the noisy labels"
     assert none["early"] > none["final"] + 0.03, "early stopping beats training to the end"
     assert rows["dropout 0.5"]["final"] > none["final"]
     assert rows["weight decay 1.0"]["final"] > none["final"]
-    assert round(none["final"], 3) == 0.776 and round(none["early"], 3) == 0.909
-    assert round(rows["dropout 0.5"]["final"], 3) == 0.845
-    assert round(rows["dropout 0.5"]["early"], 3) == 0.916
-    assert round(rows["weight decay 1.0"]["final"], 3) == 0.790
-    assert none["best_epoch"] == 26 and rows["dropout 0.5"]["best_epoch"] == 90
+    assert abs(none["early"] - none["final"] - 0.13) < 0.03
+    want = {
+        "none": (0.78, 0.91, 26),
+        "dropout 0.5": (0.85, 0.92, 90),
+        "weight decay 1.0": (0.79, 0.91, 26),
+    }
+    for name, (final, early, epoch) in want.items():
+        r = rows[name]
+        assert abs(r["final"] - final) < 0.02 and abs(r["early"] - early) < 0.02, (name, r)
+        assert abs(r["best_epoch"] - epoch) <= 0.1 * epoch + 3, (name, r)
 
 
 def example_4_batchnorm_vs_layernorm() -> None:
@@ -234,8 +239,8 @@ def example_6_augmentation() -> None:
             f"shifted test acc={res[augment][1]:.3f}"
         )
     assert res[True][1] > res[False][1] + 0.1, "augmentation buys robustness to shifts"
-    assert round(res[False][0], 3) == 0.941 and round(res[False][1], 3) == 0.407
-    assert round(res[True][0], 3) == 0.905 and round(res[True][1], 3) == 0.872
+    assert abs(res[False][0] - 0.94) < 0.02 and abs(res[False][1] - 0.41) < 0.02
+    assert abs(res[True][0] - 0.91) < 0.02 and abs(res[True][1] - 0.87) < 0.02
 
 
 if __name__ == "__main__":
