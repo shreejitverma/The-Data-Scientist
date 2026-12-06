@@ -149,7 +149,7 @@ def example_4_post_stratification() -> None:
     print(f"ex4 between-strata variance share={share:.3f} -> theory var ratio={1 - share:.3f}")
     print(f"ex4 simulated var ratio post/raw={ratio:.3f}")
     print(f"ex4 means raw={raw.mean():.3f} post-stratified={post.mean():.3f}")
-    assert round(share, 3) == 0.668
+    assert round(share, 3) == 0.668 and round(1 - share, 3) == 0.332
     assert abs(ratio - (1 - share)) < 0.03
     assert round(ratio, 3) == 0.334
     assert abs(post.mean() - tau) < 0.01

@@ -18,7 +18,7 @@ Variance reduction subtracts that predictable part, so the same experiment detec
 - CUPED adjusts each unit's outcome by a pre-experiment covariate: $Y^{cv} = Y - \theta(X - \bar X)$ with $\theta = \operatorname{Cov}(Y, X)/\operatorname{Var}(X)$.
 - The variance of the estimated effect falls by the factor $1 - \rho^2$, where $\rho$ is the correlation between the covariate and the outcome; at $\rho = 0.7$ that halves the required sample.
 - It stays unbiased because a pre-period covariate cannot be affected by the treatment, so it is balanced across arms in expectation.
-- CUPED is regression adjustment: OLS of $Y$ on the treatment indicator and the centered covariate gives the same estimate; Lin's interacted version is safe even with unequal arms.
+- CUPED is regression adjustment: OLS of $Y$ on the treatment indicator and the centered covariate gives nearly the same estimate; Lin's interacted version is safe even with unequal arms.
 - Post-stratification removes the between-strata share of variance; in our example strata explained 67 percent and the variance fell to a third.
 - Never adjust for anything measured after assignment: in our simulation it erased a true effect of 0.5 completely.
 
@@ -179,7 +179,7 @@ At $\rho = 0.7$, 5,000 users per arm and $\tau = 0.1$:
 ### Example 3: CUPED equals regression adjustment
 
 In one simulated experiment ($\rho = 0.7$), the raw difference is 0.107 with robust standard error about 0.0603.
-CUPED and OLS on the treatment and the centered covariate both give 0.069, with standard error about 0.0428; Lin's interacted regression gives the same.
+CUPED gives 0.069 and OLS on the treatment and the centered covariate gives about 0.069, with standard error about 0.0428; Lin's interacted regression also gives about 0.069.
 The standard error ratio $0.0428/0.0603 \approx 0.71$ is $\sqrt{1 - 0.7^2}$.
 The point estimate moved because this sample happened to put slightly heavier users in treatment; CUPED corrects for that chance imbalance, which is exactly where its precision comes from.
 
