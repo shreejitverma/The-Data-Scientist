@@ -177,7 +177,7 @@ def example_5_synthetic_data() -> None:
     rng = np.random.default_rng(4)
     n = 6000
     cov = np.array([[1.0, 0.7, 0.3], [0.7, 1.0, 0.4], [0.3, 0.4, 1.0]])
-    Z = rng.multivariate_normal(np.zeros(3), cov, n)
+    Z = rng.multivariate_normal(np.zeros(3), cov, n, method="cholesky")
     real = pd.DataFrame(
         {
             "age": np.round(40 + 12 * Z[:, 0]),
@@ -195,7 +195,9 @@ def example_5_synthetic_data() -> None:
 
     def gaussian_copula(df: pd.DataFrame, m: int) -> pd.DataFrame:
         z = stats.norm.ppf(df.rank().to_numpy() / (len(df) + 1))
-        z_new = rng.multivariate_normal(np.zeros(len(cols)), np.corrcoef(z, rowvar=False), m)
+        z_new = rng.multivariate_normal(
+            np.zeros(len(cols)), np.corrcoef(z, rowvar=False), m, method="cholesky"
+        )
         u_new = stats.norm.cdf(z_new)
         return pd.DataFrame(
             {c: np.quantile(df[c], u_new[:, i], method="inverted_cdf") for i, c in enumerate(cols)}
@@ -226,9 +228,9 @@ def example_5_synthetic_data() -> None:
             f"spearman(income, debt)={rho:.3f} median DCR={results[name][2]:.3f}"
         )
     r = {k: tuple(round(v, 3) for v in vals) for k, vals in results.items()}
-    assert r["real"][1:] == (0.391, 0.0) and r["marginals"][1:] == (0.024, 0.119)
-    assert abs(results["real"][0] - 0.76) < 0.01 and abs(results["marginals"][0] - 0.29) < 0.01
-    assert np.allclose(results["copula"], (0.76, 0.39, 0.10), rtol=0, atol=0.01)
+    assert r["real"][1:] == (0.385, 0.0) and r["marginals"][1:] == (-0.009, 0.13)
+    assert abs(results["real"][0] - 0.76) < 0.01 and abs(results["marginals"][0] - 0.63) < 0.01
+    assert np.allclose(results["copula"], (0.76, 0.38, 0.10), rtol=0, atol=0.01)
     assert abs(results["copula"][0] - results["real"][0]) < 0.005, "copula keeps the signal"
     assert abs(results["copula"][1] - results["real"][1]) < 0.005, "copula keeps the ranks"
 

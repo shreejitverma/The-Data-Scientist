@@ -87,24 +87,24 @@ The Tree-structured Parzen Estimator (TPE, Bergstra et al., 2011) instead models
 
 ```python
 import optuna  # not executed here: Optuna is not installed in this environment
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import cross_val_score
 
 
 def objective(trial):
     params = {
         "learning_rate": trial.suggest_float("learning_rate", 1e-3, 0.3, log=True),
-        "num_leaves": trial.suggest_int("num_leaves", 8, 256, log=True),
-        "min_child_samples": trial.suggest_int("min_child_samples", 5, 200, log=True),
-        "reg_lambda": trial.suggest_float("reg_lambda", 1e-8, 10.0, log=True),
+        "max_leaf_nodes": trial.suggest_int("max_leaf_nodes", 8, 256, log=True),
+        "min_samples_leaf": trial.suggest_int("min_samples_leaf", 5, 200, log=True),
+        "l2_regularization": trial.suggest_float("l2_regularization", 1e-8, 10.0, log=True),
     }
-    model = lgb.LGBMClassifier(n_estimators=2000, **params)
+    model = HistGradientBoostingClassifier(
+        max_iter=2000, early_stopping=True, validation_fraction=0.1, n_iter_no_change=50, **params
+    )
     return cross_val_score(model, X, y, cv=5, scoring="roc_auc").mean()
 
 
-study = optuna.create_study(
-    direction="maximize",
-    sampler=optuna.samplers.TPESampler(seed=0),
-    pruner=optuna.pruners.HyperbandPruner(),
-)
+study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=0))
 study.optimize(objective, n_trials=100)
 ```
 

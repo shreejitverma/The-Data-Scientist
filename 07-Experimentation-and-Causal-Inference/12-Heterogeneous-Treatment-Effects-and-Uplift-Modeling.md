@@ -130,7 +130,7 @@ The last step matters: a targeting policy is itself a treatment, and the clean w
 
 All numbers below are computed in [code/heterogeneous_treatment_effects_and_uplift_modeling.py](code/heterogeneous_treatment_effects_and_uplift_modeling.py).
 A coupon is tested on 30,000 randomized customers and evaluated on 30,000 more.
-Conversion depends on five features; the coupon's effect on the log-odds rises with one feature and is negative for many customers.
+Conversion depends on five features; the coupon's effect on the log-odds rises with two of them (smoothly with one, as a step with the other) and is negative for many customers.
 A conversion is worth 10 and a coupon costs 1, so a coupon pays when it raises the conversion probability by more than 0.1.
 
 ### Example 1: what the average hides
@@ -157,7 +157,7 @@ On the 30,000 holdout customers, compared with the true effects (the learners pa
 The X-learner is the most accurate and comes within 5 percent of the oracle's Qini.
 The T-learner is the noisiest, as expected from differencing two separately fitted models.
 The response model is partly correlated with uplift here, because customers with a higher baseline have more room on the probability scale, but it misses more than a third of the achievable Qini.
-The oracle's Qini curve peaks at 875 incremental conversions when 37 percent of customers are targeted, and the X-learner's at about 850 when about 45 percent are, against 119 when everyone is treated: beyond the peak, every extra coupon goes to customers it hurts.
+The oracle's Qini curve peaks at 875 incremental conversions when 37 percent of customers are targeted, and the X-learner's at about 850 when about 45 percent are, against 119 when everyone is treated: beyond the peak, extra coupons increasingly go to customers they hurt.
 
 ### Example 3: targeting policies
 

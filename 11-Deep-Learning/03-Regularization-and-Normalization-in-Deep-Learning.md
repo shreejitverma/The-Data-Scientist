@@ -211,9 +211,9 @@ Accuracies come from training, so they are quoted to two decimals and the best e
 
 On a $4 \times 3$ batch:
 
-- After batch norm the column (feature) means are 0 to $10^{-7}$, but the row means are not (for example $-0.55$ and $1.59$).
-- After layer norm the row means are 0 to $10^{-7}$.
-- Replacing the other three samples in the batch changes sample 0's batch-norm output by up to 2.18 and its layer-norm output by exactly 0.
+- After batch norm the column (feature) means are 0 to within $10^{-6}$, but the row means are not (for example $-0.55$ and $1.59$).
+- After layer norm the row means are 0 to within $10^{-6}$.
+- Replacing the other three samples in the batch changes sample 0's batch-norm output by up to about 2.18 and its layer-norm output by less than $10^{-6}$ (0 up to float rounding).
 - `BatchNorm1d` in training mode on a batch of one raises `Expected more than 1 value per channel when training`; in eval mode it uses the running statistics instead.
 
 ### Example 5: the label-smoothing optimum

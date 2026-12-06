@@ -227,7 +227,7 @@ With dropout 0.5, two forward passes of the same input in train mode give differ
 
 ### Example 7: save and reload
 
-The `state_dict` serializes to 39.8 KB, about the $9{,}610 \times 4$ bytes of float32 weights plus a small header.
+The `state_dict` serializes to the $9{,}610 \times 4$ bytes (37.5 KB) of float32 weights plus a header of under 4 KB.
 Loading it with `weights_only=True` into a freshly constructed `MLP` matches every key and reproduces the original outputs exactly.
 
 ### Example 8: reproducibility

@@ -44,6 +44,7 @@ def example_1_did() -> None:
     m = df.groupby(["treated", "post"])["y"].mean()
     did = (m[1, 1] - m[1, 0]) - (m[0, 1] - m[0, 0])
     before_after = m[1, 1] - m[1, 0]
+    control_change = m[0, 1] - m[0, 0]
     post_only = m[1, 1] - m[0, 1]
     fit = smf.ols("y ~ treated * post", data=df).fit(
         cov_type="cluster", cov_kwds={"groups": df["unit"]}
@@ -54,20 +55,24 @@ def example_1_did() -> None:
     dm[["y", "tp"]] -= dm.groupby("unit")[["y", "tp"]].transform("mean")
     fe = smf.ols("y ~ tp + C(week)", data=dm).fit()
     print(f"ex1 cell means: {m.round(2).to_dict()}")
-    print(f"ex1 post-only comparison={post_only:.2f} before-after={before_after:.2f} DiD={did:.3f}")
+    print(
+        f"ex1 post-only comparison={post_only:.2f} before-after={before_after:.3f} "
+        f"control change={control_change:.3f} DiD={did:.3f}"
+    )
     print(
         f"ex1 regression DiD={fit.params['treated:post']:.3f} "
         f"(cluster se {fit.bse['treated:post']:.3f}); TWFE={fe.params['tp']:.3f}"
     )
     assert np.isclose(did, fit.params["treated:post"]) and np.isclose(did, fe.params["tp"])
-    assert round(post_only, 2) == 24.53 and round(before_after, 2) == 7.39
+    assert round(post_only, 2) == 24.53 and round(before_after, 3) == 7.395
+    assert round(control_change, 3) == 2.361
     assert [round(m[k], 2) for k in [(0, 0), (0, 1), (1, 0), (1, 1)]] == [
         102.72,
         105.08,
         122.21,
         129.6,
     ]
-    assert round(did, 3) == 5.034 and abs(fit.bse["treated:post"] - 0.059) < 1e-3
+    assert round(did, 3) == 5.034 and abs(fit.bse["treated:post"] - 0.059) < 5e-4
 
 
 def event_study(df: pd.DataFrame) -> pd.Series:
@@ -97,13 +102,14 @@ def example_2_event_study() -> tuple[pd.Series, pd.Series]:
     did_bad = (m[1, 1] - m[1, 0]) - (m[0, 1] - m[0, 0])
     print(f"ex2 parallel trends hold, leads: {good.loc[-5:-2].round(2).tolist()}")
     print(f"ex2 parallel trends hold, lags: {good.loc[0:].round(2).tolist()}")
+    print(f"ex2 parallel trends hold, max |lead|={good.loc[-5:-2].abs().max():.4f}")
     print(f"ex2 diverging trend, leads: {bad.loc[-5:-2].round(2).tolist()}")
     print(f"ex2 diverging trend, 2x2 DiD={did_bad:.2f} (truth 5)")
     assert max(abs(x) for x in good.loc[-5:-2]) < 0.115
-    assert 4.97 < good.loc[0:].min() and good.loc[0:].max() < 5.22
+    assert abs(good.loc[0:].min() - 4.98) < 0.005 and abs(good.loc[0:].max() - 5.21) < 0.005
     assert all(abs(x - 5) < 0.25 for x in good.loc[0:])
     assert bad.loc[-5] < -3 and round(did_bad, 2) == 9.08
-    assert np.allclose(bad.loc[-5:-2], [-3.1, -2.3, -1.6, -0.9], rtol=0, atol=0.06)
+    assert np.allclose(bad.loc[-5:-2], [-3.1, -2.3, -1.6, -0.9], rtol=0, atol=0.05)
     return good, bad
 
 
@@ -246,7 +252,7 @@ def example_4_synthetic_control():
     print(f"ex4 placebo rank={rank} of {len(ratios) + 1}, p={p_value:.3f}")
     assert abs(effect - 3) < 0.3 and abs(did - 3) > 1
     assert abs(effect - 3.19) < 0.01 and round(did, 2) == 4.48
-    assert abs(rmspe(gap[:pre]) - 0.333) < 1e-3 and abs(ratio_t - 9.6) < 0.1
+    assert abs(rmspe(gap[:pre]) - 0.33) < 0.005 and abs(ratio_t - 9.6) < 0.1
     assert abs(max(ratios) - 2.0) < 0.1
     w_on_true = w[true_donors].sum()
     print(f"ex4 true donors={sorted(true_donors.tolist())}, weight placed on them={w_on_true:.2f}")

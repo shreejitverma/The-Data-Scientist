@@ -16,7 +16,7 @@ Survival analysis is the toolkit for time-to-event data where many events are st
 ## TL;DR
 
 - Censoring is the defining feature: for a still-active customer you know only that churn time exceeds the observed time.
-  Dropping them or treating them as churned biases everything (median 3.2 or 5.0 months instead of the true 8.9).
+  Dropping them or treating them as churned biases everything (median 3.23 or 4.95 months instead of the true 8.85).
 - The Kaplan-Meier estimator multiplies conditional survival probabilities at each event time, $\hat S(t) = \prod_{t_i \le t}(1 - d_i/n_i)$; it is ten lines of numpy and matches statsmodels exactly.
 - Compare groups with the log-rank test, and summarize with survival at a horizon, the median, or the restricted mean survival time (RMST), which is "expected subscribed months in the first 18".
 - The Cox model estimates hazard ratios without specifying the baseline hazard; here it recovers the true 0.6 for annual plans (0.593, CI 0.533 to 0.660).

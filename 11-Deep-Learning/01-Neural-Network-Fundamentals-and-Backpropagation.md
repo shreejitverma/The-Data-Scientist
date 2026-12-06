@@ -11,7 +11,7 @@ sources: [Goodfellow Bengio and Courville - Deep Learning (MIT Press 2016) ch 6,
 # Neural Network Fundamentals and Backpropagation
 
 A neural network is a stack of linear maps with nonlinearities in between, trained by gradient descent.
-Backpropagation is the bookkeeping that makes the gradient of millions of parameters cost about as much as one extra forward pass.
+Backpropagation is the bookkeeping that makes the gradient of millions of parameters cost about two extra forward passes.
 
 ## TL;DR
 
@@ -19,7 +19,7 @@ Backpropagation is the bookkeeping that makes the gradient of millions of parame
 - An MLP computes $a_l = \phi(a_{l-1} W_l + b_l)$ layer by layer; without the nonlinearity $\phi$ the whole stack collapses into one linear map.
 - Backpropagation is reverse-mode automatic differentiation: one backward sweep gives every gradient, with $\partial L/\partial W_l = a_{l-1}^\top \delta_l$ and $\delta_{l-1} = (\delta_l W_l^\top) \odot \phi'(z_{l-1})$.
 - Universal approximation says one wide hidden layer can approximate any continuous function; it says nothing about how many units, how much data, or whether gradient descent finds the weights.
-- Always check a hand-written gradient against finite differences or autograd before trusting it: in the example, numpy backprop matches torch autograd to $10^{-16}$.
+- Always check a hand-written gradient against finite differences or autograd before trusting it: in the example, numpy backprop matches torch autograd to within $10^{-15}$.
 
 ## Learning objectives
 
@@ -186,7 +186,8 @@ The code builds the width-$k$ network from the formula above, checks it equals `
 | 16 | 0.0188 | 0.0193 |
 | 64 | 0.0012 | 0.0012 |
 
-Quadrupling the width cuts the error about sixteenfold, as the $h^2$ bound predicts.
+From width 16 to 64, quadrupling the width cuts the error about sixteenfold, as the $h^2$ bound predicts.
+From width 4 to 16 it cuts the error only about elevenfold, because with four knots the interpolant is too coarse for the asymptotic bound to be tight.
 
 ### Example 4: gradient check against torch autograd and finite differences
 

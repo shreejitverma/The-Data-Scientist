@@ -145,7 +145,7 @@ UCB1 is the weakest adaptive policy here because its Hoeffding bonus is sized fo
 Under Thompson sampling the three arms are played 594, 1,234 and 8,172 times on average.
 Averaged over the 500 simulations, the sample means are off by $-0.0110$, $-0.0079$ and $-0.0004$ from the true rates.
 The worst arm's estimate is 1.1 points too low, an 11 percent relative error, while the same estimates under uniform allocation are unbiased to within 0.0003.
-The worst arm's estimate also has a median standard error of 0.0137, so even an unbiased estimate would barely separate it from the second arm.
+The worst arm's estimate also has a median standard error of 0.0137, more than its 1-point gap to the second arm, so even an unbiased estimate could not separate the two.
 
 ### Example 3: when the world changes
 

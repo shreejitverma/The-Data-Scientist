@@ -149,20 +149,20 @@ Treated stores are larger (by about 20), both regions share seasonality, and the
 
 | | Pre (weeks 0-4) | Post (weeks 5-9) | Change |
 | :--- | :--- | :--- | :--- |
-| Control | 102.72 | 105.08 | 2.36 |
-| Treated | 122.21 | 129.60 | 7.39 |
+| Control | 102.72 | 105.08 | 2.361 |
+| Treated | 122.21 | 129.60 | 7.395 |
 
 - Comparing regions after the policy gives 24.53: mostly the size gap.
-- Comparing the treated region before and after gives 7.39: the effect plus seasonality.
-- DiD gives $7.39 - 2.36 = 5.034$, with a store-clustered standard error of 0.059.
+- Comparing the treated region before and after gives 7.395: the effect plus seasonality.
+- DiD gives $7.395 - 2.361 = 5.034$, with a store-clustered standard error of about 0.059.
 - The regression with an interaction and the two-way fixed effects regression give the identical 5.034.
 
 ### Example 2: an event study, with and without parallel trends
 
 On the same design with fresh noise, the event study relative to week 4:
 
-- **Parallel trends hold**: the four leads are all within 0.11 of zero, and the five lags lie between 4.98 and 5.21.
-- **Treated stores were already growing 0.8 per week faster**: the leads are $-3.1$, $-2.3$, $-1.6$ and $-0.9$, a straight line into the treatment date.
+- **Parallel trends hold**: the four leads are all within 0.115 of zero, and the five lags lie between about 4.98 and 5.21.
+- **Treated stores were already growing 0.8 per week faster**: the leads are about $-3.1$, $-2.3$, $-1.6$ and $-0.9$, a straight line into the treatment date.
   The 2x2 DiD on these data reports 9.08 for a true effect of 5, because it attributes five weeks of differential growth to the policy.
 
 ![Event study leads and lags under parallel and diverging trends, and a synthetic control fit](assets/event-study-and-synthetic-control.png)
@@ -187,7 +187,7 @@ The bias does not shrink with more data: it comes from the late cohort being com
 One treated region and 20 donor regions are observed for 30 weeks before and 10 after a change with true effect 3.
 Regions follow a common nonlinear trend with region-specific loadings, and the treated region trends like the three steepest donors, so it does not move like the average donor.
 
-- Weights fit on the pre-period put about 0.70 of the total weight on the three donors that actually generated the treated region, and the pre-period RMSPE is 0.333.
+- Weights fit on the pre-period put about 0.70 of the total weight on the three donors that actually generated the treated region, and the pre-period RMSPE is about 0.33.
 - The average post-period gap is about 3.19, against the true 3.
 - DiD against the average donor gives 4.48, because the treated region trends more steeply than the average.
 - Placebo test: the treated region's post-to-pre RMSPE ratio is about 9.6, against at most about 2.0 for any donor; it ranks first of 21, a permutation p-value of $1/21 = 0.048$.

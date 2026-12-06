@@ -129,6 +129,10 @@ def example_4_regularization() -> None:
         nz = int(np.sum(m[-1].coef_ != 0))
         out[name] = (log_loss(y_te, p), roc_auc_score(y_te, p), nz)
         print(f"ex4 {name:6s} test log loss={out[name][0]:.3f} auc={out[name][1]:.3f} nonzero={nz}")
+    l1_coef = models["l1_cv"][-1].coef_[0]
+    signal_kept = int(np.sum(l1_coef[:5] != 0))
+    noise_dropped = int(np.sum(l1_coef[5:] == 0))
+    print(f"ex4 L1 keeps {signal_kept} of 5 signal features and drops {noise_dropped} of 95 noise")
     base = log_loss(y_te, np.full(len(y_te), y.mean()))
     print(f"ex4 base-rate forecast test log loss={base:.3f}")
     assert round(base, 3) == 0.684
@@ -136,6 +140,7 @@ def example_4_regularization() -> None:
     assert abs(out["l2_cv"][0] - 0.607) < 0.005 and abs(out["l2_cv"][1] - 0.732) < 0.005
     assert abs(out["l1_cv"][0] - 0.514) < 0.005 and abs(out["l1_cv"][1] - 0.839) < 0.005
     assert out["none"][2] == 100 and out["l2_cv"][2] == 100 and out["l1_cv"][2] == 21
+    assert signal_kept == 5 and noise_dropped == 79
 
 
 def example_5_softmax() -> None:

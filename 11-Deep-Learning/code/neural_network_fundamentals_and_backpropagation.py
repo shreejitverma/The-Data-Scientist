@@ -57,8 +57,8 @@ def example_1_xor() -> None:
     print(f"ex1 perceptron AND acc={acc_and:.2f} (last update epoch {last_and})")
     print(f"ex1 perceptron XOR acc={acc_xor:.2f} (still updating at epoch {last_xor})")
     print(f"ex1 best linear rule on XOR acc={best_linear:.2f}; MLP outputs={out.tolist()}")
-    assert acc_and == 1.0 and last_and < 10
-    assert last_xor == 99, "perceptron never converges on XOR"
+    assert acc_and == 1.0 and last_and == 4
+    assert acc_xor == 0.5 and last_xor == 99, "perceptron never converges on XOR"
     assert best_linear == 0.75
     assert out.tolist() == [0.0, 1.0, 1.0, 0.0]
 
@@ -84,8 +84,8 @@ def example_2_activation_derivatives() -> None:
     exp_overflow_32 = np.log(np.finfo(np.float32).max)
     print(f"ex2 GELU min={gelu_min:.3f} max slope={gelu_max_slope:.3f}")
     print(f"ex2 exp overflows above z={exp_overflow_64:.1f} (float64), {exp_overflow_32:.1f} (f32)")
-    assert round(gelu_min, 2) == -0.17 and round(gelu_max_slope, 2) == 1.13
-    assert int(exp_overflow_64) == 709 and int(exp_overflow_32) == 88
+    assert round(gelu_min, 3) == -0.170 and round(gelu_max_slope, 3) == 1.129
+    assert round(exp_overflow_64, 1) == 709.8 and round(exp_overflow_32, 1) == 88.7
 
 
 def example_3_relu_net_is_piecewise_linear() -> None:
@@ -109,10 +109,14 @@ def example_3_relu_net_is_piecewise_linear() -> None:
         rows.append((k, err, h**2 / 8))
         print(f"ex3 width={k:3d} max |net - sin|={err:.4f} bound h^2/8={h**2 / 8:.4f}")
     errs = [r[1] for r in rows]
+    ratios = [errs[0] / errs[1], errs[1] / errs[2]]
+    print(f"ex3 error ratio width 4->16={ratios[0]:.1f}, 16->64={ratios[1]:.1f}")
     assert errs[0] > errs[1] > errs[2]
     assert all(r[1] <= r[2] + 1e-12 for r in rows)
     assert round(errs[0], 4) == 0.2105 and round(errs[1], 4) == 0.0188
     assert round(errs[2], 4) == 0.0012
+    assert [round(r[2], 4) for r in rows] == [0.3084, 0.0193, 0.0012]
+    assert round(ratios[0]) == 11 and round(ratios[1]) == 16
 
 
 def init_params(sizes: list[int], seed: int = 0) -> list[tuple[np.ndarray, np.ndarray]]:

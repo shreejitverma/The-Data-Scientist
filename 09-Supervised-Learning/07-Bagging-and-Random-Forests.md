@@ -135,14 +135,14 @@ At 200 fixed test points, measure $\sigma^2$ (variance of one tree's prediction 
 
 | Ensemble | Single-tree $\sigma^2$ | $\rho$ | Formula $\rho\sigma^2 + (1-\rho)\sigma^2/50$ | Measured ensemble variance | MSE of one tree | MSE of ensemble |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bagging | 9.3 | 0.09 | 1.03 | 1.16 | 13.3 | 5.0 |
-| Forest, $m = 0.33p$ | 14.3 | 0.04 | 0.80 | 0.80 | 19.3 | 5.6 |
+| Bagging | about 9.3 | about 0.09 | about 1.0 | about 1.2 | about 13 | about 5.0 |
+| Forest, $m = 0.33p$ | about 14.3 | about 0.04 | about 0.8 | about 0.8 | about 19 | about 5.6 |
 
 What the table shows:
 
-- The formula predicts the measured variance closely (within about 12 percent for bagging, almost exactly for the forest).
+- The formula predicts the measured variance closely (within 15 percent for bagging, within 5 percent for the forest).
 - Averaging cuts the variance by a factor of about 8 for bagging and about 18 for the forest.
-- Random feature subsets halved $\rho$, but made each tree much weaker ($\sigma^2$ and error up), so on this problem, where half the features are noise, the forest's lower variance did not pay for its extra bias: 5.6 against 5.0.
+- Random feature subsets halved $\rho$, but made each tree much weaker ($\sigma^2$ and error up), so on this problem, where half the features are noise, the forest's lower variance did not pay for its extra bias: about 5.6 against about 5.0.
 
 Decorrelation is a trade, not a free lunch, which is why `max_features` must be tuned.
 
@@ -151,10 +151,10 @@ Decorrelation is a trade, not a free lunch, which is why `max_features` must be 
 A 20-feature classification problem with 2,100 training and 900 test rows and 5 percent label noise; 300-tree forest:
 
 - OOB accuracy about 0.89.
-- 5-fold CV accuracy about 0.89 (fold standard deviation about 0.014), which cost five extra fits.
+- 5-fold CV accuracy about 0.89 (fold standard deviation about 0.01), which cost five extra fits.
 - Held-out test accuracy about 0.88.
 
-All three agree to within about one fold standard deviation; with independent rows the OOB estimate is a free substitute for CV.
+All three agree to within 0.02, about the size of the fold-to-fold spread; with independent rows the OOB estimate is a free substitute for CV.
 
 ### Example 3: more trees never hurt
 

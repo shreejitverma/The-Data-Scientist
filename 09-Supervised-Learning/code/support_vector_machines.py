@@ -96,6 +96,7 @@ def example_5_gamma() -> None:
     assert np.allclose(train, [0.843, 0.883, 0.937, 0.940, 0.990], rtol=0, atol=0.01)
     assert np.allclose(test, [0.827, 0.850, 0.880, 0.883, 0.857], rtol=0, atol=0.01)
     assert np.allclose(svs, [198, 125, 79, 126, 256], rtol=0, atol=3)
+    assert np.argmin(svs) == 2 and np.argmax(test) in (2, 3) and abs(test[2] - test[3]) < 0.01
 
 
 def example_6_svr_epsilon() -> None:

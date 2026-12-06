@@ -69,7 +69,7 @@ def example_2_prior_sensitivity(seed: int = 1, draws: int = 200_000) -> None:
 
 
 def example_3_grid_normal(seed: int = 2) -> None:
-    """Twelve latency measurements: joint grid posterior for mean and SD, flat priors."""
+    """Twelve latency measurements: joint grid posterior for mean and SD, prior 1/sigma."""
     rng = np.random.default_rng(seed)
     x = rng.normal(250, 30, 12)
     mu = np.linspace(180, 320, 701)

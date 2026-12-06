@@ -149,7 +149,11 @@ def example_3_search_over_pipeline() -> None:
     best_c = search.best_params_["model__C"]
     print(f"ex3 churn rate={y.mean():.3f} best C={best_c} CV ROC AUC={search.best_score_:.3f}")
     print(f"ex3 best clip step={search.best_params_['pre__num__clip']}")
-    print(f"ex3 candidates={len(search.cv_results_['params'])} fits={5 * 6}")
+    params = search.cv_results_["params"]
+    n_fits = cv.get_n_splits() * len(params)
+    clip_fits = cv.get_n_splits() * sum(isinstance(p["pre__num__clip"], Winsorizer) for p in params)
+    print(f"ex3 candidates={len(params)} fits={n_fits} fits that refit the clipper={clip_fits}")
+    assert len(params) == 6 and n_fits == 30 and clip_fits == 15
     assert f"{y.mean():.3f}" == "0.209"
     scores = search.cv_results_["mean_test_score"]
     assert abs(search.best_score_ - 0.75) < 0.01 and scores.max() - scores.min() < 0.005

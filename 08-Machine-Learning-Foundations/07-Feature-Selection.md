@@ -156,14 +156,14 @@ With 6 slots and only 4 usable features, each fills the last two with noise.
 
 ### Example 4: stability selection
 
-L1 logistic regression refit on 100 random half-samples:
+L1 logistic regression refit on 100 random half-samples, with selection frequencies rounded to one decimal because solver details move them by a few hundredths:
 
 | Feature | $x_0$ | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ (proxy) | Most frequent noise feature |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Selection frequency | 0.99 | 1.00 | 1.00 | 0.99 | 0.00 | 0.18 | 0.09 |
+| Selection frequency (about) | 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 0.2 | 0.1 |
 
 At a threshold of 0.8 the stable set is exactly $\{x_0, x_1, x_2, x_3\}$.
-The two noise features a single L1 fit kept in Example 3 are selected in at most about 9 percent of half-samples, so stability selection removes them.
+The two noise features a single L1 fit kept in Example 3 are selected in at most about 10 percent of half-samples, so stability selection removes them.
 
 ### Example 5: selection inside CV
 

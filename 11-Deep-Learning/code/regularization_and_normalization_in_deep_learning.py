@@ -157,6 +157,8 @@ def example_4_batchnorm_vs_layernorm() -> None:
     print(f"ex4 LN row means={yl.mean(1).abs().max():.1e}")
     assert yb.mean(0).abs().max() < 1e-6 and yl.mean(1).abs().max() < 1e-6
     assert yb.mean(1).abs().max() > 0.1, "BN does not center each sample"
+    row_means = torch.tensor([-0.550, 1.592, -0.640, -0.402])
+    assert torch.allclose(yb.mean(1), row_means, atol=1e-3)
 
     # BN output for a sample depends on its batch-mates; LN does not.
     other_batch = torch.cat(
@@ -165,7 +167,7 @@ def example_4_batchnorm_vs_layernorm() -> None:
     bn_shift = (bn(other_batch)[0] - yb[0]).abs().max().item()
     ln_shift = (ln(other_batch)[0] - yl[0]).abs().max().item()
     print(f"ex4 change in sample 0 when batch-mates change: BN={bn_shift:.3f} LN={ln_shift:.1e}")
-    assert bn_shift > 0.1 and ln_shift < 1e-6
+    assert abs(bn_shift - 2.178) < 1e-3 and ln_shift < 1e-6
 
     try:
         bn(x[:1])
@@ -201,9 +203,9 @@ def example_5_label_smoothing() -> None:
     print(f"ex5 optimal logit gap={gap:.3f} (grid search {best_gap:.2f}), min loss={entropy:.3f}")
     print(f"ex5 loss at gap 15 (overconfident)={loss_at(15):.3f}")
     assert round(on, 2) == 0.91 and round(off, 2) == 0.01
-    assert round(gap, 2) == 4.51 and abs(best_gap - gap) < 0.01
+    assert round(gap, 3) == 4.511 and abs(best_gap - gap) < 0.01
     assert abs(loss_at(gap) - entropy) < 1e-6 and round(entropy, 3) == 0.500
-    assert loss_at(15) > 1.0
+    assert abs(loss_at(15) - 1.350) < 1e-4
 
 
 def shift(X: torch.Tensor, g: torch.Generator) -> torch.Tensor:

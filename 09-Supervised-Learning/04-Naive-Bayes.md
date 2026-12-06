@@ -159,7 +159,7 @@ So $P(\text{spam} \mid \text{doc}) = 9/15 = 0.600$, matching `MultinomialNB(alph
 
 Without smoothing, "meeting" has zero probability under spam and "win" has zero probability under ham, so both class scores are exactly zero and the posterior is $0/0$.
 With $\alpha = 10^{-10}$ scikit-learn returns 0.667.
-Each class has exactly one zero-count word, so the two near-zero factors cancel and the answer comes from the remaining counts alone: $2 \cdot 2 = 4$ for spam ("win", "now") against $2 \cdot 1 = 2$ for ham ("meeting", "now"), and $4/6 = 0.667$.
+Each class has exactly one zero-count word, so the two near-zero factors cancel; because both classes also have three documents and nine tokens, the priors and the per-class denominators cancel too, and the answer comes from the remaining counts alone: $2 \cdot 2 = 4$ for spam ("win", "now") against $2 \cdot 1 = 2$ for ham ("meeting", "now"), and $4/6 = 0.667$.
 The result rests on a tie in zero counts: one more unseen query word in either class would push that class's score far below the other's, whatever the rest of the document said.
 
 ### Example 2: correlated features inflate confidence

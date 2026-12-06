@@ -93,7 +93,7 @@ def example_3_classification_baselines() -> None:
         print(f"ex3 {name:14s} accuracy={acc:.3f} log_loss={ll:.3f} roc_auc={auc:.3f}")
     assert round(y_te.mean(), 3) == 0.629
     assert round(out["most_frequent"][0], 3) == 0.629
-    assert round(out["most_frequent"][1], 1) == 13.4  # hard 0/1 probabilities, clipped
+    assert round(out["most_frequent"][1], 3) == 13.359  # hard 0/1 probabilities, clipped
     assert round(out["prior"][1], 3) == 0.659  # close to the entropy of the base rate
     assert out["most_frequent"][2] == 0.5 and out["prior"][2] == 0.5
     assert abs(out["logistic"][0] - 0.96) < 0.01 and abs(out["logistic"][2] - 0.99) < 0.01

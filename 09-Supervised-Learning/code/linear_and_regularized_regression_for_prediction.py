@@ -192,12 +192,15 @@ def example_4_lasso_instability(n_boot: int = 200) -> None:
     frac_one = lasso_only_one / n_boot
     frac_enet = enet_both / n_boot
     sd_c1 = float(np.std(lasso_c1))
+    mean_c1 = float(np.mean(lasso_c1))
     print(f"ex4 corr(x1,x2)={corr:.3f} lasso keeps exactly one in {frac_one:.0%} of bootstraps")
-    print(f"ex4 elastic net keeps both in {frac_enet:.0%}; lasso coef on x1 sd={sd_c1:.2f}")
+    print(f"ex4 elastic net keeps both in {frac_enet:.0%}")
+    print(f"ex4 lasso coef on x1 mean={mean_c1:.2f} sd={sd_c1:.2f}")
     assert abs(corr - 0.995) < 0.001
     assert abs(frac_one - 0.34) < 0.03
     assert frac_enet == 1.0
     assert abs(sd_c1 - 0.65) < 0.02
+    assert abs(mean_c1 - 0.8) < 0.03 and sd_c1 > 0.75 * mean_c1
 
 
 def figure(out: Path) -> None:

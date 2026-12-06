@@ -36,15 +36,15 @@ def example_2_fisher_z(seed: int = 1) -> None:
     """95% CI for a correlation of about 0.3 with n = 100."""
     rng = np.random.default_rng(seed)
     cov = [[1, 0.3], [0.3, 1]]
-    x, y = rng.multivariate_normal([0, 0], cov, size=100).T
+    x, y = rng.multivariate_normal([0, 0], cov, size=100, method="cholesky").T
     res = stats.pearsonr(x, y)
     ci = res.confidence_interval(0.95)
     z = np.arctanh(res.statistic)
     lo, hi = np.tanh(z - 1.96 / np.sqrt(97)), np.tanh(z + 1.96 / np.sqrt(97))
     print(f"ex2 r={res.statistic:.3f} p={res.pvalue:.4f} CI [{ci.low:.3f}, {ci.high:.3f}]")
     assert np.isclose(ci.low, lo, atol=1e-3) and np.isclose(ci.high, hi, atol=1e-3)
-    assert round(res.statistic, 3) == 0.341 and round(res.pvalue, 4) == 0.0005
-    assert round(ci.low, 3) == 0.155 and round(ci.high, 3) == 0.504
+    assert round(res.statistic, 3) == 0.197 and round(res.pvalue, 4) == 0.0490
+    assert round(ci.low, 3) == 0.001 and round(ci.high, 3) == 0.379
 
 
 def example_3_point_biserial(seed: int = 2) -> None:
@@ -141,12 +141,12 @@ def example_7_restriction_of_range(seed: int = 5) -> None:
     """Admission test score versus first-year grade, in all applicants and in the admitted."""
     rng = np.random.default_rng(seed)
     cov = [[1, 0.6], [0.6, 1]]
-    test, grade = rng.multivariate_normal([0, 0], cov, size=20_000).T
+    test, grade = rng.multivariate_normal([0, 0], cov, size=20_000, method="cholesky").T
     admitted = test > np.quantile(test, 0.8)
     r_all = stats.pearsonr(test, grade).statistic
     r_adm = stats.pearsonr(test[admitted], grade[admitted]).statistic
     print(f"ex7 r all applicants={r_all:.3f} admitted top 20%={r_adm:.3f}")
-    assert round(r_all, 3) == 0.598 and round(r_adm, 3) == 0.338
+    assert round(r_all, 3) == 0.596 and round(r_adm, 3) == 0.323
 
 
 def example_8_spurious_max(seed: int = 6, n: int = 50, features: int = 200) -> None:

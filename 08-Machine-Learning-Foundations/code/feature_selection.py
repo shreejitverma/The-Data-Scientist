@@ -96,7 +96,7 @@ def example_2_wrappers() -> dict:
 def example_3_embedded() -> dict:
     X, y = data()
     Xs = StandardScaler().fit_transform(X)
-    l1 = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=0.05).fit(Xs, y)
+    l1 = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=0.05, random_state=0).fit(Xs, y)
     nz = np.flatnonzero(l1.coef_[0])
     rf = RandomForestClassifier(n_estimators=200, random_state=0, n_jobs=1).fit(X, y)
     rf_top = np.argsort(-rf.feature_importances_)[:6]
@@ -114,7 +114,11 @@ def example_4_stability_selection() -> dict:
     for _ in range(100):
         idx = rng.choice(len(X), len(X) // 2, replace=False)
         Xs = StandardScaler().fit_transform(X[idx])
-        coef = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=0.05).fit(Xs, y[idx]).coef_
+        coef = (
+            LogisticRegression(l1_ratio=1.0, solver="liblinear", C=0.05, random_state=0)
+            .fit(Xs, y[idx])
+            .coef_
+        )
         counts += coef[0] != 0
     freq = counts / 100
     stable = np.flatnonzero(freq >= 0.8).tolist()

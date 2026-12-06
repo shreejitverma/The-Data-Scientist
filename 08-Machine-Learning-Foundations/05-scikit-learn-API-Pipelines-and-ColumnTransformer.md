@@ -179,7 +179,7 @@ The preprocessing in the diagram produces 10 columns: `num__tenure_months`, `num
 
 A grid over two clipping choices (`"passthrough"` or the `Winsorizer`) and three values of $C$ gives 6 candidates and 30 fits with 5-fold stratified CV.
 All six score a cross-validated ROC AUC of about 0.75, within 0.005 of each other, so on this data the choice of clipping and $C$ is within noise; the search still reports a winner, and the simplest candidate in that band is the sensible pick.
-Every one of the 30 fits refit the imputer, clipper, scaler and encoder on its own training folds.
+Every one of the 30 fits refits the imputer, scaler and encoder on its own training folds, and the 15 fits with the `Winsorizer` also refit the clipper; the other 15 pass the columns through unclipped.
 
 ### Example 4: caching and persistence
 

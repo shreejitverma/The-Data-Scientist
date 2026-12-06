@@ -211,7 +211,7 @@ Five features carry signal and 95 are noise; the test set has 20,000 rows.
 
 The unpenalized model's log loss is worse than the 0.684 of always predicting the training base rate: it fits noise and is confidently wrong.
 L2 fixes the confidence but still spreads weight over 95 useless features.
-L1 drops 79 of them and gets both the best ranking and the best probabilities.
+L1 keeps all 5 signal features, drops 79 of the 95 noise features, and gets both the best ranking and the best probabilities.
 
 ### Example 5: softmax on the wine data
 

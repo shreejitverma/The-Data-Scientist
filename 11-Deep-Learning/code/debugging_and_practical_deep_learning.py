@@ -167,13 +167,13 @@ def example_7_random_labels() -> None:
     X_tr, X_te, y_tr, y_te = digits()
     g = torch.Generator().manual_seed(0)
     y_rand = y_tr[torch.randperm(len(y_tr), generator=g)]
-    model = nn.Sequential(nn.Linear(64, 512), nn.ReLU(), nn.Linear(512, 10))
     torch.manual_seed(0)
+    model = nn.Sequential(nn.Linear(64, 512), nn.ReLU(), nn.Linear(512, 10))
     train_steps(model, X_tr, y_rand, steps=3000, lr=3e-3)
     tr, te = acc(model, X_tr, y_rand), acc(model, X_te, y_te)
     print(f"ex7 shuffled labels: train acc={tr:.3f} test acc={te:.3f} (chance 0.100)")
     assert tr > 0.99 and te < 0.15
-    assert abs(te - 0.13) < 0.02, "test accuracy 0.128 on macOS, 0.130 on Linux"
+    assert abs(te - 0.12) < 0.02
 
 
 def example_8_seed_variance() -> None:

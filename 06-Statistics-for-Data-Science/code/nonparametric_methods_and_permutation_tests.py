@@ -113,6 +113,16 @@ def example_5_bootstrap_cis(seed: int = 5) -> None:
     expected = {"percentile": (189.8, 266.0), "basic": (202.8, 279.0), "BCa": (194.1, 267.5)}
     for method, (lo, hi) in expected.items():
         assert (round(out[method][0], 1), round(out[method][1], 1)) == (lo, hi), method
+    lows, highs = [lo for lo, _ in out.values()], [hi for _, hi in out.values()]
+    spread_lo, spread_hi = max(lows) - min(lows), max(highs) - min(highs)
+    below = 1 - out["percentile"][0] / p90(lat)
+    above = out["percentile"][1] / p90(lat) - 1
+    print(
+        f"ex5 ends differ by {spread_lo:.1f} (low) and {spread_hi:.1f} (high) ms; "
+        f"percentile CI is {below:.1%} below to {above:.1%} above the observed p90"
+    )
+    assert round(spread_lo) == 13 and round(spread_hi) == 13
+    assert round(below, 3) == 0.190 and round(above, 3) == 0.135
 
 
 def example_6_coverage(seed: int = 7, reps: int = 1_000, n: int = 30) -> None:
@@ -135,6 +145,10 @@ def example_6_coverage(seed: int = 7, reps: int = 1_000, n: int = 30) -> None:
         f"BCa={cov['BCa']:.3f}"
     )
     assert np.allclose([cov["t"], cov["percentile"], cov["BCa"]], [0.905, 0.901, 0.909], atol=6e-4)
+    shortfall = sorted(round(100 * (0.95 - c), 1) for c in cov.values())
+    mc_se = [np.sqrt(c * (1 - c) / reps) for c in cov.values()]
+    print(f"ex6 shortfall {shortfall[0]}-{shortfall[-1]} points, Monte Carlo SE {max(mc_se):.4f}")
+    assert shortfall == [4.1, 4.5, 4.9] and all(round(se, 3) == 0.009 for se in mc_se)
 
 
 def example_7_cluster_bootstrap(seed: int = 8, B: int = 2_000) -> None:

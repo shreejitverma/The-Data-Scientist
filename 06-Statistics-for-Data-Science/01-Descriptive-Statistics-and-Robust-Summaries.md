@@ -54,7 +54,7 @@ s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)^2}.
 $$
 
 numpy's `std` defaults to `ddof=0` (divide by $n$) while pandas' `.std()` defaults to `ddof=1`, so the two disagree on the same column unless you pass `ddof` explicitly.
-For $n$ in the thousands the difference is negligible; for $n = 10$ it is 5 percent.
+For $n$ in the thousands the difference is negligible; for $n = 10$ the sample formula is $\sqrt{10/9} - 1 = 5.4$ percent larger.
 
 > [!warning] numpy and pandas disagree by default
 > `np.std(x)` is the population formula, `pd.Series(x).std()` is the sample formula.

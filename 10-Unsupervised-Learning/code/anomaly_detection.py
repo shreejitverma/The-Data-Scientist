@@ -128,7 +128,7 @@ def example_3_local_outliers() -> None:
 def example_4_masking() -> None:
     """15 percent of points form a tight clump off the main correlated cloud."""
     rng = np.random.default_rng(0)
-    inliers = rng.multivariate_normal([0, 0], [[1, 0.8], [0.8, 1]], 850)
+    inliers = rng.multivariate_normal([0, 0], [[1, 0.8], [0.8, 1]], 850, method="cholesky")
     clump = rng.normal([2.5, -2.5], 0.3, (150, 2))
     X = np.r_[inliers, clump]
     y = np.r_[np.zeros(850), np.ones(150)]
@@ -141,7 +141,7 @@ def example_4_masking() -> None:
     print(f"ex4 inliers flagged: classical {fp_c:.1%}, MCD {fp_r:.1%}")
     # Counts of points past a cut from a randomized robust fit: allow a few points of slack.
     assert abs(flag_c - 0.01) < 0.02 and flag_r == 1.0
-    assert abs(fp_c - 0.012) < 0.006 and abs(fp_r - 0.016) < 0.006
+    assert abs(fp_c - 0.016) < 0.006 and abs(fp_r - 0.016) < 0.006
 
 
 def example_5_few_labels() -> None:

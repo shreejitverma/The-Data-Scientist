@@ -175,7 +175,7 @@ Dropping it recovers them almost perfectly: in clustering, feature choice is the
 On the four-blob data from the overview note, inertia for $k = 1, \dots, 8$ is about 44,500, 18,400, 5,240, 1,130, 1,020, 920, 810 and 730.
 The drop from 3 to 4 clusters is large and from 4 to 5 tiny, so the elbow is clear at 4; on real data it rarely is.
 
-On 200,000 points in 10 dimensions with 8 clusters, mini-batch k-means (batches of 2,048) ends within 0.01 percent of full k-means inertia with an identical partition (ARI 1.000).
+On 200,000 points in 10 dimensions with 8 clusters, mini-batch k-means (batches of 2,048) ends within 0.01 percent of full k-means inertia with an essentially identical partition (ARI above 0.9995).
 Each mini-batch step costs $O(bkd)$ for batch size $b$ instead of $O(nkd)$, which is what makes it the tool for data that does not fit comfortably in memory.
 
 ### Example 5: one outlier versus k-medoids

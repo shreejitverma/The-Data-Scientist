@@ -215,11 +215,11 @@ A 6,000-row credit table (age, income, debt, default) is split in half; two gene
 
 | Training data | TSTR AUC on real test | Spearman(income, debt) | Median distance to closest real record |
 | :--- | ---: | ---: | ---: |
-| Real (TRTR) | about 0.76 | 0.391 | 0 |
-| Independent marginals | about 0.29 | 0.024 | 0.119 |
-| Gaussian copula | about 0.76 | about 0.39 | about 0.10 |
+| Real (TRTR) | about 0.76 | 0.385 | 0 |
+| Independent marginals | about 0.63 | -0.009 | 0.130 |
+| Gaussian copula | about 0.76 | about 0.38 | about 0.10 |
 
-Marginals look right column by column but break every relationship: the model trained on them learned noise, and its AUC below 0.5 only means the noise pointed the wrong way.
+Marginals look right column by column but break every relationship: the model trained on them learned noise, so its AUC (about 0.63 here) only reflects which way the noise happened to point, and another seed can put it on either side of 0.5.
 The copula keeps the rank correlations and the full predictive value while producing new rows; it is still not formally private, because it releases the empirical marginals and correlation matrix exactly.
 
 ## Pitfalls

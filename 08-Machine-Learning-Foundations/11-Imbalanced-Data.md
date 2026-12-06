@@ -169,7 +169,7 @@ What the table shows:
 - **Tuned thresholds bring everything back together.**
   With their own validation-tuned thresholds (between 0.8 and 0.9), the rebalanced models score test F1 of about 0.32, within noise of the tuned baseline.
 - **Calibration is destroyed.**
-  The true positive rate is 3 percent, but the rebalanced models predict an average of 30 to 32 percent, and their Brier score is about 0.15 against the baseline's 0.025.
+  The base rate of positives is about 3 percent, but the rebalanced models predict an average of 30 to 32 percent, and their Brier score is about 0.15 against the baseline's 0.025.
 
 ### Example 3: repairing undersampled probabilities
 

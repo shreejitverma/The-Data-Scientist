@@ -171,7 +171,7 @@ Always check the validation curve too: the fastest-falling training loss is not 
 
 ### Example 7: random labels
 
-Shuffling the training labels and training a wider MLP for 3,000 steps reaches over 0.99 training accuracy and about 0.13 test accuracy, against chance at 0.100.
+Shuffling the training labels and training a wider MLP for 3,000 steps reaches over 0.99 training accuracy and about 0.12 test accuracy, against chance at 0.100.
 Neural networks can memorize pure noise (Zhang et al. 2017), so high training accuracy proves nothing; only held-out data does.
 Running this check deliberately is also a good test that the evaluation code reports chance when there is no signal.
 

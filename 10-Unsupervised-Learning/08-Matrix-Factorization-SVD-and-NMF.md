@@ -171,9 +171,9 @@ Fit 16 components with NMF and with truncated SVD:
 
 | | NMF | Truncated SVD | PCA |
 | :--- | :--- | :--- | :--- |
-| Mean best cosine of each true bar with a component | 1.000 | about 0.55 | about 0.55 |
-| Components with negative entries | none (about 20 percent exactly zero) | about half of entries | signed |
-| Reconstruction error (Frobenius) | 2.22 | 2.19 | |
+| Mean best cosine of each true bar with a component | above 0.999 | about 0.55 | about 0.55 |
+| Components with negative entries | none (about 20 percent of entries below $10^{-6}$, effectively zero) | about half of entries | signed |
+| Reconstruction error (Frobenius) | about 2.22 | about 2.19 | |
 
 ![Data, NMF components and SVD components on the bars data](assets/nmf-vs-svd-bars.png)
 

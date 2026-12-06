@@ -203,7 +203,7 @@ For a boosted model with an interaction term, the four Shapley values sum to abo
 
 ### Example 4: TreeSHAP in XGBoost
 
-An XGBoost model (200 trees of depth 3) on the data of Example 2, with `pred_contribs=True`:
+An XGBoost model (200 trees of depth 3) on a fresh draw from Example 2's data-generating process, with `pred_contribs=True`:
 
 - Contributions plus the bias term reproduce each prediction to within $10^{-5}$ (float32 rounding).
 - Mean absolute SHAP: about 0.74 for $x_1$, about 0.73 for $x_2$, about 0.04 for the noise feature $x_3$.
@@ -212,7 +212,8 @@ $x_2$ gets almost as much credit as $x_1$ even though, holding $x_1$ at zero, it
 
 ### Example 5: a LIME-style local surrogate
 
-Around the point $(0.2, 0.6, 0.0)$ of Example 2's model, where $x_2 > 0$ so the true local slope in $x_1$ is $+3$: 2,000 Gaussian perturbations with scale 0.15, weighted by a Gaussian kernel, and a weighted ridge regression on the model's predictions.
+The model is a histogram gradient boosting fit, as in Example 2, to a fresh draw from the same process.
+Around the point $(0.2, 0.6, 0.0)$, where $x_2 > 0$ so the true local slope in $x_1$ is $+3$, the surrogate is a weighted ridge regression on the model's predictions at 2,000 Gaussian perturbations with scale 0.15, weighted by a Gaussian kernel.
 The surrogate's coefficients are about 2.99, 0.04 and 0.06 against the truth of 3, 0 and 0.
 Locally the explanation is right, where the global PDP slope was near zero.
 

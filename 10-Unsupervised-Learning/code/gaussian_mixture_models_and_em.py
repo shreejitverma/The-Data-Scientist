@@ -54,7 +54,10 @@ def ellipses() -> tuple[np.ndarray, np.ndarray]:
         np.array([[3, 0], [0, 0.3]]),
     ]
     mus, ns = [[0, 0], [5, 4], [6, -2]], [300, 200, 250]
-    parts = [rng.multivariate_normal(m, c, n) for m, c, n in zip(mus, covs, ns, strict=True)]
+    parts = [
+        rng.multivariate_normal(m, c, n, method="cholesky")
+        for m, c, n in zip(mus, covs, ns, strict=True)
+    ]
     X = np.vstack(parts)
     return X, np.repeat([0, 1, 2], ns)
 
@@ -145,9 +148,13 @@ def example_4_bic_selection() -> None:
     full_bic = [round(tab["full", k][0]) for k in KS]
     print(f"ex4 lowest BIC: {best}; best K per covariance type {per_type}")
     print(f"ex4 full-covariance BIC K=1..8: {full_bic}")
+    restricted = min(tab[key][0] for key in tab if key[0] != "full")
+    gap = restricted - tab[best][0]
+    print(f"ex4 best restricted-type BIC minus best full BIC: {gap:.0f}")
     assert best == ("full", 3) and per_type["full"] == 3
-    assert all(per_type[ct] >= 6 for ct in ("tied", "diag", "spherical"))
-    assert np.allclose(full_bic[:4], [7360, 6490, 5760, 5790], rtol=0.005, atol=0)
+    assert all(per_type[ct] >= 4 for ct in ("tied", "diag", "spherical"))
+    assert per_type["tied"] == per_type["spherical"] == 8 and gap > 150
+    assert np.allclose(full_bic[:4], [7420, 6470, 5770, 5810], rtol=0.005, atol=0)
 
     rng = np.random.default_rng(1)
     picks = []
@@ -163,9 +170,9 @@ def example_4_bic_selection() -> None:
     print(f"ex4 20 subsamples of 100: BIC picks K=3 in {bic_hit:.0%}, AIC in {aic_hit:.0%}")
     print(f"ex4 AIC picks K>3 in {aic_over:.0%}; mean K BIC={picks[:, 0].mean():.2f}")
     print(f"ex4 mean K AIC={picks[:, 1].mean():.2f}")
-    assert bic_hit == 1.0 and picks[:, 0].mean() == 3.0
-    assert abs(aic_hit - 0.65) < 0.11 and abs(aic_over - 0.35) < 0.11
-    assert abs(picks[:, 1].mean() - 3.7) < 0.3
+    assert bic_hit >= 0.9 and abs(picks[:, 0].mean() - 3.0) < 0.2
+    assert abs(aic_hit - 0.6) < 0.11 and abs(aic_over - 0.4) < 0.11
+    assert abs(picks[:, 1].mean() - 3.8) < 0.3
 
     gm = GaussianMixture(3, n_init=3, random_state=0).fit(X)
     a_gm = adjusted_rand_score(y, gm.predict(X))

@@ -37,6 +37,10 @@ def example_1_one_outlier() -> None:
     assert 3 < mean / body.mean() < 3.5 and 45 < sd / body.std(ddof=1) < 50
     assert round(body.mean(), 2) == 52.78 and round(body.std(ddof=1), 2) == 7.43
 
+    ddof_gap = x.std(ddof=1) / x.std(ddof=0) - 1
+    print(f"ex1 n={len(x)}: ddof=1 sd exceeds ddof=0 sd by {ddof_gap:.1%}")
+    assert np.isclose(ddof_gap, np.sqrt(10 / 9) - 1) and round(ddof_gap, 3) == 0.054
+
     # Breakdown: push the outlier to infinity, the mean follows, the median does not move.
     y = x.copy()
     y[-1] = 1e9

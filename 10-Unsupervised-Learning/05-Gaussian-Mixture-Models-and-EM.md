@@ -191,13 +191,14 @@ With 13,259 parameters, a full-covariance mixture in 50 dimensions needs tens of
 
 750 points from three elliptical, differently oriented Gaussians, fit for $K = 1, \dots, 8$ with every covariance type:
 
-- The lowest BIC overall is `full` with $K = 3$; its BIC values for $K = 1, \dots, 4$ are about 7,360, 6,490, 5,760 and 5,790.
-- Every restricted type has its lowest BIC at $K = 6$ or more, because none can give each cluster its own tilted ellipse.
-  `spherical` and `diag` approximate each tilted ellipse with several circles or axis-aligned ellipses; `tied` gives every component one shared full covariance matrix, so it can tilt, but only in a single orientation that fits none of the three differently oriented clusters.
+- The lowest BIC overall is `full` with $K = 3$; its BIC values for $K = 1, \dots, 4$ are about 7,420, 6,470, 5,770 and 5,810.
+- Every restricted type has its lowest BIC at $K = 4$ or more (`tied` and `spherical` at 8, the largest $K$ tried), because none can give each cluster its own tilted ellipse.
+  Even the best restricted fit has a BIC more than 150 above the full model's.
+  `spherical` and `diag` approximate tilted ellipses with extra circles or axis-aligned ellipses; `tied` gives every component one shared full covariance matrix, so it can tilt, but only in a single orientation that fits none of the three differently oriented clusters.
 
 ![BIC against the number of components for each covariance type](assets/gmm-bic-covariance-types.png)
 
-On 20 random subsamples of 100 points, BIC picks $K = 3$ every time, while AIC picks it about 65 percent of the time and overshoots in the other 35 percent or so (mean $K$ about 3.7).
+On 20 random subsamples of 100 points, BIC picks $K = 3$ nearly every time (at least 18 of 20), while AIC picks it about 60 percent of the time and overshoots in the other 40 percent or so (mean $K$ about 3.8).
 On the full data, the three-component full GMM recovers the clusters with ARI about 0.99 against about 0.94 for k-means, which cuts the tilted ellipses with straight boundaries.
 
 ### Example 5: the likelihood can run to infinity
@@ -258,7 +259,7 @@ Equal weights, shared spherical covariance $\sigma^2 I$, and the limit $\sigma \
 Why prefer BIC over AIC for choosing the number of components?
 ?
 BIC's penalty $p \log n$ grows with sample size and is consistent for the true $K$; AIC's $2p$ tends to add components.
-In the example, BIC chose 3 in 20 of 20 subsamples and AIC in about 13.
+In the example, BIC chose 3 in at least 18 of 20 subsamples and AIC in about 12.
 
 Why can a GMM's likelihood be unbounded?
 ?
@@ -271,7 +272,7 @@ $Kd$ means, $K d(d+1)/2$ covariance entries and $K - 1$ free weights: 13,259 for
 
 When would a restricted covariance type mislead model selection?
 ?
-On elliptical, tilted clusters a `spherical` or `diag` model needs several components per cluster, so BIC for that type keeps falling with $K$ and overstates the number of clusters.
+On elliptical, tilted clusters a `spherical` or `diag` model needs extra components to cover the tilted ellipses, so BIC for that type keeps falling past the true $K$ and overstates the number of clusters.
 
 ## Connections
 

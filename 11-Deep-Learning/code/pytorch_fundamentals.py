@@ -249,9 +249,11 @@ def example_7_save_load() -> None:
     x = torch.rand(5, 64)
     with torch.no_grad():
         same = torch.equal(model(x), fresh(x))
-    print(f"ex7 state_dict size={size_kb:.1f} KB, reloaded outputs identical={same}, {missing}")
+    weights_kb = 9610 * 4 / 1024
+    print(f"ex7 state_dict size={size_kb:.1f} KB, float32 weights alone={weights_kb:.1f} KB")
+    print(f"ex7 reloaded outputs identical={same}, {missing}")
     assert same and not missing.missing_keys and not missing.unexpected_keys
-    assert 9610 * 4 / 1024 < size_kb < 9610 * 4 / 1024 + 4, "float32 weights plus a small header"
+    assert round(weights_kb, 1) == 37.5 and weights_kb < size_kb < weights_kb + 4
 
 
 def example_8_reproducibility() -> None:

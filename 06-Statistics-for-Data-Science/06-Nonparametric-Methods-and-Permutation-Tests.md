@@ -168,7 +168,8 @@ One sample proves nothing about efficiency, but the Hodges-Lehmann estimator is 
 | Basic | [202.8, 279.0] |
 | BCa | [194.1, 267.5] |
 
-The intervals are asymmetric and differ by more than 10 ms at the ends: on 200 requests a p90 is known only to within about plus or minus 15 percent, which matters before declaring an SLO breached.
+The intervals are asymmetric and their ends differ across methods by about 13 ms.
+On 200 requests the percentile interval runs from 19.0 percent below to 13.5 percent above the observed p90, which matters before declaring an SLO breached.
 
 ### Example 6: the bootstrap does not create information
 
@@ -180,7 +181,7 @@ For samples of 30 from a lognormal (log-SD 1), 1,000 simulated datasets, nominal
 | Bootstrap percentile | 0.901 |
 | Bootstrap BCa | 0.909 |
 
-All three undercover by about 5 points (each coverage has a Monte Carlo SE of about 0.009, so they are indistinguishable).
+All three undercover by 4.1 to 4.9 points (each coverage has a Monte Carlo SE of about 0.009, so they are indistinguishable).
 With 30 observations of a skewed metric, the sample rarely contains the tail values that drive the mean, and no resampling scheme can invent them; see [Sampling and the CLT](03-Sampling-and-the-Central-Limit-Theorem-in-Practice.md).
 
 ### Example 7: resample users, not sessions

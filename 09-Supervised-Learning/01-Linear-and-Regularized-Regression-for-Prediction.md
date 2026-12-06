@@ -100,8 +100,8 @@ Never compare or transfer $\alpha$ values across estimators.
 
 ### Choosing the penalty: CV paths and the one-standard-error rule
 
-The estimators `RidgeCV`, `LassoCV` and `ElasticNetCV` fit the whole regularization path, from a penalty strong enough to zero everything down to nearly none, using warm starts, and pick $\alpha$ by cross-validation.
-`RidgeCV` with the default `cv=None` uses an efficient exact leave-one-out formula.
+`LassoCV` and `ElasticNetCV` fit the whole regularization path, from a penalty strong enough to zero every coefficient down to nearly none, using warm starts, and pick $\alpha$ by cross-validation.
+`RidgeCV` instead scores a given grid of $\alpha$ values; ridge never zeroes a coefficient, and with the default `cv=None` it uses an efficient exact leave-one-out formula rather than warm starts.
 
 The CV error curve is usually flat near its minimum.
 The **one-standard-error rule** (ESL section 7.10) picks the largest $\alpha$ whose mean CV error is within one standard error of the minimum: a simpler model that is statistically indistinguishable from the best one.
@@ -214,7 +214,7 @@ Two features share a common factor with correlation 0.995, a third is noise, and
 Over 200 bootstrap resamples with $\alpha = 0.3$ on standardized features:
 
 - The lasso keeps exactly one of the twins and zeros the other in about 34 percent of resamples.
-- The lasso coefficient on $x_1$ has a bootstrap standard deviation of about 0.65, about the size of the coefficient itself.
+- The lasso coefficient on $x_1$ has a bootstrap mean of about 0.8 and a standard deviation of about 0.65, nearly the size of the coefficient itself.
 - Elastic net with `l1_ratio = 0.2` and the same $\alpha$ keeps both twins in 100 percent of resamples.
 
 Predictions are almost identical in every resample; only the story about "which feature matters" changes.

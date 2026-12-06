@@ -73,7 +73,8 @@ This is a statement about the ideal game with infinite capacity and an optimal d
 ### The non-saturating generator loss
 
 Early in training the generator is poor, the discriminator rejects its samples with $D(G(z)) \approx 0$, and $\log(1 - D(G(z)))$ is flat there: its gradient with respect to the discriminator's logit is $-D(G(z)) \approx 0$.
-Goodfellow et al. proposed having the generator maximize $\log D(G(z))$ instead, whose gradient with respect to the logit is $-(1 - D(G(z))) \approx -1$ in the same situation.
+Goodfellow et al. proposed having the generator maximize $\log D(G(z))$ instead, whose gradient with respect to the logit is $1 - D(G(z)) \approx 1$ in the same situation.
+Written as a loss to minimize, $-\log D(G(z))$, the gradient is $-(1 - D(G(z))) \approx -1$, the value Example 3 computes.
 It has the same fixed point and much stronger early gradients; it is what "the GAN loss" means in practice, and in code it is just binary cross-entropy with the fake samples labeled as real.
 
 ### Failure modes
@@ -162,12 +163,12 @@ A mode counts as covered if at least 1 percent of 5,000 samples fall within 0.15
 | Model | Modes covered | High-quality samples |
 | :--- | :--- | :--- |
 | Non-saturating GAN | 8/8 on macOS (at least 6/8 asserted) | about 0.70 |
-| WGAN-GP | 7/8 or 8/8 | about 0.2 |
+| WGAN-GP | 8/8 on macOS (at least 6/8 asserted) | about 0.2 |
 
 ![Real eight-Gaussian data and samples from a non-saturating GAN and a WGAN-GP](assets/gan-eight-gaussians.png)
 
 Neither model collapses here, but neither is sharp: a generator is a continuous map from a connected noise space, so it cannot jump between separate clusters and instead draws thin bridges between neighboring modes, the arcs in the figure.
-The non-saturating GAN puts about 70 percent of its samples on a mode; the WGAN-GP, with fewer generator steps and a smoother critic, covers the modes more evenly but leaves more samples in between (about 20 percent on a mode).
+The non-saturating GAN puts about 70 percent of its samples on a mode; the WGAN-GP, with fewer generator steps and a smoother critic, also avoids collapse but leaves more samples in between (about 20 percent on a mode).
 Results on this toy depend on seeds, step counts and even the CPU platform (the WGAN-GP covers 8/8 modes on macOS arm64 but 7/8 on Linux x86-64, so the code asserts at least 6/8 for each), which is itself the lesson: GAN training needs several seeds and a sample-based check, not a single loss curve.
 
 ### Example 5: FID and its sample-size bias

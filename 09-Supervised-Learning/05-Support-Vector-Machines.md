@@ -206,7 +206,8 @@ Accuracy is highest for small and moderate $C$ and declines at large $C$ as the 
 | Support vectors | about 198 | about 125 | about 79 | about 126 | about 256 |
 
 Small $\gamma$ is nearly linear and underfits; $\gamma$ from 1 to 10 follows the moons; $\gamma = 100$ draws islands around individual points.
-The support-vector count is U-shaped: lowest where the model fits best.
+The support-vector count is U-shaped with its minimum at $\gamma = 1$, while test accuracy is essentially tied between $\gamma = 1$ and $\gamma = 10$ even though $\gamma = 10$ needs about 126 support vectors against about 79.
+A low support-vector count goes with a good fit here, but it does not single out the best $\gamma$.
 
 ### Example 6: the epsilon tube in SVR
 

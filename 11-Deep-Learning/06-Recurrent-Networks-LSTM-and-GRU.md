@@ -106,7 +106,7 @@ The gradient survives $k$ steps as long as the product of forget gates stays awa
 > Gates are valves that let the network add to the belt, remove from it, or read from it, without forcing every step's information through a full matrix multiply and a squashing function.
 
 A practical consequence: initializing the forget-gate bias to a positive value (1 is the common default recommendation from Jozefowicz et al. 2015; larger values for very long dependencies) starts the network in "remember" mode.
-PyTorch initializes it to small random values, as Example 4 shows.
+PyTorch initializes it to small random values, so the forget gates start near 0.5 and memory is short, as Example 3 shows; Example 4 overwrites the bias to measure what opening the gate buys.
 
 ### The GRU
 

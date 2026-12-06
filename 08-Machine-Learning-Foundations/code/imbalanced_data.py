@@ -152,9 +152,8 @@ if __name__ == "__main__":
     keys = ["roc_auc", "pr_auc", "precision", "recall", "f1", "mean_p"]
     for name, vals in table.items():
         got = [r[name][k] for k in keys]
-        tol = 0.03 if name.startswith("baseline") else 0.01
-        assert np.allclose(got, vals, rtol=0, atol=tol), (name, got)
-    assert abs(bt["threshold"] - 0.16) < 0.03 and abs(b["brier"] - 0.025) < 0.001
+        assert np.allclose(got, vals, rtol=0, atol=0.01), (name, got)
+    assert abs(bt["threshold"] - 0.16) < 0.005 and abs(b["brier"] - 0.025) < 0.001
     rebalanced = ["class_weight=balanced", "random oversampling", "random undersampling", "SMOTE"]
     for name in rebalanced:
         row = r[name]

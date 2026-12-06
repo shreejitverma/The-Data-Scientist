@@ -15,7 +15,7 @@ Every causal method note simulates data with a known true effect, so you can wat
 Start with notes 01 to 05 in order: they are the working toolkit of every experimentation team.
 Note 06 (sequential testing) and note 07 (bandits) are advanced and can wait until you need to monitor experiments continuously or optimize allocation.
 Then read note 08, which every later causal note builds on.
-Notes 09 to 11 are alternative designs for observational data; read 09 first, and 10 and 11 in either order.
+Notes 09 to 11 are alternative designs for observational data; read them in order, since note 11 builds on note 10.
 Note 12 needs both the experiment notes and note 09.
 Finish with the problem set, and redo any problem you cannot solve without looking.
 

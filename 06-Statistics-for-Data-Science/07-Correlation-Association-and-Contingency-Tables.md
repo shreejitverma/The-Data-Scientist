@@ -16,7 +16,7 @@ Pick the measure that matches the variable types and the kind of relationship yo
 ## TL;DR
 
 - Pearson $r$ measures linear association and is wrecked by one outlier (0.005 to 0.668 here); Spearman's $\rho$ and Kendall's $\tau$ measure monotone association and are robust.
-- Every correlation needs an interval: with $n = 100$, $r = 0.34$ has a 95 percent CI of 0.16 to 0.50 (Fisher $z$).
+- Every correlation needs an interval: with $n = 100$, $r = 0.197$ has a 95 percent CI of 0.001 to 0.379 (Fisher $z$).
 - For categorical pairs use Cramer's V (bias-corrected), not the chi-square p-value, which only grows with $n$.
 - Correlations of zero do not mean independence: $y = x^2$ has Pearson and Spearman near 0, while mutual information and distance correlation detect it.
 - Partial correlation removes a measured confounder (ice cream and drownings: 0.585 raw, 0.037 given temperature); unmeasured confounders, selection on a variable (restriction of range) and searching many pairs all produce misleading correlations.
@@ -51,7 +51,7 @@ The covariance and correlation themselves, $\rho = \operatorname{Cov}(X,Y)/(\sig
 - **Spearman** $\rho$: Pearson on the ranks.
   Equal to 1 for any strictly increasing relationship.
 - **Kendall** $\tau$: (concordant pairs minus discordant pairs) over the number of pairs.
-  Smaller in magnitude than $\rho$ for the same data, with a direct reading: $(1 + \tau)/2$ is the probability that a random pair is ordered the same way on both variables.
+  Usually smaller in magnitude than $\rho$ for the same data, with a direct reading: $(1 + \tau)/2$ is the probability that a random pair is ordered the same way on both variables.
   Better behaved with many ties and small samples.
 
 > [!tip] Intuition
@@ -151,8 +151,8 @@ Then 30 independent standard normal pairs, plus one point at (8, 8):
 
 ### Example 2: how precise is a correlation?
 
-100 draws from a bivariate normal with true $\rho = 0.3$: $r = 0.341$, $p = 0.0005$, Fisher 95 percent CI [0.155, 0.504].
-"Highly significant" and "somewhere between weak and strong" describe the same result.
+100 draws from a bivariate normal with true $\rho = 0.3$: $r = 0.197$, $p = 0.0490$, Fisher 95 percent CI [0.001, 0.379].
+"Significant at 5 percent" and "somewhere between zero and moderate" describe the same result, and the interval still covers the true 0.3.
 
 ### Example 3: point-biserial correlation is a t-test
 
@@ -197,8 +197,8 @@ A year of daily data where temperature drives both ice-cream sales and drownings
 
 20,000 applicants with a 0.6 correlation between an admission test and first-year grades.
 
-- All applicants: $r = 0.598$.
-- Only the admitted top 20 percent by test score: $r = 0.338$.
+- All applicants: $r = 0.596$.
+- Only the admitted top 20 percent by test score: $r = 0.323$.
 
 A university that studies only its admitted students concludes the test predicts grades weakly; the selection, not the test, shrank the correlation.
 

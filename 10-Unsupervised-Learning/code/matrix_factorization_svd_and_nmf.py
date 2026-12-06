@@ -112,7 +112,7 @@ def example_3_nmf_parts() -> None:
     err_svd = np.linalg.norm(X - svd.inverse_transform(svd.transform(X)))
     print(f"ex3 bars: mean best cosine NMF={m_nmf.mean():.3f} (min {m_nmf.min():.3f})")
     print(f"ex3 bars: mean best cosine SVD={m_svd.mean():.2f} PCA={m_pca.mean():.2f}")
-    print(f"ex3 SVD components negative: {neg:.0%}; NMF components exactly zero: {zero:.0%}")
+    print(f"ex3 SVD components negative: {neg:.0%}; NMF components below 1e-6: {zero:.0%}")
     extra = err_nmf / err_svd - 1
     print(f"ex3 reconstruction error NMF={err_nmf:.2f} SVD={err_svd:.2f} (+{extra:.1%})")
     assert m_nmf.min() > 0.999

@@ -35,11 +35,6 @@ def example_2_gradient_through_time() -> None:
     for rho in (0.9, 1.0, 1.1):
         W = rho * Q
         for T in (10, 50):
-            h0 = torch.randn(n, requires_grad=True)
-            h = h0
-            for _ in range(T):
-                h = W @ h
-            (g,) = torch.autograd.grad(h.sum(), h0)
             # For a linear RNN, d h_T / d h_0 = W^T, whose singular values are all rho^T.
             jac_norm = torch.linalg.matrix_norm(torch.linalg.matrix_power(W, T), ord=2).item()
             rows[(rho, T)] = jac_norm
@@ -47,9 +42,11 @@ def example_2_gradient_through_time() -> None:
             f"ex2 linear RNN rho={rho}: ||dh_T/dh_0||_2 at T=10 {rows[(rho, 10)]:.3g}, "
             f"T=50 {rows[(rho, 50)]:.3g}"
         )
-    assert abs(rows[(0.9, 50)] - 0.9**50) < 1e-6 and round(rows[(0.9, 50)], 4) == 0.0052
-    assert abs(rows[(1.1, 50)] - 1.1**50) / 1.1**50 < 1e-4 and round(rows[(1.1, 50)], 1) == 117.4
-    assert abs(rows[(1.0, 50)] - 1.0) < 1e-4
+    assert abs(rows[(0.9, 50)] - 0.9**50) < 1e-6 and round(rows[(0.9, 50)], 5) == 0.00515
+    assert abs(rows[(1.1, 50)] - 1.1**50) / 1.1**50 < 1e-4 and round(rows[(1.1, 50)]) == 117
+    assert abs(rows[(1.0, 50)] - 1.0) < 1e-4 and abs(rows[(1.0, 10)] - 1.0) < 1e-4
+    assert abs(rows[(0.9, 10)] - 0.9**10) < 1e-6 and round(rows[(0.9, 10)], 3) == 0.349
+    assert abs(rows[(1.1, 10)] - 1.1**10) < 1e-4 and round(rows[(1.1, 10)], 2) == 2.59
 
 
 def input_gradient_profile(model: nn.Module, T: int = 100, d: int = 1) -> list[float]:
@@ -88,7 +85,7 @@ def example_3_rnn_vs_lstm_gradient() -> None:
 
 def example_4_forget_gate_bias() -> None:
     """The LSTM's cell path is a product of forget gates: bias them open and memory lasts."""
-    ratios = {}
+    ratios, sigmas = {}, {}
     for fb in (0.0, 1.0, 3.0, 5.0):
         torch.manual_seed(0)
         lstm = nn.LSTM(1, 32, batch_first=True)
@@ -97,7 +94,7 @@ def example_4_forget_gate_bias() -> None:
             lstm.bias_hh_l0[32:64] = 0.0
         prof = input_gradient_profile(lstm)
         ratios[fb] = prof[0] / prof[-1]
-        f = torch.sigmoid(torch.tensor(fb)).item()
+        f = sigmas[fb] = torch.sigmoid(torch.tensor(fb)).item()
         print(
             f"ex4 forget bias={fb:.0f} sigmoid={f:.4f} f^99={f**99:.1e} "
             f"gradient ratio lag 99 / lag 0={ratios[fb]:.1e}"
@@ -105,6 +102,7 @@ def example_4_forget_gate_bias() -> None:
     ref = {0.0: 6.69e-20, 1.0: 5.54e-07, 3.0: 0.244, 5.0: 2.08}
     assert all(abs(ratios[fb] / r - 1) < 0.05 for fb, r in ref.items())
     assert ratios[0.0] < ratios[1.0] < ratios[3.0] < ratios[5.0]
+    assert [round(f, 4) for f in sigmas.values()] == [0.5, 0.7311, 0.9526, 0.9933]
 
 
 def example_5_bidirectional_leakage() -> None:
