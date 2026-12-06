@@ -46,7 +46,7 @@ def example_1_metrics() -> None:
     empty = np.zeros_like(t2)
     acc = (empty == t2).mean()
     print(f"ex1 all-background prediction: pixel accuracy={acc:.4f} IoU={iou(empty, t2):.1f}")
-    assert round(acc, 4) == 0.9804 and iou(empty, t2) == 0.0
+    assert t2.sum() == 196 and round(acc, 4) == 0.9804 and iou(empty, t2) == 0.0
 
 
 def example_2_panoptic() -> None:
@@ -57,6 +57,7 @@ def example_2_panoptic() -> None:
     rq = tp / (tp + 0.5 * fp + 0.5 * fn)
     pq = sum(matched_ious) / (tp + 0.5 * fp + 0.5 * fn)
     print(f"ex2 SQ={sq:.3f} RQ={rq:.3f} PQ={pq:.3f} SQ*RQ={sq * rq:.3f}")
+    assert (round(sq, 3), round(rq, 3)) == (0.75, 0.667)
     assert round(pq, 3) == 0.5 and np.isclose(pq, sq * rq)
 
 

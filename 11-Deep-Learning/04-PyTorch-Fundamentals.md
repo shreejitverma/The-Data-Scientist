@@ -232,7 +232,7 @@ Loading it with `weights_only=True` into a freshly constructed `MLP` matches eve
 
 ### Example 8: reproducibility
 
-Training for three epochs twice with seed 1 gives bit-identical validation losses (0.486343 both times); seed 2 gives 0.496695.
+Training for three epochs twice with seed 1 gives bit-identical validation losses (about 0.49 both times); seed 2 gives a different value (about 0.50).
 
 ## Pitfalls
 

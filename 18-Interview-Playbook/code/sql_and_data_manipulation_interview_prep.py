@@ -374,6 +374,7 @@ def q10_median_per_group(d) -> None:
     assert s.country.tolist() == ["BR", "DE", "IN", "US"]
     assert np.allclose(s.median_amount.round(2), [65.32, 58.37, 63.84, 68.31])
     assert (s.mean_amount > s.median_amount).all(), "right-skewed order values"
+    assert round(s.mean_amount.iloc[3], 2) == 87.25
 
 
 def q11_pairs_bought_together() -> None:

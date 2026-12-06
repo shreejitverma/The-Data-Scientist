@@ -28,8 +28,8 @@ Problems run from fundamentals to evaluation, models, unsupervised learning, dee
 
 ### Problem 1: diagnosing bias and variance
 
-Your model has training MSE 0.06 and validation MSE 0.13.
-A simpler one has 0.08 and 0.11, and the simplest 0.28 and 0.26.
+Your model has training MSE about 0.06 and validation MSE about 0.13.
+A simpler one has about 0.08 and 0.11, and the simplest about 0.28 and 0.26.
 Which is which, and what would you do?
 
 > [!success]- Solution
@@ -137,7 +137,7 @@ Two features have correlation 0.95.
 What happens to a linear model, and does it matter for prediction?
 
 > [!success]- Solution
-> Coefficients become unstable and their standard errors inflate; the variance inflation factor is $1/(1-R_j^2)$, about $1/(1 - 0.95^2) = 10.3$ in the population and 9.7 in a sample of 2,000.
+> Coefficients become unstable and their standard errors inflate; the variance inflation factor is $1/(1-R_j^2)$, about $1/(1 - 0.95^2) = 10.3$ in the population and about 9.7 in a sample of 2,000.
 > Predictions are fine as long as the correlation holds in production; interpretation is not, because the model cannot separate the two effects.
 > Remedies: drop or combine one, use ridge, or interpret the pair jointly.
 > Taught in [Regression Modeling for Inference](../06-Statistics-for-Data-Science/08-Regression-Modeling-for-Inference.md); theory in The-Quant-Prep's [Regression Diagnostics](https://github.com/shreejitverma/The-Quant-Prep/blob/main/02-Statistics-and-Econometrics/05-Regression-Diagnostics-and-Robust-Inference.md).
@@ -205,7 +205,7 @@ Why does k-nearest neighbors degrade with many features?
 
 > [!success]- Solution
 > In high dimensions distances concentrate: the nearest and farthest points become almost equally far.
-> For 500 uniform points and a random query, (max minus min) over min distance is 57.8 in 2 dimensions, 0.381 in 100, and 0.124 in 1,000, so "nearest" carries little information.
+> For 500 uniform points and a random query, (max minus min) over min distance is about 57.8 in 2 dimensions, about 0.38 in 100, and about 0.12 in 1,000, so "nearest" carries little information.
 > Remedies: feature selection, dimensionality reduction, learned embeddings, or models that do not rely on raw distances.
 > Taught in [Distance, Similarity and Kernels](../02-Math-for-Data-Science/03-Distance-Similarity-and-Kernels.md) and [k-Nearest Neighbors](../09-Supervised-Learning/03-k-Nearest-Neighbors.md).
 

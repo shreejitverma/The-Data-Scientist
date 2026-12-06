@@ -161,6 +161,7 @@ The top 5 results for a query have graded relevance 3, 2, 0, 1, 0, and one more 
 
 From each of 863 movie plots with at least four substantial sentences, one sentence (21.7 words on average) is held out as the query; the rest of the plot is the document, and the query's own plot is the only relevant document.
 No pretrained encoder is available offline, so the dense retriever is LSA: TF-IDF reduced to 256 dimensions with truncated SVD and normalized, a stand-in for a learned bi-encoder.
+The TF-IDF and BM25 rows are exact; the LSA and fused rows pass through truncated SVD, so each of their values is about right, within 0.01.
 
 | Retriever | Recall@1 | Recall@10 | MRR | nDCG@10 |
 | :--- | ---: | ---: | ---: | ---: |
@@ -179,7 +180,7 @@ A reranker helps only as much as the new information it brings; a real cross-enc
 
 ### Example 3: IVF recall versus work
 
-The 863 dense vectors are partitioned into 32 k-means lists, and each vector is used as a query for its 10 nearest neighbors:
+The 863 dense vectors are partitioned into 32 k-means lists, and each vector is used as a query for its 10 nearest neighbors (k-means makes each value about right, within 0.03):
 
 | `nprobe` | Recall@10 vs exact | Share of corpus scanned |
 | ---: | ---: | ---: |

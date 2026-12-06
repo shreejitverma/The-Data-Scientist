@@ -108,6 +108,7 @@ def c08_funnel() -> None:
     assert biggest == "search" and drops.max() == 38_000
     assert weakest == "add to cart" and r(step_rate[2], 3) == 0.225 and drops[2] == 31_000
     assert r(counts[-1] / counts[0], 3) == 0.043
+    assert [r(x, 3) for x in step_rate] == [0.62, 0.645, 0.225, 0.6, 0.796]
 
 
 def c11_srm() -> None:

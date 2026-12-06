@@ -238,11 +238,31 @@ if __name__ == "__main__":
     assert res["lightgbm"]["mase"] < 1 and res["seasonal_naive"]["mase"] > 1
     assert not res["seasonal_naive"]["mape_slow_finite"], "zeros make MAPE undefined"
     assert meta["zero_days_slow"] > 0.02 and meta["zero_days_fast"] == 0
-    wape = {k: round(v["wape"], 3) for k, v in res.items()}
-    assert wape["lightgbm"] == 0.211 and wape["ets"] == 0.318 and wape["mean_28"] == 0.313
-    assert wape["seasonal_naive"] == 0.376 and wape["naive"] == 0.420
-    assert wape["ets_lgbm_average"] == 0.236, "averaging in a promo-blind model hurts here"
-    assert round(fva, 3) == 0.440 and round(fva_ets, 3) == 0.155
-    assert round(honest, 3) == 0.219 and round(leaky, 3) == 0.196
+    assert round(data["promo"].mean(), 3) == 0.129 and round(meta["zero_days_slow"], 2) == 0.04
+    assert round(meta["mean_units_fast"], 1) == 37.3 and round(meta["mean_units_slow"], 2) == 3.76
+    closed_form = {
+        "naive": (0.420, 20.03, 1.155, -0.077),
+        "seasonal_naive": (0.376, 18.58, 1.065, 0.011),
+        "mean_28": (0.313, 14.97, 0.869, 0.022),
+    }
+    for k, (w, r, m, b) in closed_form.items():
+        v = res[k]
+        assert (round(v["wape"], 3), round(v["rmse"], 2), round(v["mase"], 3)) == (w, r, m)
+        assert round(v["bias"], 3) == b
+    fitted = {
+        "ets": (0.318, 15.42, 0.875, 0.013),
+        "lightgbm": (0.211, 9.61, 0.633, -0.006),
+        "ets_lgbm_average": (0.236, 10.98, 0.690, 0.004),
+    }
+    for k, (w, r, m, b) in fitted.items():
+        v = res[k]
+        assert np.allclose([v["wape"], v["mase"], v["bias"]], [w, m, b], rtol=0, atol=0.001)
+        assert abs(v["rmse"] - r) < 0.01
+    assert res["ets_lgbm_average"]["wape"] > res["lightgbm"]["wape"], "averaging hurts here"
+    assert max(abs(v["bias"]) for v in res.values()) < 0.08
+    closest = sorted(res, key=lambda k: abs(res[k]["bias"]))[:2]
+    assert set(closest) == {"lightgbm", "ets_lgbm_average"}
+    assert abs(fva - 0.440) < 0.001 and abs(fva_ets - 0.155) < 0.001
+    assert abs(honest - 0.219) < 0.001 and abs(leaky - 0.196) < 0.001
     assert fva > 0.15 and fva > 2 * fva_ets
     assert leaky < honest

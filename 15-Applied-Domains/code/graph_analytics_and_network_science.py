@@ -34,6 +34,7 @@ def example_1_pagerank_by_hand() -> None:
     print("ex1 pagerank " + " ".join(f"{k}={v:.3f}" for k, v in sorted(pr.items())))
     print(f"ex1 power iterations={iters} in-degree C={G.in_degree('C')}")
     assert all(abs(pr[k] - ref[k]) < 1e-8 for k in pr)
+    assert abs(iters - 56) <= 2
     assert [round(pr[k], 3) for k in "ABCD"] == [0.373, 0.196, 0.394, 0.038]
     assert round(pr["D"], 4) == round(0.15 / 4, 4), "no in-links: only the teleport mass"
     assert pr["A"] > pr["B"], "one in-link from the top page beats one from a weaker page"
@@ -74,6 +75,8 @@ def example_2_karate_centrality() -> None:
     assert round(btw[0], 3) == 0.438 and round(btw[33], 3) == 0.304
     assert round(pr[33], 3) == 0.101 and round(pr[0], 3) == 0.097
     assert G.degree(31) == 6 and round(btw[31], 3) == 0.138 and btw_rank == 5
+    degrees = [d for _, d in G.degree]
+    assert sum(d > 6 for d in degrees) == 5 and sum(d == 6 for d in degrees) > 1, "tied for sixth"
     assert top(clo) == [0, 2, 33]
     assert round(nx.average_clustering(G), 3) == 0.571 and nx.diameter(G) == 5
 

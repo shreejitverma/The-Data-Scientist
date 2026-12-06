@@ -76,6 +76,14 @@ def example_3_rnn_vs_lstm_gradient() -> None:
     # Products of 100 float32 Jacobians: compare relative to the reference, not digit by digit.
     assert abs(res["RNN (tanh)"][2] / 1.22e-22 - 1) < 0.05
     assert abs(res["LSTM"][2] / 2.02e-21 - 1) < 0.05
+    ref = {
+        "RNN (tanh)": (2.58e-1, 2.81e-5, 1.22e-22),
+        "GRU": (1.40e-1, 4.51e-6, 3.82e-20),
+        "LSTM": (1.10e-1, 2.64e-6, 2.02e-21),
+    }
+    assert all(
+        abs(g / r - 1) < 0.05 for k, v in ref.items() for g, r in zip(res[k], v, strict=True)
+    )
 
 
 def example_4_forget_gate_bias() -> None:

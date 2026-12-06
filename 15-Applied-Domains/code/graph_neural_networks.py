@@ -32,6 +32,7 @@ def example_1_gcn_layer_by_hand() -> None:
     print(f"ex1 S[1]={[round(x, 3) for x in S[1].tolist()]}")
     print(f"ex1 H' = S H = {[round(x, 3) for x in out[:, 0].tolist()]}")
     assert deg_hat.tolist() == [2.0, 4.0, 3.0, 3.0]
+    assert [round(x, 3) for x in S[1].tolist()] == [0.354, 0.25, 0.289, 0.289]
     # Node 1 by hand: 1/sqrt(4*2)*1 + 1/sqrt(4*4)*0 + 1/sqrt(4*3)*0 + 1/sqrt(4*3)*4
     by_hand = 1 / np.sqrt(8) * 1 + 1 / np.sqrt(12) * 4
     assert np.isclose(out[1, 0].item(), by_hand) and round(by_hand, 3) == 1.508
@@ -141,6 +142,8 @@ def example_2_node_classification() -> None:
         homophily = float((A * same).sum() / A.sum())
         accs = {m: train_eval(cls, A, X, y, train) for m, cls in models.items()}
         rows[name] = (homophily, accs)
+        if name == "homophilous":
+            assert round(float(A.sum(1).mean())) == 12
         acc_txt = " ".join(f"{m}={a:.3f}" for m, a in accs.items())
         print(f"ex2 {name} edge homophily={homophily:.2f} mean degree={A.sum(1).mean():.1f}")
         print(f"ex2 {name} test acc {acc_txt}")

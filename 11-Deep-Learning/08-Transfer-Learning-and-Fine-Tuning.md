@@ -149,10 +149,10 @@ The setup mimics ImageNet-to-your-task transfer at toy scale: the 1,797 digit im
 
 | Strategy | Trainable parameters | Target test accuracy |
 | :--- | :--- | :--- |
-| From scratch | 83,203 | 0.83 |
-| Feature extraction (frozen backbone, new 3-way head) | 771 | 0.88 |
-| Full fine-tuning, one learning rate ($10^{-3}$) | 83,203 | 0.88 |
-| Discriminative learning rates ($10^{-5}$, $10^{-4}$, $10^{-3}$ from bottom to head) | 83,203 | 0.89 |
+| From scratch | 83,203 | about 0.83 |
+| Feature extraction (frozen backbone, new 3-way head) | 771 | about 0.88 |
+| Full fine-tuning, one learning rate ($10^{-3}$) | 83,203 | about 0.88 |
+| Discriminative learning rates ($10^{-5}$, $10^{-4}$, $10^{-3}$ from bottom to head) | 83,203 | about 0.89 |
 
 - Every transfer strategy beats training from scratch by about 5 to 6 points, because the source features already separate digit shapes and "digit modulo 3" is a regrouping of them.
 - Training only 771 parameters (under 1 percent of the network) is as good as updating all of them: with 30 labels, the frozen features are the valuable part.

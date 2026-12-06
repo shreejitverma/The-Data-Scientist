@@ -156,6 +156,7 @@ The prediction tags the last token of "Bank of New York" as I-LOC and cuts "New 
 Sentences come from eight templates ("{PER} joined {ORG} in {LOC} .") with multi-token names, organizations such as "Bank of Lagos" and ambiguous tokens ("Jordan", "Paris", "Florence" are both first names and places).
 Training uses 400 sentences, 10 percent typed in lower case.
 The test set has 1,000 sentences and 2,401 entities, with half of names drawn from lists never seen in training and 30 percent of sentences in lower case, like chat text.
+The baseline and HMM rows are exact; the two logistic regression rows come from a solver, so each of their scores is about right, within 0.01.
 
 | Tagger | Token accuracy | Entity P | Entity R | Entity F1 | Invalid I- tags |
 | :--- | ---: | ---: | ---: | ---: | ---: |

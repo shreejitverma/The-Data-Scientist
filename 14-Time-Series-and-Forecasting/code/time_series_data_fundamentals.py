@@ -155,6 +155,7 @@ def example_4_stationarity_tests() -> dict[str, tuple[float, float]]:
     a, k = adf_kpss(rw_diff, "c")
     print(f"ex4 differenced random walk               ADF p={a:.3f}  KPSS p={k:.3f}")
     assert a < 0.01 and k > 0.05
+    assert np.allclose((a, k), (0.0, 0.1), rtol=0, atol=0.001), (a, k)
     return out
 
 

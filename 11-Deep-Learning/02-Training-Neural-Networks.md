@@ -181,7 +181,7 @@ All numbers below are computed in [code/training_neural_networks.py](code/traini
 ### Example 1: initialization across 20 layers
 
 A batch of 1,000 standard-normal vectors goes through 20 square layers of width 256 with no biases.
-The table gives the standard deviation of the last layer's activations.
+The table gives the standard deviation of the last layer's activations, to about two significant figures.
 
 | Weight scale | ReLU network | Tanh network |
 | :--- | :--- | :--- |
@@ -217,11 +217,11 @@ On the scikit-learn digits data (1,257 training images) with a 64-128-10 MLP at 
 
 | Batch size | Mean gradient error |
 | :--- | :--- |
-| 16 | 1.272 |
-| 64 | 0.630 |
-| 256 | 0.295 |
+| 16 | about 1.27 |
+| 64 | about 0.63 |
+| 256 | about 0.30 |
 
-Each fourfold increase in batch size roughly halves the error (ratios 2.02 and 2.14), the $1/\sqrt{B}$ law.
+Each fourfold increase in batch size roughly halves the error (ratios about 2.02 and 2.14), the $1/\sqrt{B}$ law.
 The second ratio runs a little above 2 because a batch of 256 is a fifth of the training set, and sampling without replacement from a finite set has less variance than the formula assumes.
 
 ### Example 5: batch size and the learning rate

@@ -152,6 +152,7 @@ On a real corpus "the" appears almost everywhere and its IDF approaches the floo
 
 The data are 6,000 simulated reviews with known ground truth: each holds one to three opinion phrases such as "the pacing was not boring", 30 percent of phrases are negated, filler words are drawn from real movie-plot word frequencies, the label is the sign of the summed polarity, and 5 percent of labels are flipped.
 Training uses 4,000 reviews and testing 2,000 (positive rate 0.500).
+The solvers' scores move slightly between platforms, so each value below is about right, within 0.02.
 
 | Model | Test accuracy | Macro F1 |
 | :--- | ---: | ---: |
@@ -171,7 +172,7 @@ Stored dense in float64 it would take 277 MB; as CSR it takes 1.36 MB.
 
 ### Example 3: how much data do the models need?
 
-Training on the first $n$ reviews of the same split, with unigrams and bigrams:
+Training on the first $n$ reviews of the same split, with unigrams and bigrams (each accuracy about right, within 0.02):
 
 | $n$ | Naive Bayes accuracy | Logistic regression accuracy |
 | ---: | ---: | ---: |

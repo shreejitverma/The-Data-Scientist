@@ -41,7 +41,8 @@ def example_1_parameter_counts() -> None:
     gpt2 = v2 * h + ctx * h + 12 * encoder_layer_params(h, 4 * h) + 2 * h
     print(f"ex1 GPT-2 small total={gpt2:,}")
     assert n_torch == encoder_layer_params(h, inter) == 7_087_872
-    assert bert == 109_482_240
+    assert (emb, layers, pooler, bert) == (23_837_184, 85_054_464, 590_592, 109_482_240)
+    assert round(emb / bert, 3) == 0.218
     assert gpt2 == 124_439_808
 
 

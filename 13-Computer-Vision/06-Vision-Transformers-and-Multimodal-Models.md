@@ -174,7 +174,7 @@ On 540 test images, with no classifier head ever trained:
 | Linear probe on frozen image embeddings, 5 labels per class | 0.99 |
 
 An unfamiliar prompt costs accuracy, and averaging templates recovers it, which is why prompt ensembling is standard practice.
-The exact accuracies move by up to about 0.01 between platforms (macOS arm64 and Linux x86_64 train slightly different models), but the 1 to 2 point cost of the unseen prompt and its recovery by the ensemble hold on both.
+The accuracies are approximate: they move by about a point between platforms (macOS arm64 and Linux x86_64 train slightly different models), so the example asserts them within 0.02 to 0.025, but the cost of the unseen prompt (more than 0.4 points) and its recovery by the ensemble hold on both.
 The learned temperature settles at about 0.08 from its starting value of 0.1.
 
 ## Pitfalls

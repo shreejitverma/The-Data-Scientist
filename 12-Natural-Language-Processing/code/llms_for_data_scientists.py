@@ -51,8 +51,9 @@ def example_2_accuracy_ci() -> None:
         print(f"ex2 {k}/{n} correct: accuracy={k / n:.2f} 95% Wilson CI=({lo:.3f}, {hi:.3f})")
     lo, hi = wilson(88, 100)
     assert (round(lo, 3), round(hi, 3)) == (0.802, 0.930)
+    assert tuple(round(x, 3) for x in wilson(264, 300)) == (0.838, 0.912)
     lo3, hi3 = wilson(880, 1000)
-    assert round(hi3 - lo3, 3) == 0.040
+    assert (round(lo3, 3), round(hi3, 3), round(hi3 - lo3, 3)) == (0.858, 0.899, 0.040)
     # Comparing two prompts on the same 300 items: McNemar on the discordant pairs.
     only_a, only_b = 31, 15
     p = stats.binomtest(only_b, only_a + only_b, 0.5).pvalue
@@ -84,10 +85,10 @@ def example_3_prevalence() -> None:
     lo, hi = np.percentile(boot, [2.5, 97.5])
     print(f"ex3 bootstrap 95% interval for corrected prevalence=({lo:.3f}, {hi:.3f})")
     print(f"ex3 raw rate overstates prevalence by {raw / truth.mean() - 1:.2f}")
-    assert round(truth.mean(), 3) == 0.102 and round(raw, 3) == 0.131
+    assert round(truth.mean(), 4) == 0.1019 and round(raw, 4) == 0.1307
     assert round(raw / truth.mean() - 1, 2) == 0.28
     assert round(sens_hat, 3) == 0.804 and round(spec_hat, 3) == 0.942
-    assert round(corrected, 3) == 0.097 and lo < truth.mean() < hi
+    assert round(corrected, 4) == 0.0970 and lo < truth.mean() < hi
     assert (round(lo, 3), round(hi, 3)) == (0.077, 0.118)
 
 

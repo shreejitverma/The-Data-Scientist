@@ -86,6 +86,7 @@ def example_3_infonce() -> None:
     r = {k: tuple(round(x, 4) for x in v) for k, v in res.items()}
     assert r == {1.0: (0.7187, 0.7181, 0.7184), 0.1: (0.0083, 0.0058, 0.0071)}
     assert round(p_first, 4) == 0.9966
+    assert [round(np.log(n), 3) for n in (8, 256, 32768)] == [2.079, 5.545, 10.397]
 
 
 NAMES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
@@ -190,7 +191,7 @@ def example_4_tiny_clip() -> None:
         )
         tau = log_tau.exp().item()
         print(f"ex4 learned temperature={tau:.3f} test images={len(idx_te)}")
-    assert len(idx_te) == 540
+    assert (len(idx_tr), len(idx_te)) == (1257, 540)
     # Trained values differ across platforms (macOS arm64 vs Linux x86_64: unseen template
     # 0.980 vs 0.972), so check them within a tolerance and assert the lesson as orderings.
     ref = {

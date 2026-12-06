@@ -84,6 +84,7 @@ def example_2_smoothing() -> None:
         print(f"ex2 salt-and-pepper after {name:12s}: pixels off by >10 levels={bad:.3f}")
         bad_rates[name] = round(float(bad), 3)
     assert (round(flat.std(), 2), round(box.std(), 2), round(gauss.std(), 2)) == (19.98, 6.64, 5.62)
+    assert round(box.std() / flat.std(), 3) == 0.332 and round(gauss.std() / flat.std(), 3) == 0.281
     theory = 1 / (2 * np.sqrt(np.pi) * 1.0)  # continuous Gaussian, sigma = 1
     print(f"ex2 gaussian reduction factor={gauss.std() / flat.std():.3f} (theory {theory:.3f})")
     assert abs(gauss.std() / flat.std() - theory) < 0.005 and round(theory, 3) == 0.282
@@ -213,6 +214,7 @@ def example_5_edges() -> np.ndarray:
     assert edges_true.sum() == 908
     assert res["Sobel magnitude threshold"][2] == 1816 and res["Canny (sigma=2)"][2] == 957
     assert round(res["Sobel magnitude threshold"][0], 3) == 0.862
+    assert res["Sobel magnitude threshold"][1] == 1.0
     assert res["Canny (sigma=2)"][:2] == (1.0, 1.0)
     return c
 

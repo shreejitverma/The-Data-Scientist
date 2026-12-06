@@ -48,6 +48,8 @@ def example_1_mix_shift() -> None:
     assert (seg["r_1"] > seg["r_0"]).all() and c1 < c0
     assert round(c0, 4) == 0.04 and round(c1, 4) == 0.0359
     assert round(mix, 5) == -0.00508 and round(rate, 5) == 0.001
+    assert round(c1 - c0, 5) == -0.00408 and round(c1 / c0 - 1, 3) == -0.102
+    assert seg["w_1"].round(3).tolist() == [0.292, 0.554, 0.154]
 
 
 def daily_metric(seed: int = 0) -> pd.Series:
@@ -126,6 +128,7 @@ def example_3_drill_down() -> None:
     assert round(change, 3) == -0.091 and round(combo["share"], 2) == 1.02
     shares = ranked.set_index(["dimension", "value"])["share"].round(2)
     assert shares[("platform", "android")] == 1.05 and shares[("version", "5.2")] == 1.0
+    assert shares[("country", "BR")] == 0.37 and shares[("country", "IN")] == 0.28
     assert round(top_country_share, 2) == 0.37
 
 

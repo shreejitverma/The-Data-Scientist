@@ -188,6 +188,7 @@ Decomposing $\log y$ and comparing the estimated seasonal component with the tru
 ### Example 3: choosing the right smoothing method
 
 Train on the first 120 months, forecast the last 24, and score with mean absolute percentage error (fine here because the series is far from zero; see [Forecast Evaluation](05-Forecast-Evaluation-and-Backtesting.md) for when it is not).
+An optimizer picks each method's smoothing weights, so the fitted methods' errors are about these values, good to the nearest tenth of a percent.
 
 | Method | Test MAPE |
 | :--- | ---: |
@@ -198,7 +199,7 @@ Train on the first 120 months, forecast the last 24, and score with mean absolut
 | Holt-Winters additive | 4.6% |
 | Holt-Winters multiplicative | 2.7% |
 
-- Holt without a seasonal term fits $\alpha = \beta^* = 0.98$: the level and the slope both chase the last month.
+- Holt without a seasonal term fits $\alpha$ and $\beta^*$ both above 0.9: the level and the slope both chase the last month.
   The training data end on a seasonal upswing, so Holt extrapolates that upswing as a trend and forecasts about 1,315 for a month whose actual value is 297.
   Damping limits the damage but cannot fix a missing component.
 - Only the seasonal methods beat seasonal naive, and multiplicative beats additive because the seasonal swing grows with the level.

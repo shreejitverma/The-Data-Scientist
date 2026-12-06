@@ -78,7 +78,7 @@ def example_2_versioned_artifact() -> None:
     print(f"ex2 bundle size={size_kb:.1f} KB, version={loaded['sklearn_version']}")
     print(f"ex2 compatible with running version={same}, with 1.4.2={other}")
     assert np.array_equal(p_orig, p_load) and same and not other
-    assert size_kb < 10, "a fitted linear pipeline is a few KB; the data is not in it"
+    assert abs(size_kb - 2) < 0.5, "a fitted linear pipeline is about 2 KB; the data is not in it"
 
 
 def example_3_batch_vs_online_latency() -> None:

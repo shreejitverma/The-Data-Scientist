@@ -149,20 +149,20 @@ Each model is also evaluated on the 8 copies of the test set shifted by one pixe
 | CNN (3 conv layers, global average pooling) | 23,946 | 0.98 | 0.63 |
 | Same CNN trained with random one-pixel shifts | 23,946 | 0.98 | 0.97 |
 
-The trained networks' accuracies move by about a point between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), so they are quoted to two decimals.
+The trained networks' accuracies move by about a point between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), so the table values are approximate: the example asserts them within 0.01 to 0.04.
 On the clean test set all four are within a few points of each other, so test accuracy alone would not separate them.
-A one-pixel shift collapses the pixel-based models to around a third correct, while the CNN keeps 63 percent and the augmented CNN 97 percent: weight sharing gives partial translation tolerance, augmentation completes it.
+A one-pixel shift collapses the pixel-based models to around a third correct, while the CNN keeps about 63 percent and the augmented CNN about 97 percent: weight sharing gives partial translation tolerance, augmentation completes it.
 
 ### Example 2: augmentation with very few labels
 
-With only 10 training images per class (100 in total), mean over 3 seeds:
+With only 10 training images per class (100 in total), mean over 3 seeds, each value about right to within 0.03:
 
 | Training | Clean test accuracy | Shifted test accuracy |
 | :--- | ---: | ---: |
 | No augmentation | 0.92 | 0.58 |
 | Random one-pixel shifts | 0.88 | 0.80 |
 
-The seed-to-seed standard deviation of clean accuracy is 0.01 to 0.02 in both rows.
+The seed-to-seed standard deviation of clean accuracy is about 0.01 to 0.03 in both rows.
 
 On $8 \times 8$ digits that fill the frame, a one-pixel shift often pushes part of a stroke out of the image, so the augmented training set is harder than the clean test set and clean accuracy drops.
 Robustness to shifts rises sharply.
@@ -171,7 +171,7 @@ Augmentation is a statement about the deployment distribution: worth it when pro
 ### Example 3: transfer from a related task
 
 A CNN is pretrained on digits 0 to 4 with all their training images; the target task is digits 5 to 9 with only 5 labeled images per class.
-For each strategy the learning rate (0.003 or 0.01) is chosen by validation accuracy, then reported on the test set, mean over 3 seeds:
+For each strategy the learning rate (0.003 or 0.01) is chosen by validation accuracy, then reported on the test set, mean over 3 seeds, each value about right to within 0.03:
 
 | Strategy | Validation accuracy | Test accuracy |
 | :--- | ---: | ---: |
@@ -180,7 +180,7 @@ For each strategy the learning rate (0.003 or 0.01) is chosen by validation accu
 | Fine-tune all layers | 0.85 | 0.83 |
 
 Frozen features from a narrow source (five digit classes) separate the new classes poorly: about 0.55.
-Fine-tuning all layers adapts them and reaches about 0.83, but training from scratch matches it within two points on both validation and test, so here the pretraining buys essentially nothing.
+Fine-tuning all layers adapts them and reaches about 0.83, but training from scratch matches it within three points on both validation and test, so here the pretraining buys essentially nothing.
 That is the honest lesson: ImageNet transfer works because its source is large and diverse, and a narrow source can give zero or negative transfer.
 Always compare against training from scratch and a linear probe, with the learning rate chosen on validation for each.
 

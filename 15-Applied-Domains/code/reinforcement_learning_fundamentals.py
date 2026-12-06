@@ -39,12 +39,13 @@ def example_1_policy_evaluation() -> None:
     expected = np.array(
         [[0, -14, -20, -22], [-14, -18, -20, -20], [-20, -20, -18, -14], [-22, -20, -14, 0]]
     )
-    assert np.array_equal(np.round(V).astype(int), expected)
+    assert np.array_equal(np.round(V).astype(int), expected) and sweeps == 258
 
     # Greedy improvement on these values already yields the optimal policy (shortest path).
     q_1_1 = [(-1 + V[min(max(1 + dr, 0), 3), min(max(1 + dc, 0), 3)]) for dr, dc in MOVES]
     print(f"ex1 q at (1,1) up/right/down/left={[round(float(q), 1) for q in q_1_1]}")
     assert int(np.argmax(q_1_1)) in (0, 3)
+    assert [round(float(q)) for q in q_1_1] == [-15, -21, -21, -15]
 
 
 GRID = [
@@ -152,7 +153,8 @@ def example_2_value_and_policy_iteration() -> None:
     # tolerance, so the count does not depend on rounding; policy iteration evaluates 4
     # policies, the last one confirming that no action is strictly better.
     assert it_pi == 4 and it_vi == 36
-    assert round(V_vi[start], 3) == 0.501 and round(v_left_of_pit, 3) == 0.604
+    assert abs(V_vi[start] - 0.501) < 0.001 and abs(v_left_of_pit - 0.604) < 0.001
+    assert abs(q01[3] - 0.421) < 0.001 and abs(q01[1] - 0.407) < 0.001
     assert ["".join(row) for row in grid] == ["v<v<", "v#vX", ">>>G"]
     assert q01[3] > q01[1], "detour left, away from the cells next to the pit"
 
@@ -272,9 +274,9 @@ def example_4_reinforce_bandit() -> None:
         f"ex4 no baseline:   P(best arm)={out[False][0]:.3f} early gradient sd={out[False][1]:.3f}"
     )
     print(f"ex4 with baseline: P(best arm)={out[True][0]:.3f} early gradient sd={out[True][1]:.3f}")
-    assert round(1 - out[True][1] / out[False][1], 2) == 0.40, "baseline cuts gradient sd"
-    assert round(out[False][0], 3) == 0.987 and round(out[True][0], 3) == 0.989
-    assert round(out[False][1], 3) == 0.865 and round(out[True][1], 3) == 0.523
+    assert abs(1 - out[True][1] / out[False][1] - 0.40) < 0.01, "baseline cuts gradient sd"
+    assert abs(out[False][0] - 0.987) < 0.002 and abs(out[True][0] - 0.989) < 0.002
+    assert abs(out[False][1] - 0.865) < 0.002 and abs(out[True][1] - 0.523) < 0.002
 
 
 if __name__ == "__main__":

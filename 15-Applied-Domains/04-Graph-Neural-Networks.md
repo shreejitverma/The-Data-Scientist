@@ -191,12 +191,12 @@ Each model is a 2-layer network with 32 hidden units trained for 200 full-batch 
 
 | Model | Homophilous graph (83 percent same-class edges) | Heterophilous graph (14 percent same-class edges) |
 | :--- | :--- | :--- |
-| MLP (features only) | 0.74 | 0.74 |
-| GCN | **1.00** | 0.55 |
-| GraphSAGE-mean | 0.99 | **0.77** |
-| GAT | 0.95 | 0.50 |
+| MLP (features only) | about 0.74 | about 0.74 |
+| GCN | **about 1.00** | about 0.55 |
+| GraphSAGE-mean | about 0.99 | **about 0.77** |
+| GAT | about 0.95 | about 0.50 |
 
-- On the homophilous graph, averaging over about 12 neighbors, most of the same class, cancels the feature noise: GCN goes from 0.74 to nearly 1.00 with the same 60 labels.
+- On the homophilous graph, averaging over about 12 neighbors, most of the same class, cancels the feature noise: GCN goes from about 0.74 to nearly 1.00 with the same 60 labels.
 - On the heterophilous graph, GCN and GAT mix each node with mostly other-class neighbors and fall well below the graph-free MLP.
 - GraphSAGE survives because its separate self weight lets it keep the node's own features and use the neighbor mean as a different signal; here it even beats the MLP.
 - Always run the MLP baseline: it tells you whether the graph adds information.
@@ -207,15 +207,15 @@ Applying the GCN propagation matrix $k$ times to the raw features of the homophi
 
 | Propagation steps $k$ | Mean pairwise cosine of node vectors | Between-class share of variance |
 | :--- | :--- | :--- |
-| 1 | 0.225 | 0.432 |
-| 2 | 0.436 | 0.724 |
-| 4 | 0.693 | **0.861** |
-| 8 | 0.924 | 0.759 |
-| 16 | 0.997 | 0.142 |
-| 64 | 1.000 | 0.008 |
+| 1 | about 0.225 | about 0.432 |
+| 2 | about 0.436 | about 0.724 |
+| 4 | about 0.693 | **about 0.861** |
+| 8 | about 0.924 | about 0.759 |
+| 16 | about 0.997 | about 0.142 |
+| 64 | about 1.000 | about 0.008 |
 
 - A few rounds denoise within classes, so class separation peaks at $k = 4$.
-- After that all nodes converge toward the same direction (cosine 1.000) and class information vanishes (0.008).
+- After that all nodes converge toward the same direction (cosine about 1.000) and class information vanishes (about 0.008).
 - Each GNN layer is one propagation step plus a learned map, so this is why stacking 16 GCN layers performs worse than 2.
 
 ## Pitfalls

@@ -164,7 +164,7 @@ Links: A to B, A to C, B to C, C to A, D to C, with $\alpha = 0.85$.
 
 - D has no in-links, so it gets only the teleport mass: $0.15/4 = 0.038$.
 - The equations are $r_A = 0.0375 + 0.85\, r_C$, $r_B = 0.0375 + 0.85\, r_A/2$ and $r_C = 0.0375 + 0.85(r_A/2 + r_B + r_D)$.
-- Power iteration converges in 56 steps (to a tolerance of $10^{-12}$) to A 0.373, B 0.196, C 0.394, D 0.038, matching `nx.pagerank`.
+- Power iteration converges in about 56 steps (to a tolerance of $10^{-12}$) to A 0.373, B 0.196, C 0.394, D 0.038, matching `nx.pagerank`.
 - A and B each have one in-link, but A's comes from C, the top page, with its full vote, while B gets half of A's vote: A scores almost twice B.
 
 ### Example 2: centrality in Zachary's karate club

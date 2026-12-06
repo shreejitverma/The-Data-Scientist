@@ -142,9 +142,9 @@ All numbers below are computed in [code/arima_and_sarima_in_practice.py](code/ar
 
 Simulate 600 points of ARIMA(1,1,1) with $\phi = 0.6$, $\theta = 0.3$.
 
-- ADF on the level: $p = 0.299$, do not reject a unit root; on the first difference $p < 0.0001$: so $d = 1$.
-- Grid over $p, q \in \{0,1,2\}$ with $d = 1$: AIC picks (1,1) at 1708.5, with (2,1) next at 1710.4; the random walk (0,0) scores 2156.6.
-- Estimates $\hat\phi = 0.561$ (se 0.044) and $\hat\theta = 0.317$ (se 0.055), both within two standard errors of the truth.
+- ADF on the level: $p = 0.299$, do not reject a unit root; on the first difference $p < 0.01$: so $d = 1$.
+- Grid over $p, q \in \{0,1,2\}$ with $d = 1$: AIC picks (1,1) at about 1708.5, with (2,1) next at about 1710.4; the random walk (0,0) scores about 2156.6.
+- Estimates are about $\hat\phi = 0.561$ (se 0.044) and $\hat\theta = 0.317$ (se 0.055), both within two standard errors of the truth.
 - Ljung-Box $Q(10)$ on the residuals with 2 fitted parameters: $p \approx 0.383$, no remaining autocorrelation.
 
 A 2-point AIC gap between (1,1) and (2,1) is small; either would forecast almost identically.
@@ -154,13 +154,13 @@ A 2-point AIC gap between (1,1) and (2,1) is small; either would forecast almost
 Take a stationary AR(1) with $\phi = 0.3$ ($T = 2000$) and difference it anyway.
 
 - Lag-1 autocorrelation goes from 0.299 to $-0.347$; the formula $-(1-\phi)/2$ gives $-0.350$.
-- An ARMA(1,1) fit to the differenced series puts its MA coefficient at $-1.000$, on the invertibility boundary.
-- AIC of ARIMA(1,0,0) is 5707.9 and of ARIMA(1,1,1) is 5711.5, but these are likelihoods of different data (levels versus differences), so do not compare them; the diagnostic is the MA coefficient.
+- An ARMA(1,1) fit to the differenced series puts its MA coefficient below $-0.9$, essentially on the invertibility boundary at $-1$.
+- AIC of ARIMA(1,0,0) is about 5707.9 and of ARIMA(1,1,1) is about 5711.5, but these are likelihoods of different data (levels versus differences), so do not compare them; the diagnostic is the MA coefficient.
 
 ### Example 3: the airline model
 
 A monthly series (168 months) is simulated from the airline model on the log scale with $\theta = -0.4$ and $\Theta = -0.6$.
-Hold out the last 24 months:
+Hold out the last 24 months; the fitted models' errors come from an optimizer and are about these values, good to the nearest tenth of a percent:
 
 | Model | Test MAPE |
 | :--- | ---: |
@@ -168,7 +168,7 @@ Hold out the last 24 months:
 | ARIMA(2,1,2), no seasonal part | 13.4% |
 | SARIMA(0,1,1)(0,1,1)$_{12}$ | 4.6% |
 
-- The non-seasonal model leaves the yearly pattern in its residuals: Ljung-Box $Q(24)$ has $p \approx 10^{-30}$.
+- The non-seasonal model leaves the yearly pattern in its residuals: Ljung-Box $Q(24)$ has $p < 10^{-20}$.
   The airline model's residuals pass ($p \approx 0.27$).
 - Estimates are $\hat\theta \approx -0.48$ and $\hat\Theta \approx -0.78$; seasonal parameters are estimated from only 12 seasonal cycles, so they are noisy.
   The likelihood is so flat that the optimizer stops a few ten-thousandths apart on different platforms.
@@ -190,7 +190,7 @@ If promotions were scheduled in response to weak sales, both estimates would be 
 
 Data from an AR(2) with $\phi_1 = 0.5$, $\phi_2 = 0.3$ ($T = 800$):
 
-- AR(1) fit: Ljung-Box $Q(10)$ $p = 3.9 \times 10^{-21}$; the residuals still carry the lag-2 dependence.
+- AR(1) fit: Ljung-Box $Q(10)$ $p \approx 4 \times 10^{-21}$; the residuals still carry the lag-2 dependence.
 - AR(2) fit: $p \approx 0.569$.
 
 ## Pitfalls

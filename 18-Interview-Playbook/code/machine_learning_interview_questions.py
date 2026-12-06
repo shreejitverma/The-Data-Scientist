@@ -150,6 +150,7 @@ def p10_vif() -> None:
     print(f"p10 VIF x1={vifs[0]:.1f} x2={vifs[1]:.1f} x3={vifs[2]:.2f}")
     print(f"p10 population VIF 1/(1-0.95^2)={1 / (1 - 0.95**2):.1f}")
     assert near(vifs[0], 9.7, 0.05) and near(vifs[1], 9.7, 0.05) and near(vifs[2], 1.0, 0.005)
+    assert r(1 / (1 - 0.95**2), 1) == 10.3
 
 
 def p11_gini_split() -> None:
@@ -171,6 +172,7 @@ def p12_forest_variance() -> None:
     for b in (1, 10, 100, 10_000):
         v = rho * sigma2 + (1 - rho) * sigma2 / b
         print(f"p12 trees={b:5d}: ensemble variance={v:.4f}")
+    assert rho * sigma2 + (1 - rho) * sigma2 == 1.0 and r(rho * sigma2 + (1 - rho) / 10, 3) == 0.37
     assert r(rho * sigma2 + (1 - rho) / 100, 3) == 0.307
 
 

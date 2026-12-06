@@ -180,10 +180,10 @@ S . . .        v < v <
 
 - Value iteration needs 36 sweeps to converge to $10^{-10}$; policy iteration evaluates 4 policies, the fourth only confirming that no action is strictly better; both give the same values and policy.
   Policy improvement keeps the current action on ties, because which of two equal values `argmax` picks depends on rounding and can make the loop switch needlessly.
-- $V(\text{start}) = 0.501$.
-- The cell above the pit points **left**, away from it, and the cell next to the start also points left (action value 0.421) rather than right (0.407): going right leads into the column next to the pit, where a slip costs $-1$.
+- $V(\text{start})$ is about 0.501.
+- The cell above the pit points **left**, away from it, and the cell next to the start also points left (action value about 0.421) rather than right (about 0.407): going right leads into the column next to the pit, where a slip costs $-1$.
   The optimal policy takes a longer route to stay out of slipping range, something no shortest-path rule would do.
-- The cell left of the pit must go down past it (value 0.604) because the wall blocks the other side; a slip right ends the episode at $-1$ with probability 0.1.
+- The cell left of the pit must go down past it (value about 0.604) because the wall blocks the other side; a slip right ends the episode at $-1$ with probability 0.1.
 
 ### Example 3: Q-learning versus SARSA on the cliff
 
@@ -204,8 +204,8 @@ Both methods use $\alpha = 0.5$, $\varepsilon = 0.1$ and 500 episodes, averaged 
 
 A softmax policy chooses among three arms with mean rewards 1.0, 1.5 and 2.0 (unit-variance noise), with step size 0.05 for 2,000 steps, averaged over 20 seeds.
 
-- Without a baseline the final probability of the best arm is 0.987; with a running-mean baseline it is 0.989.
-- The standard deviation of the best arm's gradient component over the first 200 steps falls from 0.865 to 0.523, a 40 percent cut.
+- Without a baseline the final probability of the best arm is about 0.987; with a running-mean baseline it is about 0.989.
+- The standard deviation of the best arm's gradient component over the first 200 steps falls from about 0.865 to about 0.523, a cut of about 40 percent.
 - Rewards here are mostly positive, so without a baseline every sampled action is pushed up, the better ones just more; subtracting the average reward makes below-average actions get pushed down, which is the signal that matters.
 
 ## Pitfalls

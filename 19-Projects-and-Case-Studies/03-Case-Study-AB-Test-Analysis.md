@@ -139,7 +139,7 @@ This is a design lesson: size the experiment for the guardrail too, not just for
 | Returning users | 81,187 | +5.38 percent | < 0.0001 | < 0.0001 |
 | New users | 35,284 | -2.10 percent | 0.353 | 0.625 |
 | Web | 58,062 | +3.03 percent | 0.048 | 0.193 |
-| iOS | 35,281 | +3.25 percent | 0.097 | 0.292 |
+| iOS | 35,281 | +3.25 percent | 0.097 | 0.291 |
 | Android | 23,128 | +2.53 percent | 0.312 | 0.625 |
 
 - The returning-user effect is strong and survives correction, matching the mechanism: saved payment methods only help users who have saved one.

@@ -198,8 +198,8 @@ Lowercased letter-only tokenization gives 427,995 tokens and 24,413 distinct wor
 - The ten most frequent words ("the", "to", "and", "a", "of", ...) are 24.6 percent of all tokens.
 - 37.9 percent of distinct words appear exactly once.
 - scikit-learn stop words are 47.2 percent of all tokens.
-- The log-frequency against log-rank slope over ranks 10 to 1,000 is -0.91, close to Zipf's -1.
-- Fitting $V(n) = K n^\beta$ on growing prefixes gives $\beta = 0.65$: going from half the corpus to all of it grows the vocabulary by 39 percent.
+- The log-frequency against log-rank slope over ranks 10 to 1,000 is about -0.91, close to Zipf's -1.
+- Fitting $V(n) = K n^\beta$ on growing prefixes gives $\beta \approx 0.65$: going from half the corpus to all of it grows the vocabulary by 39 percent.
 
 ### Example 4: BPE from scratch, and why it beats a word vocabulary on new text
 
@@ -226,7 +226,7 @@ Porter fixes the double consonant case with extra rules; only a lemmatizer with 
 
 ### Example 6: stop-word removal destroys a sentiment signal
 
-On 2,000 short reviews where negation flips the label ("the plot was not good" is negative), a logistic regression on unigrams and bigrams scores 5-fold accuracy 1.00.
+On 2,000 short reviews where negation flips the label ("the plot was not good" is negative), a logistic regression on unigrams and bigrams scores 5-fold accuracy above 0.99.
 Adding `stop_words="english"` to the same `CountVectorizer` deletes "not" and "never" and the accuracy falls to about 0.54, barely above a coin flip.
 
 ## Pitfalls

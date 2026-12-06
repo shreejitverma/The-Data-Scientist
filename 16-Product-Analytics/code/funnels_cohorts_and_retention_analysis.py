@@ -110,6 +110,7 @@ def example_2_cohorts(log: pd.DataFrame) -> pd.DataFrame:
     print(f"ex2 mean week-4 retention cohorts 0-11={early:.3f} cohorts 14-20={late:.3f}")
     assert (round(early, 3), round(late, 3)) == (0.24, 0.318)
     assert [round(table.loc[c, 1], 3) for c in (0, 6, 14, 20)] == [0.537, 0.522, 0.573, 0.582]
+    assert [round(table.loc[c, 4], 3) for c in (0, 6, 14, 20)] == [0.216, 0.21, 0.323, 0.32]
     assert raw[0].eq(1.0).all()  # everyone is active in their signup week
     assert late > early + 0.03
     # Plateau: averaged over the first six cohorts, retention stops falling after week 4.
@@ -182,9 +183,11 @@ def example_5_growth_accounting(log: pd.DataFrame) -> pd.DataFrame:
     share_res = ga.loc[20:25, "resurrected"].sum() / ga.loc[20:25, "active"].sum()
     print(f"ex5 resurrected share of weekly actives, weeks 20-25={share_res:.1%}")
     assert ga.loc[24, "quick_ratio"] > ga.loc[4, "quick_ratio"] > 1
-    assert ga.loc[24, ["active", "new", "retained", "resurrected", "churned"]].tolist() == [
-        5832, 1096, 4367, 369, 1056,
-    ]  # fmt: skip
+    cols = ["active", "new", "retained", "resurrected", "churned"]
+    assert ga.loc[4, cols].tolist() == [875, 361, 467, 47, 315]
+    assert ga.loc[12, cols].tolist() == [2087, 544, 1405, 138, 507]
+    assert ga.loc[24, cols].tolist() == [5832, 1096, 4367, 369, 1056]
+    assert [round(ga.loc[w, "quick_ratio"], 2) for w in (4, 12, 24)] == [1.3, 1.35, 1.39]
     assert round(share_res, 3) == 0.066
     return ga
 

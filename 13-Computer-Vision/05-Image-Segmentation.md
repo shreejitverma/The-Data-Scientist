@@ -163,10 +163,10 @@ Each network trains for 10 epochs on 400 scenes and is tested on 300; "count" is
 | U-Net, BCE plus Dice, seed 0 | 0.82 | 0.90 | 0.93 |
 | U-Net, BCE plus Dice, seed 1 | 0.83 | 0.91 | 0.93 |
 
-Otsu is exact; the trained networks' scores move between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), by about a point for the U-Nets and several points for the encoder-decoder without skips, so they are quoted to the precision that holds on both.
+Otsu is exact; the trained networks' scores move between platforms (macOS arm64 and Linux x86_64 use different floating-point kernels), by about a point for the U-Nets and several points for the encoder-decoder without skips, so they are approximate: the example asserts the U-Net scores within 0.03 and the encoder-decoder's within 0.15.
 
 - The lighting ramp defeats a global threshold, as in [Classical Image Processing](02-Classical-Image-Processing.md).
-- Skip connections are worth about 15 to 20 IoU points over the same encoder-decoder without them: the decoder gets back the fine spatial detail lost in pooling.
+- Skip connections are worth roughly 12 to 27 IoU points over the same encoder-decoder without them: the decoder gets back the fine spatial detail lost in pooling.
 - With plain BCE, one of two seeds never left the all-background solution within the training budget; with the Dice term both seeds trained, and both match or beat the successful BCE run.
   One stuck seed in two is the kind of failure a single-seed experiment hides, and the reason to check that a segmentation model predicts any foreground at all before reading its metrics.
 - Even the best masks get the object count right in only about 93 percent of images, mostly because touching objects merge into one component: counting needs instance segmentation.

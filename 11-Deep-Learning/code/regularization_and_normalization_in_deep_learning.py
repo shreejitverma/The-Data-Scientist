@@ -58,7 +58,7 @@ def example_2_dropout() -> None:
     y_eval = drop(x)
     print(f"ex2 train: kept fraction={kept:.4f} values={values} mean={y.mean():.4f}")
     print(f"ex2 eval: identical to input={torch.equal(y_eval, x)}")
-    assert values == [0.0, 2.0] and abs(y.mean().item() - 1) < 0.005
+    assert values == [0.0, 2.0] and abs(y.mean().item() - 1) < 0.005 and abs(kept - 0.5) < 0.002
     assert torch.equal(y_eval, x)
 
 

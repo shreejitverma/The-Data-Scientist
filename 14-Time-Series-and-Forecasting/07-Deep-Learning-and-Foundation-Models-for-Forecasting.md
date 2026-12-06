@@ -120,6 +120,7 @@ MASE here divides by each series' in-sample one-step naive MAE, so values below 
 
 An N-BEATS-flavored MLP (two hidden layers of 256 units, 87,580 parameters) reads a mean-scaled lookback of 56 days and outputs a Gaussian mean and standard deviation for each of the next 14 days.
 It is trained with the Gaussian negative log-likelihood on 7,500 windows from 300 series with weekly seasonality, random levels, trends, amplitudes and phases.
+Float32 training drifts slightly across platforms, so the network's MASE and coverage are about the values shown, within 0.015; seasonal naive is exact.
 
 | Test set | MASE, network | MASE, seasonal naive | 80% interval coverage |
 | :--- | ---: | ---: | ---: |

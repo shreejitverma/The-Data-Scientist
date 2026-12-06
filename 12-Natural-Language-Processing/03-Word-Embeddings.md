@@ -143,6 +143,7 @@ All numbers below are computed in [code/word_embeddings.py](code/word_embeddings
 A simulated corpus has 40,000 sentences and 400,000 tokens over 47 word types.
 Eight person words (man, woman, king, queen, boy, girl, prince, princess) appear with context words drawn from their gender (he, his versus she, her), status (crown, throne versus street, market) and age (school, toy versus work, office), plus filler.
 Both methods use 16 dimensions and a window of 3.
+The cosines come from SVD and training, so each is about right, within 0.02.
 
 | | PPMI plus SVD | SGNS (PyTorch, 3 epochs) |
 | :--- | ---: | ---: |
@@ -158,7 +159,7 @@ Cosine thresholds do not transfer between embedding methods; compare rankings, o
 ### Example 2: a planted bias, measured and "removed"
 
 In the same corpus, occupation words co-occur with female context words at planted rates: engineer 0.1, pilot 0.2, doctor 0.4, teacher 0.7, nurse 0.9.
-Define the bias direction as the mean of she - he, her - his, herself - himself and hers - him in the SGNS space, and project each occupation onto it:
+Define the bias direction as the mean of she - he, her - his, herself - himself and hers - him in the SGNS space, and project each occupation onto it (each projection about right, within 0.01):
 
 | Occupation | Planted P(female context) | Projection |
 | :--- | ---: | ---: |
@@ -168,7 +169,7 @@ Define the bias direction as the mean of she - he, her - his, herself - himself 
 | teacher | 0.7 | +0.02 |
 | nurse | 0.9 | +0.13 |
 
-The projections follow the planted order exactly and correlate 0.99 with the planted skew: the embedding learned the corpus statistic.
+The projections follow the planted order exactly and correlate about 0.99 with the planted skew: the embedding learned the corpus statistic.
 Subtracting each vector's component along the direction drives the projections below $10^{-6}$ (floating-point noise), but that only removes one linear readout; the other dimensions still encode the co-occurrence with "she" and "he".
 
 ### Example 3: fastText n-grams
@@ -179,7 +180,7 @@ Using n-grams of length 3 to 6, "princess" has 26 and "princesses" has 34, of wh
 
 ### Example 4: count-based embeddings on real movie plots
 
-PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors:
+PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors (top cosines about right, within 0.02):
 
 | Query | Five nearest neighbors | Top cosine |
 | :--- | :--- | ---: |

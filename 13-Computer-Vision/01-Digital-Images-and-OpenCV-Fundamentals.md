@@ -172,7 +172,7 @@ For a color image fed to an RGB model the error is worse: every red object becom
 
 ### Example 4: segmenting the sky in HSV
 
-The handwritten HSV conversion matches Matplotlib's `rgb_to_hsv` to $1.1\times10^{-16}$.
+The handwritten HSV conversion matches Matplotlib's `rgb_to_hsv` to within $10^{-15}$, floating-point rounding.
 The top-left sky pixel has hue 0.588 (about 212 degrees), saturation 0.247 and value 0.906.
 The rule "hue between 0.5 and 0.7, saturation above 0.15, value above 0.3" selects 12.8 percent of the pixels, essentially the sky and the lake, whose brightness spans 0.53 to 1.00 (5th to 95th percentile): one hue interval covers both lit and shaded regions.
 

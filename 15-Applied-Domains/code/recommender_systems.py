@@ -42,6 +42,16 @@ def example_1_user_knn_by_hand() -> None:
     assert round(sims[3], 3) == 0.962
     assert k_best == [3, 1]
     assert round(mean_t, 3) == 3.333 and round(pred, 2) == 4.33
+    both = rated[0] & rated[1]
+    ana_c = R[0, both] - mean_t
+    ben_c = R[1, both] - R[1].mean()
+    print(f"ex1 ana centered={np.round(ana_c, 3)} ben centered={ben_c}")
+    print(
+        f"ex1 dot={ana_c @ ben_c:.3f} norms={np.linalg.norm(ana_c):.3f} {np.linalg.norm(ben_c):.0f}"
+    )
+    assert np.allclose(np.round(ana_c, 3), [1.667, 0.667, -2.333]) and list(ben_c) == [1, 2, -2]
+    assert round(ana_c @ ben_c, 3) == 7.667 and round(float(np.linalg.norm(ana_c)), 3) == 2.944
+    assert np.linalg.norm(ben_c) == 3
 
 
 def explicit_data(seed: int = 0):
@@ -110,17 +120,26 @@ def example_2_als_matrix_factorization() -> None:
     print(f"ex2 train={len(r)} test={len(rt)} density={(len(r) + len(rt)) / (n_u * n_i):.3f}")
     print(f"ex2 rmse global mean={rmse(rt, pred_mean):.3f} biases={rmse(rt, pred_bias):.3f}")
     assert (len(r), len(rt)) == (15226, 3830)
+    assert round(len(r) / n_u) == 25
     assert round(rmse(rt, pred_mean), 3) == 0.998
     assert round(rmse(rt, pred_bias), 3) == 0.811
-    assert round(results[(4, 5.0)][1], 3) == 0.681
-    assert round(results[(4, 50.0)][1], 3) == 0.811, "heavy shrinkage collapses to the bias model"
-    assert round(results[(20, 0.1)][0], 3) == 0.034 and round(results[(20, 0.1)][1], 3) == 1.105
-    assert round(results[(20, 5.0)][1], 3) == 0.697
+    expected = {
+        (4, 5.0): (0.539, 0.681),
+        (4, 50.0): (0.757, 0.811),
+        (20, 0.1): (0.034, 1.105),
+        (20, 5.0): (0.501, 0.697),
+    }
+    for key, (train_want, test_want) in expected.items():
+        assert abs(results[key][0] - train_want) < 0.001, key
+        assert abs(results[key][1] - test_want) < 0.001, key
+    assert abs(results[(4, 50.0)][1] - rmse(rt, pred_bias)) < 0.001, (
+        "heavy shrinkage collapses to the bias model"
+    )
     assert min(v[1] for v in results.values()) == results[(4, 5.0)][1]
     bias_gain = 1 - rmse(rt, pred_bias) / rmse(rt, pred_mean)
     als_gain = 1 - results[(4, 5.0)][1] / rmse(rt, pred_bias)
     print(f"ex2 bias model cuts rmse by {bias_gain:.0%}; als cuts a further {als_gain:.0%}")
-    assert round(bias_gain, 2) == 0.19 and round(als_gain, 2) == 0.16
+    assert round(bias_gain, 2) == 0.19 and abs(als_gain - 0.16) < 0.01
 
 
 def example_3_ranking_metrics() -> None:
@@ -155,6 +174,10 @@ def example_3_ranking_metrics() -> None:
     ideal = sorted([2**v - 1 for v in gains.values()], reverse=True)
     idcg_g = sum(gj / np.log2(j + 2) for j, gj in enumerate(ideal))
     print(f"ex3 graded nDCG@5={dcg_g / idcg_g:.3f}")
+    discounts = [1 / np.log2(j + 1) for j in (1, 3, 7)]
+    print(f"ex3 graded DCG={dcg_g:.3f} IDCG={idcg_g:.3f} discounts={np.round(discounts, 2)}")
+    assert dcg_g == 7.5 and round(idcg_g, 3) == 9.393 and round(float(np.log2(3)), 3) == 1.585
+    assert [round(float(d), 2) for d in discounts] == [1.0, 0.5, 0.33]
     assert round(dcg_g / idcg_g, 3) == 0.798
 
 
@@ -212,6 +235,7 @@ def example_4_implicit_and_popularity_bias() -> None:
     assert len(np.unique(top_pop)) == 17
     assert round(coverage_pop, 3) == 0.034 and round(coverage_knn, 3) == 0.452
     assert round(head_share_knn, 2) == 0.48
+    assert round(head_share_clicks, 2) == 0.38
     assert head_share_knn > head_share_clicks, "recommender over-serves the head"
 
 

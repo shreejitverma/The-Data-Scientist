@@ -34,7 +34,7 @@ def example_1_pinball() -> None:
     best = grid[::5][int(np.argmin(losses))]
     q90 = np.quantile(y, 0.9)
     print(f"ex1 gamma demand: empirical 90th percentile={q90:.1f}, pinball minimizer={best:.1f}")
-    assert abs(best - q90) < 2.5 and round(q90, 1) == 194.4
+    assert abs(best - q90) < 2.5 and round(q90, 1) == 194.4 and best == 195.0
     # Pinball at tau=0.5 is half the absolute error.
     assert np.isclose(pinball(y[:10], np.zeros(10), 0.5), 0.5 * np.mean(np.abs(y[:10])))
 
@@ -130,6 +130,7 @@ def example_3_conformal_under_drift() -> None:
     print(f"ex3 rolling calibration, last 500 steps={cr[-500:].mean():.3f}")
     assert cf.mean() < 0.65 and abs(cr[-500:].mean() - 0.9) < 0.03
     assert (round(cf.mean(), 3), round(cr.mean(), 3)) == (0.622, 0.874)
+    assert round(cr[-500:].mean(), 3) == 0.9
 
 
 # Hierarchy: total = A + B, A = A1 + A2, B = B1 + B2. Rows of S map bottom to all nodes.

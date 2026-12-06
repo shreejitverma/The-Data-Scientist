@@ -18,7 +18,7 @@ This checklist walks a project from framing to handoff, names the evidence each 
 - A project is a chain of gates; each gate has a question, a piece of evidence, and an owner, and you do not pass it on a feeling.
 - Before modeling, estimate the value ceiling: what a perfect model would be worth and what a realistic one keeps.
 - Before trusting a model, screen for leakage: any single feature that nearly separates the classes is guilty until proven innocent.
-- Before claiming an improvement, know the noise: the same model's test AUC on the archive churn data moves by 0.06 across random splits.
+- Before claiming an improvement, know the noise: the same model's test AUC on the archive churn data moves by about 0.06 across random splits.
 - Finish with a decision, a handoff and a monitoring plan, not a notebook.
 
 ## Learning objectives
@@ -200,9 +200,9 @@ A model trained with it would look excellent offline and be useless in productio
 The same logistic regression is fit on 30 random stratified 75/25 splits:
 
 - Majority-class accuracy is 0.855, the floor any classifier must beat.
-- Test AUC averages 0.819 with standard deviation 0.016, ranging from 0.784 to 0.843.
+- Test AUC averages about 0.819 with standard deviation about 0.016, ranging from about 0.784 to about 0.843.
 
-A 0.06 swing comes from the split alone.
+A swing of about 0.06 comes from the split alone.
 An "improvement" of 0.01 measured on a single split is noise; compare candidate models on the same folds and look at the paired differences, or report the mean and spread across repeated splits.
 
 ## Pitfalls
@@ -237,7 +237,7 @@ Score each raw feature alone by AUC (folded so 0.3 counts as 0.7) and investigat
 
 In the churn example, how much did test AUC vary across 30 random splits for one fixed model?
 ?
-From 0.784 to 0.843, standard deviation 0.016, so a 0.01 gain on one split is noise.
+From about 0.784 to about 0.843, standard deviation about 0.016, so a 0.01 gain on one split is noise.
 
 What is the right way to compare two models when the noise band is wide?
 ?

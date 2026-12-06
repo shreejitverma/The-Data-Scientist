@@ -175,7 +175,8 @@ Bootstrapping the gold sample gives a 95 percent interval of 0.077 to 0.118, whi
 
 ### Example 4: random versus systematic label noise
 
-Two-phrase reviews ("the film was not dull the film was good"), 51.1 percent of which contain a negation, are labeled three ways for 6,000 training examples; a TF-IDF bigram logistic regression is tested on 3,000 gold-labeled reviews:
+Two-phrase reviews ("the film was not dull the film was good"), 51.1 percent of which contain a negation, are labeled three ways for 6,000 training examples; a TF-IDF bigram logistic regression is tested on 3,000 gold-labeled reviews.
+The accuracies come from a solver, so they are approximate: each 1.00 is above 0.99, and the last row is about right, within 0.02.
 
 | Training labels | Test accuracy | Accuracy on reviews with a negation |
 | :--- | ---: | ---: |

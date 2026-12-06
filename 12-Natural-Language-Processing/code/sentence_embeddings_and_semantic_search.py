@@ -48,6 +48,7 @@ def example_1_metrics_by_hand() -> None:
     print(f"ex1 nDCG@5={n5:.3f} MRR={mrr:.3f} recall@5={recall5:.2f}")
     assert round(dcg(ranked), 3) == 9.323 and round(n5, 3) == 0.861
     assert round(mrr, 3) == 0.444 and recall5 == 0.5
+    assert round(dcg(sorted(pool, reverse=True)[:5]), 3) == 10.823
 
 
 # ---------------------------------------------------------------- data and retrievers
@@ -182,7 +183,7 @@ def example_2_retrieval() -> np.ndarray:
     assert abs(only_lsa - 0.06) < 0.01 and abs(only_bm25 - 0.04) < 0.01
 
     r = {k: {m: round(v, 3) for m, v in d.items()} for k, d in res.items()}
-    assert n == 863
+    assert n == 863 and round(qlen, 1) == 21.7
     assert r["TF-IDF cosine"] == {"R@1": 0.783, "R@10": 0.893, "MRR": 0.826, "nDCG@10": 0.840}
     assert r["BM25"] == {"R@1": 0.761, "R@10": 0.886, "MRR": 0.807, "nDCG@10": 0.824}
     dense = {

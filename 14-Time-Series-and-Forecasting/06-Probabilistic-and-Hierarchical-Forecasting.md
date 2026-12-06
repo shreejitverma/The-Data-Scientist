@@ -125,6 +125,7 @@ All numbers below are computed in [code/probabilistic_and_hierarchical_forecasti
 ### Example 2: four ways to build a 90 percent interval
 
 The data have noise that grows with $x$ and heavy Student-$t$ tails; 4,000 training points, 2,000 calibration points, 20,000 test points.
+The models are fitted, so coverages are about the values shown (within 0.015) and widths within 2 percent.
 
 | Method | Coverage | Coverage, $x < 2$ | Coverage, $x > 8$ | Mean width |
 | :--- | ---: | ---: | ---: | ---: |
@@ -150,6 +151,7 @@ One-step forecast errors of an AR(1) whose noise standard deviation doubles half
 
 A total splits into two regions, each into two stores (seven nodes).
 The four stores share a common AR(1) factor and have their own noise and persistence; each node gets an AR(1) base forecast from 60 observations, over 3,000 simulated replications.
+Reconciliation goes through matrix solves, so the MSEs are about the values shown, within 0.01.
 
 | Method | MSE, total | MSE, regions | MSE, stores | MSE, all nodes | vs base |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -160,7 +162,7 @@ The four stores share a common AR(1) factor and have their own noise and persist
 
 - Base forecasts are incoherent: the total forecast differs from the sum of store forecasts by 1.51 units on average.
 - Bottom-up is worst at the top, because summing four noisy forecasts accumulates their errors.
-- OLS and WLS are coherent and slightly more accurate overall; here the gain is small (1.5 percent) because the base forecasts are already good.
+- OLS and WLS are coherent and slightly more accurate overall; here the gain is small (about 1.5 percent) because the base forecasts are already good.
   The larger practical benefit is coherence itself: plans at every level agree, and nobody has to choose which number is "right".
 
 ## Pitfalls

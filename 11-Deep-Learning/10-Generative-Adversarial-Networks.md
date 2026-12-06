@@ -161,7 +161,7 @@ A mode counts as covered if at least 1 percent of 5,000 samples fall within 0.15
 
 | Model | Modes covered | High-quality samples |
 | :--- | :--- | :--- |
-| Non-saturating GAN | 8/8 | about 0.70 |
+| Non-saturating GAN | 8/8 on macOS (at least 6/8 asserted) | about 0.70 |
 | WGAN-GP | 7/8 or 8/8 | about 0.2 |
 
 ![Real eight-Gaussian data and samples from a non-saturating GAN and a WGAN-GP](assets/gan-eight-gaussians.png)

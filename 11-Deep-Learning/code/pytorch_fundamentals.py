@@ -260,6 +260,7 @@ def example_8_reproducibility() -> None:
     _, c, _, _ = train_model(seed=2, epochs=3)
     print(f"ex8 seed 1 twice: {a[-1]:.6f} {b[-1]:.6f}; seed 2: {c[-1]:.6f}")
     assert a == b and a != c
+    assert abs(a[-1] - 0.486) < 0.01 and abs(c[-1] - 0.497) < 0.01
 
 
 if __name__ == "__main__":

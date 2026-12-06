@@ -185,7 +185,7 @@ def example_2_small_data() -> None:
         )
     assert near(res[False][0], 0.92, 0.03) and near(res[False][2], 0.58, 0.03), res
     assert near(res[True][0], 0.88, 0.03) and near(res[True][2], 0.80, 0.03), res
-    assert all(0.005 < v[1] < 0.035 for v in res.values())  # seed-to-seed sd 0.01 to 0.02
+    assert all(0.005 < v[1] < 0.035 for v in res.values())  # seed-to-seed sd about 0.01 to 0.03
     assert res[False][0] - res[True][0] > 0.015  # augmentation costs clean accuracy here
     assert res[True][2] - res[False][2] > 0.15  # and buys a lot of shift robustness
 

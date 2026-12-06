@@ -164,7 +164,7 @@ Real text is never generated this way, which is why the next example matters mor
 ### Example 2: topics in 1,000 movie plots
 
 The vocabulary keeps words written in lower case at least 80 percent of the time (which removes character and place names), drops scikit-learn stop words and words in fewer than 10 or more than half the documents: 2,640 terms and 91,663 nonzeros.
-NMF on TF-IDF with $K = 8$ finds, with per-topic NPMI over the top 10 words:
+NMF on TF-IDF with $K = 8$ finds, with per-topic NPMI over the top 10 words (each NPMI about right, within 0.02):
 
 | NPMI | Top words | A human label |
 | ---: | :--- | :--- |
@@ -180,7 +180,7 @@ NMF on TF-IDF with $K = 8$ finds, with per-topic NPMI over the top 10 words:
 Mean NPMI is about 0.14 for NMF and 0.15 for LDA with the same $K$.
 The lowest-coherence topics are the ones a reader also finds weakest: "film director ... plot" mixes plots about filmmaking with summary boilerplate.
 
-Varying $K$ for NMF:
+Varying $K$ for NMF (each mean NPMI about right, within 0.01):
 
 | $K$ | 4 | 8 | 16 | 32 |
 | :--- | ---: | ---: | ---: | ---: |

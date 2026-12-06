@@ -45,7 +45,7 @@ def example_1_iou() -> None:
     same = np.array([[10, 20, 30, 40]])
     assert np.allclose(xywh_to_xyxy(np.array([[10, 20, 20, 20]])), same)
     assert np.allclose(cxcywh_to_xyxy(np.array([[20, 30, 20, 20]])), same)
-    assert round(v, 3) == 0.143
+    assert round(v, 3) == 0.143 and round(v * 175) == 25
     shifts = {
         s: iou_matrix(np.array([[0, 0, s, s]]), np.array([[1, 0, s + 1, s]]))[0, 0]
         for s in (40, 10, 4)
@@ -87,7 +87,7 @@ def example_2_nms() -> None:
         found = len(set(owner[keep]))
         res[thr] = (len(keep), found)
         print(f"ex2 NMS IoU threshold={thr}: boxes kept={len(keep)} distinct objects kept={found}")
-    assert round(gt_iou, 3) == 0.571
+    assert round(gt_iou, 3) == 0.571 and (len(boxes), len(gt)) == (18, 3)
     assert res == {0.3: (2, 2), 0.5: (2, 2), 0.7: (3, 3), 0.9: (11, 3)}
 
 
@@ -157,6 +157,7 @@ def example_4_ap_by_hand() -> None:
     print(f"ex4 recall={rec.tolist()} precision={np.round(prec, 3).tolist()}")
     print(f"ex4 AP (all-point)={ap:.4f}")
     assert np.allclose(rec, [0.25, 0.5, 0.5, 0.75, 0.75])
+    assert np.round(prec, 3).tolist() == [1.0, 1.0, 0.667, 0.75, 0.6]
     assert round(ap, 4) == 0.6875  # 0.25 * 1 + 0.25 * 1 + 0.25 * 0.75
 
 

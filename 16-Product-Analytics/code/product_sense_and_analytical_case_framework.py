@@ -38,7 +38,7 @@ def example_1_fermi() -> None:
     print(f"ex1 Monte Carlo median={p50:,.0f}, 80% interval {p10:,.0f} to {p90:,.0f}")
     assert round(point, -3) == 124_000
     assert (round(p10, -3), round(p90, -3)) == (57_000, 269_000)
-    assert abs(p50 / point - 1) < 0.02
+    assert abs(p50 / point - 1) < 0.02 and round(p50) == 124_107
     width = p90 / p10
     single_widths = [hi / lo for lo, hi in factors.values() if hi > lo]
     print(f"ex1 80% interval ratio={width:.1f}; factor ratios={np.round(single_widths, 2)}")

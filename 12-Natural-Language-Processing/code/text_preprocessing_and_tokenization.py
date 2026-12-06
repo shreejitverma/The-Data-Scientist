@@ -95,7 +95,7 @@ def example_3_zipf_heaps(plots: list[str]) -> None:
     print(f"ex3 zipf slope={zipf_slope:.2f} heaps beta={beta:.2f}")
     print(f"ex3 vocab at half corpus={half_vocab} at full={v} growth={v / half_vocab - 1:.2f}")
     assert (n, v) == (427995, 24413)
-    assert round(top10, 2) == 0.25 and round(hapax, 2) == 0.38 and round(stop_share, 2) == 0.47
+    assert round(top10, 3) == 0.246 and round(hapax, 3) == 0.379 and round(stop_share, 3) == 0.472
     assert counts.most_common(1)[0][0] == "the"
     assert -1.15 < zipf_slope < -0.85 and abs(zipf_slope + 0.91) < 0.01
     assert 0.55 < beta < 0.75 and abs(beta - 0.65) < 0.01
@@ -224,8 +224,9 @@ def example_4_bpe(plots: list[str]) -> None:
         print(f"ex4 3000 merges: {w} -> {big.encode_word(w)}")
     fert = dict(rows)
     print(f"ex4 fertility={fert}")
+    assert round(fert[0], 2) == 5.54 and round(fert[300], 2) == 2.38
     assert round(fert[1000], 2) == 1.83 and round(fert[3000], 2) == 1.45
-    assert round(oov, 3) == 0.190
+    assert round(oov, 3) == 0.190 and len(vocab) == 3027 and oov_types == 7516
     assert big.encode_word("unbelievably") == ["un", "believ", "ably_"]
     assert big.encode_word("spaceships") == ["sp", "ac", "es", "hi", "ps_"]
 
@@ -248,7 +249,7 @@ def example_5_stemming(plots: list[str]) -> None:
         print(f"ex5 toy_stem({a})={toy_stem(a)}  toy_stem({b})={toy_stem(b)}")
     lemma = {"ran": "run", "running": "run", "runs": "run", "better": "good", "mice": "mouse"}
     print(f"ex5 a lemmatizer maps by dictionary and part of speech: {lemma}")
-    assert round(reduction, 2) == 0.21
+    assert len(stems) == 19350 and round(reduction, 3) == 0.207
     assert toy_stem("news") == toy_stem("new") == "new"  # over-stemming: unrelated words merge
     assert toy_stem("running") == "runn" != toy_stem("run")  # under-stemming: related words split
     assert toy_stem("ran") != toy_stem("run")  # irregular forms need a lemmatizer

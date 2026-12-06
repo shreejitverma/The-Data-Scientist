@@ -152,6 +152,8 @@ def example_2_models() -> None:
     assert abs(c["good"] - 1.8) < 0.1 and abs(c["not"] - 0.1) < 0.1
     assert abs(c["not good"] + 10.7) < 0.2
     assert X.shape == (4000, 8641) and X.nnz == 111827
+    assert round(100 * X.nnz / np.prod(X.shape), 2) == 0.32
+    assert (len(d_tr), len(d_te), y.mean()) == (4000, 2000, 0.5)
     assert round(dense_mb) == 277 and round(sparse_mb, 2) == 1.36
 
 
@@ -180,18 +182,20 @@ def example_4_hashing() -> None:
     """The hashing trick: fixed memory, no vocabulary to store, but collisions."""
     docs, _ = reviews(n=2000)
     vocab = CountVectorizer().fit(docs).get_feature_names_out()
-    shared = {}
+    shared, formula = {}, {}
     for bits in (10, 14, 18):
         hv = HashingVectorizer(n_features=2**bits, alternate_sign=False, norm=None)
         cols = hv.transform(vocab).indices  # one column per vocabulary word
         load = Counter(cols.tolist())
         shared[bits] = sum(load[c] > 1 for c in cols) / len(vocab)
         expected = 1 - (1 - 2.0**-bits) ** (len(vocab) - 1)
+        formula[bits] = round(expected, 3)
         print(f"ex4 2^{bits} columns: share of {len(vocab)} words colliding={shared[bits]:.3f}")
         print(f"ex4 2^{bits} columns: uniform-hash expectation={expected:.3f}")
     assert len(vocab) == 6499
     assert round(shared[10], 3) == 0.998 and round(shared[14], 3) == 0.319
     assert round(shared[18], 3) == 0.023
+    assert formula == {10: 0.998, 14: 0.327, 18: 0.024}
 
 
 if __name__ == "__main__":

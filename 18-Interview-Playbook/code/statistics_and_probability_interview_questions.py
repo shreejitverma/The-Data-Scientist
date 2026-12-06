@@ -54,6 +54,7 @@ def p04_sample_size() -> None:
     rule = 16 * pbar * (1 - pbar) / (p2 - p1) ** 2
     print(f"p04 n per arm={np.ceil(n):.0f} (rule of thumb 16 p(1-p)/d^2 = {rule:.0f})")
     assert int(np.ceil(n)) == 14751 and round(rule) == 15036
+    assert 0 < rule / np.ceil(n) - 1 < 0.02
 
 
 def p05_precision_at_low_base_rate() -> None:
@@ -172,6 +173,7 @@ def p13_delta_method_ctr(seed: int = 3) -> None:
     print(f"p13 bootstrap se={np.std(boot):.5f}")
     assert close(ctr, 0.0624, 4) and close(naive_se, 0.00074, 5) and close(delta_se, 0.00102, 5)
     assert close(delta_se / naive_se, 1.4, 1) and abs(np.std(boot) / delta_se - 1) < 0.05
+    assert close(np.std(boot), 0.00104, 5)
 
 
 def p14_geometric() -> None:

@@ -181,9 +181,9 @@ A real attack would open a shell instead of setting a flag.
 
 A pipeline of mean imputer, scaler and logistic regression is dumped with joblib together with the scikit-learn version, the feature list and the training row count.
 
-- The bundle is 2.1 KB: the fitted parameters, not the data.
+- The bundle is about 2 KB: the fitted parameters, not the data.
 - The reloaded pipeline gives identical probabilities on the first five rows.
-- A compatibility check comparing major and minor versions accepts the running version (1.9) and rejects 1.4.2.
+- A compatibility check comparing major and minor versions accepts the running version and rejects 1.4.2.
 
 ### Example 3: batch versus one-row calls
 

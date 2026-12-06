@@ -149,7 +149,7 @@ The bug costs little accuracy here, which is exactly why it survives in real cod
 
 A linear regression on 1,000 standardized examples is trained twice: once comparing `pred.squeeze(-1)` with targets of shape `(N,)`, once comparing the raw `(N, 1)` predictions.
 The second subtraction broadcasts to an $N \times N$ matrix (shape `(64, 64)` for a batch of 64), so the loss compares every prediction with every target and is minimized by predicting the mean.
-Test $R^2$ is about 0.995 with the correct shapes and about 0.01 with the bug, and nothing crashes.
+In-sample $R^2$ is about 0.995 with the correct shapes and about 0.01 with the bug, and nothing crashes.
 
 ### Example 5: evaluating in train mode
 

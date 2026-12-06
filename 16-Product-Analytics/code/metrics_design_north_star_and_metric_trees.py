@@ -23,13 +23,18 @@ def example_1_metric_tree() -> None:
     print(f"ex1 revenue before={rev_b:,.0f} after={rev_a:,.0f} change={rev_a / rev_b - 1:+.2%}")
     assert round(rev_b) == 360_000 and round(rev_a) == 388_125
     shares = {}
+    contributions = {}
     for k in before:
         lc = np.log(after[k] / before[k])
+        contributions[k] = round(float(lc), 4)
         shares[k] = lc / total_log
         print(f"ex1 {k:17s} change={after[k] / before[k] - 1:+.1%} log contribution={lc:+.4f} "
               f"share of revenue change={shares[k]:+.0%}")  # fmt: skip
     assert np.isclose(sum(shares.values()), 1.0)
     assert round(shares["visitors"], 2) == 1.86 and round(shares["conversion"], 2) == -1.40
+    assert contributions == {
+        "visitors": 0.1398, "conversion": -0.1054, "orders_per_buyer": 0.0, "aov": 0.0408,
+    }  # fmt: skip
 
 
 def example_2_sensitivity() -> None:
@@ -48,10 +53,12 @@ def example_2_sensitivity() -> None:
     }
     z = stats.norm.ppf(0.975) + stats.norm.ppf(0.8)
     required = {}
+    cvs = {}
     for name, x in candidates.items():
         cv = x.std() / x.mean()
         n_arm = 2 * (z * cv / 0.01) ** 2
         required[name] = n_arm
+        cvs[name] = round(float(cv), 2)
         print(f"ex2 {name:32s} CV={cv:5.2f} users per arm for a 1% lift={n_arm:,.0f}")
     assert required["sessions per user"] < required["conversion rate"]
     assert required["conversion rate"] < required["revenue per user"]
@@ -66,6 +73,7 @@ def example_2_sensitivity() -> None:
         "revenue per user, capped at p99": 9.3,
     }
     assert round(required["sessions per user"], -3) == 76_000
+    assert list(cvs.values()) == [0.69, 4.38, 8.68, 7.69]
     times = required["revenue per user"] / required["sessions per user"]
     print(f"ex2 revenue per user needs {times:.0f}x the users of sessions per user")
     assert round(times) == 157

@@ -304,6 +304,7 @@ def example_2_taggers() -> None:
     assert np.allclose(lr[:4], [0.97, 0.97, 0.92, 0.94], rtol=0, atol=0.01), lr
     assert abs(lr[4] - 20) < 8 and crf[4] == 0
     assert np.allclose(crf[:4], lr[:4], rtol=0, atol=0.01), crf
+    assert np.allclose(crf[:4], [0.97, 0.97, 0.93, 0.95], rtol=0, atol=0.01), crf
 
 
 if __name__ == "__main__":

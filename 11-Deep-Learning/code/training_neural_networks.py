@@ -46,6 +46,17 @@ def example_1_initialization() -> None:
     assert 0.1 < results[("tanh", "Xavier")] < 1.0
     assert results[("tanh", "N(0, 1)")] > 0.95, "tanh saturates at +-1"
     assert results[("tanh", "N(0, 0.01^2)")] < 1e-15
+    ref = {
+        ("relu", "N(0, 1)"): 8.1e20,
+        ("relu", "N(0, 0.01^2)"): 8.1e-20,
+        ("relu", "Xavier"): 0.00067,
+        ("relu", "He"): 0.686,
+        ("tanh", "N(0, 1)"): 0.974,
+        ("tanh", "N(0, 0.01^2)"): 1.17e-16,
+        ("tanh", "Xavier"): 0.157,
+        ("tanh", "He"): 0.553,
+    }
+    assert all(abs(results[k] / v - 1) < 0.05 for k, v in ref.items()), results
     gains = nn.init.calculate_gain("relu"), nn.init.calculate_gain("tanh")
     print(f"ex1 torch recommended gains: relu={gains[0]:.4f} tanh={gains[1]:.4f}")
     assert math.isclose(gains[0], math.sqrt(2)) and math.isclose(gains[1], 5 / 3)
@@ -166,6 +177,8 @@ def example_4_gradient_noise() -> None:
     )
     print(f"ex4 ratio per 4x batch: {ratios[0]:.2f}, {ratios[1]:.2f} (theory about 2)")
     assert 1.7 < ratios[0] < 2.3 and 1.7 < ratios[1] < 2.6
+    assert all(abs(errs[b] / e - 1) < 0.01 for b, e in [(16, 1.272), (64, 0.630), (256, 0.295)])
+    assert abs(ratios[0] - 2.02) < 0.02 and abs(ratios[1] - 2.14) < 0.02
 
 
 def train(batch: int, lr: float, epochs: int = 20, seed: int = 0) -> tuple[float, int]:

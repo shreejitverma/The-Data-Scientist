@@ -193,8 +193,8 @@ Quadrupling the width cuts the error about sixteenfold, as the $h^2$ bound predi
 A 4-5-3 ReLU network with softmax cross-entropy on 16 random points, implemented with the `forward`, `softmax_xent` and `backward` functions in the code:
 
 - Loss from numpy and from `torch.nn.functional.cross_entropy` agree: 1.803355.
-- The largest difference between the numpy gradients and torch autograd's, in float64, is $1.1 \times 10^{-16}$: machine precision.
-- Central finite differences with $\epsilon = 10^{-6}$ over all 35 weights give a relative error $\lVert g_{num} - g_{ana}\rVert / \lVert g_{num} + g_{ana}\rVert = 2.8 \times 10^{-10}$.
+- The largest difference between the numpy gradients and torch autograd's, in float64, is below $10^{-15}$: machine precision.
+- Central finite differences with $\epsilon = 10^{-6}$ over all 35 weights give a relative error $\lVert g_{num} - g_{ana}\rVert / \lVert g_{num} + g_{ana}\rVert$ of order $10^{-10}$.
 
 > [!tip] Reading a gradient check
 > In float64, a relative error below $10^{-7}$ means the gradient is right; around $10^{-4}$ usually means a bug in a rarely active branch; above $10^{-2}$ the gradient is wrong.

@@ -179,7 +179,7 @@ A 2-block pre-norm encoder ($d = 64$, 4 heads, 102,346 parameters) is trained fo
 | Learned positional embeddings | 1.00 | about 0.99 |
 
 Without positions the model sees a bag of tokens and cannot know which one belongs where; with learned positional embeddings it solves the task, getting about 99 percent of whole sequences exactly right.
-Compare the GRU encoder-decoder in [Recurrent Networks](06-Recurrent-Networks-LSTM-and-GRU.md), which reached a whole-sequence accuracy of 0.017 on the same length-15 task: attention gives every output position a direct path to every input position, so there is no bottleneck to squeeze through.
+Compare the GRU encoder-decoder in [Recurrent Networks](06-Recurrent-Networks-LSTM-and-GRU.md), which got under 5 percent of whole sequences right on the same length-15 task: attention gives every output position a direct path to every input position, so there is no bottleneck to squeeze through.
 
 ## Pitfalls
 

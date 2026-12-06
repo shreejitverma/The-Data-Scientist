@@ -186,7 +186,7 @@ A 2-layer encoder with random weights processes the 3-token input `[5, 6, 7]` al
 
 Changing the last three tokens of a 6-token input:
 
-- With the causal mask, the outputs at the first three positions change by exactly 0.
+- With the causal mask, the outputs at the first three positions change by less than $10^{-5}$ (floating-point noise).
 - Without it (bidirectional encoder), they change by up to about 0.45, because every position sees the future.
 
 ### Example 3: order matters, and positions provide it
@@ -197,15 +197,15 @@ Trained on 4,000 examples and tested on 2,000 (positive rate 0.498):
 
 | Model | Test accuracy |
 | :--- | ---: |
-| Bag-of-words logistic regression | 0.48 |
+| Bag-of-words logistic regression | about 0.48 |
 | Transformer without positional embeddings | about 0.5 |
-| Transformer with learned positional embeddings | 1.00 |
+| Transformer with learned positional embeddings | above 0.995 |
 
 Without positions the transformer is as blind as the bag of words: both score at chance, and the position-free transformer's exact score near 0.5 depends on the platform's floating-point kernels.
 
 ### Example 4: seed variance
 
-The same transformer trained on only 600 examples with five seeds scores between 0.97 and 0.99 on 2,000 test examples: mean about 0.98, standard deviation about 0.01, range about 2 points.
+The same transformer trained on only 600 examples with five seeds scores between about 0.97 and 0.99 on 2,000 test examples: mean about 0.98, standard deviation about 0.01, range about 2 points.
 A single-seed comparison of two models that differ by one point would be meaningless here.
 
 ## Pitfalls

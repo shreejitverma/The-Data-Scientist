@@ -101,7 +101,9 @@ def example_1_global_model() -> None:
     train_series = make_series(300, 240, period=7, seed=0)
     model = train(train_series)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"ex1 parameters={n_params:,} training windows={len(windows(train_series)[0]):,}")
+    n_windows = len(windows(train_series)[0])
+    print(f"ex1 parameters={n_params:,} training windows={n_windows:,}")
+    assert n_windows == 7_500
     seen = evaluate(model, train_series, period=7)
     new_same = evaluate(model, make_series(200, 240, period=7, seed=1), period=7)
     new_other = evaluate(model, make_series(200, 240, period=12, seed=2), period=12)
@@ -122,6 +124,8 @@ def example_1_global_model() -> None:
     got = [list(r.values()) for r in (seen, new_same, new_other)]
     ref = [[0.479, 0.608, 0.810], [0.419, 0.544, 0.823], [1.875, 0.866, 0.304]]
     assert np.allclose(got, ref, atol=0.015), got
+    snaive = [round(r["MASE seasonal naive"], 3) for r in (seen, new_same, new_other)]
+    assert snaive == [0.608, 0.544, 0.866], snaive
     assert n_params == 87_580
 
 
@@ -139,6 +143,7 @@ def example_2_tokenization() -> None:
     print(f"ex2 Chronos-style bins={len(centers)} bin width={edges[1] - edges[0]:.5f} (scaled)")
     print(f"ex2 max relative quantization error={rel_err:.4%}")
     assert len(centers) == 4094 and rel_err < 0.01
+    assert round(edges[1] - edges[0], 5) == 0.00733 and round(rel_err, 4) == 0.0053
     # PatchTST: patches of 16 with stride 8 over a lookback of 512.
     n_patches = (512 - 16) // 8 + 1
     print(f"ex2 PatchTST tokens for L=512, patch 16, stride 8: {n_patches}")

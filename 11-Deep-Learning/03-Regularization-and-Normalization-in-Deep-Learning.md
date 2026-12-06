@@ -188,7 +188,7 @@ Adam with L2 crushes the quiet weight to zero and barely touches the noisy one: 
 
 ### Example 2: dropout's expectation
 
-`nn.Dropout(p=0.5)` applied to a million ones keeps 50.02 percent of them, sets them to exactly 2, and leaves the mean at 1.0004.
+`nn.Dropout(p=0.5)` applied to a million ones keeps about half of them (within 0.2 points of 50 percent), sets them to exactly 2, and leaves the mean within 0.005 of 1.
 In eval mode the output is identical to the input.
 
 ### Example 3: regularizers on noisy labels
@@ -245,7 +245,7 @@ Augmentation teaches the invariance from data, at a small cost on unshifted imag
 - **Early stopping on the test set.**
   The test score is then optimistically biased; stop on a validation split and touch the test set once.
 - **Augmentations that change the label or leak into evaluation.**
-  Flipping a "6" can make a "9"; augmenting the validation set makes it unlike production.
+  Rotating a "6" by 180 degrees makes a "9"; augmenting the validation set makes it unlike production.
 - **Batch norm with tiny or non-independent batches.**
   Batches of 2 to 4, or batches of highly correlated samples (one user, one video), give noisy and biased statistics; use group or layer norm.
 - **Fine-tuning a batch-norm model without thinking about running statistics.**

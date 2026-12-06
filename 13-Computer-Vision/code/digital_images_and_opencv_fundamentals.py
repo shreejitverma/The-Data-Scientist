@@ -25,6 +25,7 @@ def example_1_array() -> np.ndarray:
     print(f"ex1 pixel (row 0, col 0)={img[0, 0].tolist()}")
     assert means.round(1).tolist() == [144.7, 145.5, 140.9]
     assert (h, w, c) == (427, 640, 3) and img.dtype == np.uint8 and img.nbytes == 819_840
+    assert img[0, 0].tolist() == [174, 201, 231]
     chw = np.transpose(img, (2, 0, 1))  # PyTorch layout
     assert chw.shape == (3, 427, 640) and np.shares_memory(chw, img)  # a view, not a copy
     return img
@@ -84,7 +85,7 @@ def example_4_hsv(img: np.ndarray) -> np.ndarray:
     v = hsv[..., 2][blue]
     v5, v95 = np.percentile(v, [5, 95])
     print(f"ex4 brightness V of selected pixels, 5th to 95th percentile: {v5:.2f} to {v95:.2f}")
-    assert np.allclose(hsv, ref)
+    assert np.abs(hsv - ref).max() < 1e-15
     assert round(blue.mean(), 3) == 0.128 and (round(v5, 2), round(v95, 2)) == (0.53, 1.00)
     assert np.round(hsv[0, 0], 3).tolist() == [0.588, 0.247, 0.906]
     return blue
@@ -107,6 +108,7 @@ def example_5_aliasing() -> None:
     print(f"ex5 stripes mean={stripes.mean():.1f}")
     print(f"ex5 nearest x0.5: unique values={np.unique(near).tolist()} mean={near.mean():.1f}")
     print(f"ex5 area x0.5: unique values={np.unique(area).tolist()} mean={area.mean():.1f}")
+    assert stripes.mean() == 127.5
     assert np.unique(near).tolist() == [0] and np.unique(area).tolist() == [127.5]
 
 
@@ -124,6 +126,7 @@ def example_6_rotation() -> None:
     print(f"ex6 M=\n{np.round(M, 3)}")
     print(f"ex6 bounding box of rotated image: {new_w:.1f} x {new_h:.1f} (was {w} x {h})")
     assert np.allclose(center, [cx, cy])
+    assert np.round(M, 3).tolist() == [[0.866, 0.5, -63.878], [-0.5, 0.866, 188.604]]
     assert round(new_w, 1) == round(w * c + h * s, 1) == 767.8
     assert round(new_h, 1) == round(w * s + h * c, 1) == 689.8
 

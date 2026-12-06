@@ -203,6 +203,7 @@ def example_4_change_points() -> None:
     )
     assert len(found_bs) == 3
     assert found_pelt == [151, 245, 450] and found_bs == [147, 245, 450]
+    assert round(penalty, 1) == 25.6
     tiny = pelt(x, penalty=1.0)
     print(f"ex4 PELT with penalty 1.0 finds {len(tiny)} change points")
     assert len(tiny) == 71

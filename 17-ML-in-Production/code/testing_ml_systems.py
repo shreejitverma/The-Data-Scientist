@@ -117,6 +117,7 @@ def example_2_behavioral_tests() -> dict:
         assert inv == 0.0
         assert p_safe < 0.10 and p_risky > 0.50
     print(f"ex2 test default rate={test['default'].mean():.3f}")
+    assert round(test["default"].mean(), 3) == 0.122
     assert np.allclose(out["unconstrained"], [0.69, 0.38, 0.11], rtol=0, atol=0.02)
     assert abs(out["monotone"][0] - 0.75) < 0.02 and out["monotone"][1:] == (0.0, 0.0)
     assert out["monotone"][0] - out["unconstrained"][0] > 0.03

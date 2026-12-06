@@ -135,8 +135,8 @@ Every model is LightGBM with 200 trees, trained on the scale-normalized target.
 
 One-step-ahead models with lags 1 to 14, rolling means and calendar features:
 
-- Shuffled 5-fold cross-validation: MAE about 21.0.
-- Train on everything before the last 90 days, test on those 90 days: MAE about 23.5.
+- Shuffled 5-fold cross-validation: MAE about 21.
+- Train on everything before the last 90 days, test on those 90 days: MAE about 23.5, good to about half a unit.
 
 The forward estimate is about 12 percent worse, and it is the one that reflects deployment.
 Part of the gap is genuine (the last 90 days lie further along the trend); part is that shuffled folds let the model interpolate between neighbors it has seen.
@@ -145,12 +145,13 @@ Either way, only the forward number is an honest forecast error.
 ### Example 2: recursive versus direct, by horizon
 
 Forecast the last 14 days of all 40 stores from a single origin.
+LightGBM results move by up to 2 percent across platforms, so the model MAEs are about these values, to the nearest unit; seasonal naive is exact.
 
 | Strategy | MAE overall | MAE at $h = 1$ | MAE at $h = 14$ |
 | :--- | ---: | ---: | ---: |
-| Recursive (one $h = 1$ model, fed back) | 28.1 | 15.4 | 23.3 |
-| Direct (14 models) | 25.8 | 15.4 | 20.2 |
-| One model with lags of at least 14 | 26.0 | 22.1 | 20.2 |
+| Recursive (one $h = 1$ model, fed back) | 28 | 15 | 23 |
+| Direct (14 models) | 26 | 15 | 20 |
+| One model with lags of at least 14 | 26 | 22 | 20 |
 | Seasonal naive (same weekday two weeks earlier) | 46.3 | 44.7 | 32.0 |
 
 - At $h = 1$ recursive and direct are the same model, so they tie; at $h = 14$ direct and the lag-14 model are the same model, so they tie.
@@ -162,12 +163,12 @@ This is one origin and one dataset; rerun the comparison in a rolling-origin bac
 
 ### Example 3: global beats local, most when history is short
 
-Train with 120 or 365 days of history before a cutoff and test on the 90 days after it.
+Train with 120 or 365 days of history before a cutoff and test on the 90 days after it; MAEs are about these values, to the nearest unit.
 
 | History | Global MAE | Local MAE (40 separate models) |
 | :--- | ---: | ---: |
-| 120 days | 31.5 | 40.9 |
-| 365 days | 30.4 | 33.8 |
+| 120 days | 32 | 41 |
+| 365 days | 30 | 34 |
 
 With 120 days a local model sees 120 rows; the global model sees 40 times as many and learns the shared weekly and promotion effects once.
 The gap narrows as each series gets more history, but the global model still wins.
@@ -177,9 +178,9 @@ The gap narrows as each series gets more history, but the global model still win
 A single series rises by 0.5 a day for 400 days with a weekly cycle; after dropping the first 20 days for lags, train on 320 days and test on the last 60.
 
 - The training maximum is 276.1; the tree on the raw level never forecasts above about 268, while the test mean is 284.3.
-  MAE about 18.0.
+  MAE about 18.
 - The same tree predicting the change relative to the value 14 days earlier: MAE about 2.1.
-- Ridge regression on the same lags: MAE 1.78; with a clean linear trend, a linear model is hard to beat.
+- Ridge regression on the same lags: MAE about 1.78; with a clean linear trend, a linear model is hard to beat.
 
 ## Pitfalls
 

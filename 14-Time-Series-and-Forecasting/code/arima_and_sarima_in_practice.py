@@ -130,7 +130,7 @@ def example_3_sarima() -> None:
     print(f"ex3 Ljung-Box Q(24) p airline={lb_air:.3f} non-seasonal={lb_plain:.2e}")
     others = min(scores["seasonal naive"], scores["ARIMA(2,1,2)"])
     assert scores["SARIMA(0,1,1)(0,1,1)12"] < 0.5 * others
-    assert lb_air > 0.05 and lb_plain < 0.01
+    assert lb_air > 0.05 and lb_plain < 1e-20
     assert abs(th + 0.4) < 0.15 and abs(big + 0.6) < 0.2
     assert np.allclose([100 * v for v in scores.values()], [13.6, 13.4, 4.6], atol=0.1)
     # The likelihood is flat in the MA directions (a change of 1e-5 in log-likelihood moves

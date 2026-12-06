@@ -195,7 +195,7 @@ A 10 percent change in the recurrent gain is the difference between forgetting e
 
 ### Example 3: how far back does the last state look, at initialization?
 
-The mean $\lvert \partial h_T / \partial x_t \rvert$ over a batch of 64 random sequences of length 100, for 32-unit layers with PyTorch's default initialization:
+The mean $\lvert \partial h_T / \partial x_t \rvert$ over a batch of 64 random sequences of length 100, for 32-unit layers with PyTorch's default initialization (float32 products, quoted to two significant figures and asserted within 5 percent):
 
 | Layer | Lag 0 | Lag 20 | Lag 99 |
 | :--- | :--- | :--- | :--- |

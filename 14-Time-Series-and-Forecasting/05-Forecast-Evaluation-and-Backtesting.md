@@ -136,7 +136,7 @@ All numbers below are computed in [code/forecast_evaluation_and_backtesting.py](
 ### Example 2: each metric asks for a different forecast
 
 Demand is lognormal with $\mu = 3$, $\sigma = 0.8$ (200,000 draws): mean 27.68, median 20.08.
-The best constant forecast under each metric:
+The best constant forecast under each metric, found by a numerical minimizer, so each is about the value shown:
 
 | Metric | Best constant forecast |
 | :--- | ---: |
@@ -150,6 +150,7 @@ A team rewarded on MAPE will learn to under-forecast, and the stock-outs will no
 ### Example 3: a rolling-origin backtest
 
 A 120-month seasonal series is forecast from 25 origins (months 90 to 114) at horizons 1 to 6, refitting at each origin: 150 forecasts per method.
+The ETS row depends on an optimizer and is about the values shown; the naive rows are exact.
 
 | Method | MASE overall | MASE $h = 1$ | MASE $h = 6$ |
 | :--- | ---: | ---: | ---: |

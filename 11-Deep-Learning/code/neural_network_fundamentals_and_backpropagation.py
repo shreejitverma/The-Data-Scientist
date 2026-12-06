@@ -204,9 +204,9 @@ def example_4_gradient_check() -> None:
     print(f"ex4 loss numpy={loss:.6f} torch={t_loss.item():.6f}")
     print(f"ex4 max |numpy grad - torch grad|={max_diff_torch:.1e}")
     print(f"ex4 finite-difference relative error={rel_err:.1e} over {len(num)} weights")
-    assert abs(loss - t_loss.item()) < 1e-12
-    assert max_diff_torch < 1e-12
-    assert rel_err < 1e-7 and len(num) == 35
+    assert abs(loss - t_loss.item()) < 1e-12 and abs(loss - 1.803355) < 1e-6
+    assert max_diff_torch < 1e-15
+    assert 1e-11 < rel_err < 1e-9 and len(num) == 35
 
 
 def moons():

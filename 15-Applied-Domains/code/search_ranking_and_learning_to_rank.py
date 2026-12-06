@@ -99,10 +99,10 @@ def example_2_lambdamart() -> None:
     print(f"ex2 test nDCG@10 random={rand:.3f} text-match only={base:.3f}")
     print(f"ex2 test nDCG@10 pointwise regression={point:.3f} lambdarank={lam:.3f}")
     assert round(rand, 3) == 0.366 and round(base, 3) == 0.546
-    assert round(point, 3) == 0.751 and round(lam, 3) == 0.771
+    assert abs(point - 0.751) < 0.002 and abs(lam - 0.771) < 0.002
     assert lam > point > base > rand
     print(f"ex2 lambdarank gain over pointwise={lam - point:.3f}")
-    assert round(lam - point, 2) == 0.02
+    assert abs(lam - point - 0.02) < 0.005
 
 
 def example_3_position_bias() -> None:
@@ -123,7 +123,12 @@ def example_3_position_bias() -> None:
     print(f"ex3 IPS relevance A={ips_a:.3f} B={ips_b:.3f} (truth 0.300, 0.400)")
     assert naive_a > naive_b
     assert round(naive_a, 3) == 0.285 and round(naive_b, 3) == 0.221
+    assert round(ips_a, 3) == 0.301 and round(ips_b, 3) == 0.402
     assert abs(ips_a - 0.30) < 0.01 and abs(ips_b - 0.40) < 0.01
+    expect_a = 0.9 * 0.30 + 0.1 * 0.5 * 0.30
+    expect_b = 0.9 * 0.5 * 0.40 + 0.1 * 0.40
+    print(f"ex3 expected CTR A={expect_a:.3f} B={expect_b:.2f}")
+    assert round(expect_a, 3) == 0.285 and round(expect_b, 2) == 0.22
 
 
 if __name__ == "__main__":

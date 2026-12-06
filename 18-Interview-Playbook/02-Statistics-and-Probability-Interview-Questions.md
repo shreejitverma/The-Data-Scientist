@@ -20,7 +20,7 @@ These 22 problems are the applied questions that come up again and again; classi
 - Low base rates dominate: a fraud model with 90 percent recall and a 2 percent false positive rate is right on only 18 percent of its flags when fraud is 0.5 percent of traffic.
 - Peeking at an A/A test 10 times at $p < 0.05$ produced a false positive 18.5 percent of the time instead of 5 percent.
 - For heavy-tailed revenue, a rank test had more than twice the power of a t-test (0.345 versus 0.146) for the same shift in the lognormal location; but it tests a different hypothesis, so say which one you need.
-- Ratio metrics such as click-through rate need the delta method or a user-level bootstrap: the naive binomial standard error was about 40 percent too small here.
+- Ratio metrics such as click-through rate need the delta method or a user-level bootstrap: the delta-method standard error was about 1.4 times the naive binomial one here.
 
 ## Problems
 
