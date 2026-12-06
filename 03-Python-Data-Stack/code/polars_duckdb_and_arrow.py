@@ -137,9 +137,9 @@ def example_2_same_task_four_ways() -> None:
     paid = int(res_pd["n_orders"].sum())
     print(f"ex2 all four engines agree; paid orders={paid:,}")
     assert paid == int((orders["status"] == "paid").sum()) == 1_700_342
-    # Timings depend on the machine, its core count and its load, so they are printed and only
-    # loosely bounded: on an idle multi-core laptop Polars lazy and DuckDB usually beat pandas.
-    assert len(timings) == 4 and all(0 < t < 60 for t in timings.values())
+    # Timings depend on the machine, its core count and its load, so they are printed, not
+    # asserted: on an idle multi-core laptop Polars lazy and DuckDB usually beat pandas.
+    assert set(timings) == {"pandas", "polars eager", "polars lazy", "duckdb"}
     assert res_pd.index.tolist() == ["BR", "DE", "IN", "JP", "US"]
 
 

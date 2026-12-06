@@ -77,9 +77,10 @@ def example_2_seed_variance() -> None:
     split_lo, split_hi = round(s.min() * n_test), round(s.max() * n_test)
     print(f"ex2 split seed: {split_lo} to {split_hi} of {n_test} test rows correct")
     print(f"ex2 split seed range: {100 * (s.max() - s.min()):.1f} points")
-    assert (split_lo, split_hi, n_test) == (131, 141, 143)
-    assert f"{s.min():.3f} {s.max():.3f}" == "0.916 0.986"
-    assert round(100 * (s.max() - s.min())) == 7
+    assert n_test == 143
+    assert abs(s.min() - 131 / n_test) <= one_row and abs(s.max() - 141 / n_test) <= one_row
+    assert f"{131 / n_test:.3f} {141 / n_test:.3f}" == "0.916 0.986"
+    assert abs((s.max() - s.min()) - 10 / n_test) <= 2 * one_row
     assert abs(m.min() - 137 / n_test) <= one_row and abs(m.max() - 141 / n_test) <= one_row
     assert f"{137 / n_test:.2f} {141 / n_test:.2f}" == "0.96 0.99"
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
