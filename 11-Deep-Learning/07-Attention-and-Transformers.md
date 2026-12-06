@@ -175,7 +175,7 @@ A 2-block pre-norm encoder ($d = 64$, 4 heads, 102,346 parameters) is trained fo
 
 | Model | Token accuracy | Whole-sequence accuracy |
 | :--- | :--- | :--- |
-| No positional embeddings | 0.24 | 0 |
+| No positional embeddings | about 0.24 | 0 |
 | Learned positional embeddings | 1.00 | about 0.99 |
 
 Without positions the model sees a bag of tokens and cannot know which one belongs where; with learned positional embeddings it solves the task, getting about 99 percent of whole sequences exactly right.

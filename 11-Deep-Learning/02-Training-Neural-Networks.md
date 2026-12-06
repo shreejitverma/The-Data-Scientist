@@ -219,7 +219,7 @@ On the scikit-learn digits data (1,257 training images) with a 64-128-10 MLP at 
 | :--- | :--- |
 | 16 | about 1.27 |
 | 64 | about 0.63 |
-| 256 | about 0.30 |
+| 256 | about 0.295 |
 
 Each fourfold increase in batch size roughly halves the error (ratios about 2.02 and 2.14), the $1/\sqrt{B}$ law.
 The second ratio runs a little above 2 because a batch of 256 is a fifth of the training set, and sampling without replacement from a finite set has less variance than the formula assumes.

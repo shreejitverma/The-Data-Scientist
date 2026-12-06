@@ -205,7 +205,7 @@ Absolute timings depend on hardware and load, which is why the example prints th
 
 ### Example 5: skew from a re-implemented serving path
 
-A credit-risk-style model is trained on income, utilization and a late-payment count that is missing for 29.8 percent of rows; the pipeline imputes the training mean, 0.395.
+A credit-risk-style model is trained on half the rows, using income, utilization and a late-payment count that is missing for 29.8 percent of the held-out half it scores; the pipeline imputes the training mean, 0.395.
 A hand-written serving path reproduces the scaler and the coefficients exactly but fills missing late counts with 0.
 
 - Rows with no missing value score identically; every row with a missing value moves, by up to about 0.08 in probability.

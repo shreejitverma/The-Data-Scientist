@@ -40,10 +40,15 @@ def example_1_parameter_counts() -> None:
     v2, ctx = 50257, 1024
     gpt2 = v2 * h + ctx * h + 12 * encoder_layer_params(h, 4 * h) + 2 * h
     print(f"ex1 GPT-2 small total={gpt2:,}")
+
+    # DistilBERT: BERT-base shape with 6 layers, no segment embeddings and no pooler.
+    distil = (v + pos) * h + 2 * h + 6 * encoder_layer_params(h, inter)
+    print(f"ex1 DistilBERT total={distil:,}")
     assert n_torch == encoder_layer_params(h, inter) == 7_087_872
     assert (emb, layers, pooler, bert) == (23_837_184, 85_054_464, 590_592, 109_482_240)
     assert round(emb / bert, 3) == 0.218
     assert gpt2 == 124_439_808
+    assert distil == 66_362_880
 
 
 class TinyTransformer(nn.Module):

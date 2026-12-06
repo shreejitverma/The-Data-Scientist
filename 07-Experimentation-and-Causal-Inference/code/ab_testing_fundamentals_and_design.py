@@ -46,10 +46,10 @@ def two_proportion_test(x_c: int, n_c: int, x_t: int, n_t: int) -> dict[str, flo
 def example_1_conversion_test() -> None:
     """Checkout redesign: 10,000 users per arm, 1,000 vs 1,090 conversions."""
     r = two_proportion_test(1_000, 10_000, 1_090, 10_000)
-    print(f"ex1 p_c={r['p_c']:.4f} p_t={r['p_t']:.4f} diff={r['diff']:.4f} z={r['z']:.3f}")
+    print(f"ex1 p_c={r['p_c']:.4f} p_t={r['p_t']:.4f} diff={r['diff']:.4f} z={r['z']:.4f}")
     print(f"ex1 p_value={r['p_value']:.5f} ci=[{r['ci_lo']:.4f}, {r['ci_hi']:.4f}]")
     print(f"ex1 lift={r['lift']:.3f} lift ci=[{r['lift_lo']:.3f}, {r['lift_hi']:.3f}]")
-    assert round(r["z"], 2) == 2.08
+    assert round(r["z"], 4) == 2.0804
     assert round(r["p_value"], 3) == 0.037
     assert round(r["ci_lo"], 4) == 0.0005 and round(r["ci_hi"], 4) == 0.0175
     assert round(r["lift"], 3) == 0.090

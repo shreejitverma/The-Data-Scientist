@@ -152,6 +152,9 @@ def example_4_gamma_severity() -> None:
     assert abs(np.exp(g.params["young"]) - 1.236) < 0.001
     assert abs(np.exp(ols_log.params["Intercept"]) - 1421) < 1
     assert abs(np.exp(ols_log.params["young"]) - 1.258) < 0.001
+    gap = 1 - np.exp(ols_log.params["Intercept"]) / mean_old
+    print(f"ex4 geometric mean is {gap:.1%} below the mean")
+    assert round(gap, 2) == 0.23
 
 
 def example_5_deviance_lr_test() -> None:

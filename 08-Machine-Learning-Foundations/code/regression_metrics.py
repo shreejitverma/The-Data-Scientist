@@ -100,7 +100,7 @@ def example_3_mape_problems() -> dict[str, float]:
 
 
 def example_4_r2_and_adjusted() -> dict[str, float]:
-    """Adding pure-noise features raises training R2 but not adjusted R2 or test R2."""
+    """Pure-noise features raise training R2; adjusted R2 also rises here while test R2 falls."""
     rng = np.random.default_rng(1)
     n = 60
     x = rng.normal(size=(2 * n, 1))

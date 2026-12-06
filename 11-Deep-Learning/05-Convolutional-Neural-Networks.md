@@ -186,7 +186,7 @@ On the 8x8 scikit-learn digits (1,257 training, 540 test images), trained with A
 | MLP 64-90-10 | 6,760 | about 0.98 | about 0.46 |
 | CNN (two conv-pool stages, linear head) | 6,090 | about 0.99 | about 0.69 |
 
-With fewer parameters the CNN is about as good on centered digits (within about a point) and far more robust to translation, though not invariant: on an 8x8 image a one-pixel shift moves content across pooling windows, and the final dense layer still sees positions.
+With fewer parameters the CNN is about as good on centered digits (the example asserts within 3 points) and far more robust to translation, though not invariant: on an 8x8 image a one-pixel shift moves content across pooling windows, and the final dense layer still sees positions.
 Compare with [the augmentation example](03-Regularization-and-Normalization-in-Deep-Learning.md), where an MLP learns the same robustness only from shifted training data.
 
 ### Example 5: depth 50 with and without residual connections

@@ -139,6 +139,13 @@ def example_2_models() -> None:
     sparse_mb = (X.data.nbytes + X.indices.nbytes + X.indptr.nbytes) / 1e6
     print(f"ex2 X shape={X.shape} nnz={X.nnz} density={X.nnz / np.prod(X.shape):.5f}")
     print(f"ex2 memory dense={dense_mb:.0f} MB sparse CSR={sparse_mb:.2f} MB")
+    big_docs, big_vocab, terms_per_doc = 100_000, 200_000, 400
+    big_cells = big_docs * big_vocab
+    big_dense_gb = big_cells * 8 / 1e9
+    big_zero_pct = 100 * (1 - terms_per_doc / big_vocab)
+    print(f"ex2 {big_docs} docs x {big_vocab} terms: cells={big_cells:.0e}")
+    print(f"ex2 dense float64={big_dense_gb:.0f} GB")
+    print(f"ex2 zero cells at {terms_per_doc} terms per document={big_zero_pct:.1f}%")
 
     ref = {
         "NB counts 1-gram": (0.58, 0.58),
@@ -160,6 +167,8 @@ def example_2_models() -> None:
     assert round(100 * X.nnz / np.prod(X.shape), 2) == 0.32
     assert (len(d_tr), len(d_te), y.mean()) == (4000, 2000, 0.5)
     assert round(dense_mb) == 277 and round(sparse_mb, 2) == 1.36
+    assert big_cells == 2 * 10**10 and big_dense_gb == 160
+    assert round(big_zero_pct, 1) == 99.8
 
 
 def example_3_learning_curve() -> None:

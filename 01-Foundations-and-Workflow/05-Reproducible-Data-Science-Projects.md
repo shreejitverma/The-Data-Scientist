@@ -174,8 +174,8 @@ A random forest (50 trees) on the scikit-learn breast cancer dataset, 569 rows, 
 
 | What varies (20 seeds) | Mean accuracy | Standard deviation | Range |
 | :--- | --: | --: | :--- |
-| Train-test split seed, model seed fixed | 0.955 | 0.019 | about 0.916 to 0.986 (131 to 141 of 143 rows, each within one row) |
-| Model seed, split fixed | 0.970 | 0.007 | about 0.96 to 0.99 |
+| Train-test split seed, model seed fixed | about 0.955 | 0.017 to 0.021 | about 0.916 to 0.986 (131 to 141 of 143 rows, each within one row) |
+| Model seed, split fixed | about 0.970 | 0.005 to 0.009 | about 0.96 to 0.99 |
 
 The split seed alone moves accuracy by about 7 points (about 10 of 143 test rows), roughly three times (between 2.2 and 3.6 times) the spread from the model's own randomness.
 A comparison between two models that differ by 1 or 2 points on one split is noise; use cross-validation and report the spread ([cross-validation](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md)).

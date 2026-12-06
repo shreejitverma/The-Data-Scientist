@@ -143,7 +143,7 @@ The best case puts $p = 1$ on the true class and 0 elsewhere, giving loss $-\log
 | Logits (correct) | about 0.06 | about 0.98 |
 | Softmax, then cross-entropy (bug) | about 1.49 | about 0.97 |
 
-The bug costs little accuracy here, which is exactly why it survives in real code; it does cripple the gradients and the calibration of the outputs, and the loss curve flattening at 1.46 is the tell.
+The bug costs little accuracy here, which is exactly why it survives in real code; it does cripple the gradients and the calibration of the outputs, and the loss curve flattening at about 1.49, just above the 1.4612 floor, is the tell.
 
 ### Example 4: the broadcasting bug
 

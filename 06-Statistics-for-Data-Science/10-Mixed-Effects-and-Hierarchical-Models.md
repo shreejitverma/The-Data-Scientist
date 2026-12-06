@@ -164,7 +164,8 @@ The mixed model and the cluster-robust SE agree: there is suggestive but inconcl
 50 stores, 60 transactions each, standardized price; the average slope is $-1$ and slopes vary across stores with SD 0.4.
 
 - Random intercepts and slopes: mean slope about $-0.985$ (SE about 0.062), slope SD about 0.420, intercept SD about 0.881.
-- About 95 percent of stores have slopes between about $-1.81$ and about $-0.16$: every store is price-sensitive, the most sensitive more than ten times as much as the least.
+- About 95 percent of stores have slopes between about $-1.81$ and about $-0.16$.
+  Almost every store (about 99 percent under the fitted distribution) is price-sensitive, and a store at the 2.5th percentile of slope is more than ten times as sensitive as one at the 97.5th.
 - A random-intercept-only model reports the mean slope with SE about 0.020, about three times too optimistic, because it ignores that the 50 stores are a sample of possible slopes.
 
 Store-level slopes (the predicted random effects) are what a pricing team would use to set store-specific discounts.

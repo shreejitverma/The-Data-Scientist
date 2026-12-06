@@ -176,8 +176,8 @@ A checkout redesign is shown to 10,000 users; 10,000 others see the current page
 Control converts 1,000 users (10.00 percent) and treatment 1,090 (10.90 percent).
 
 - Difference: $0.1090 - 0.1000 = 0.0090$, or 0.9 percentage points.
-- Pooled rate $\hat p = 2{,}090/20{,}000 = 0.1045$, so $z = 0.009 / \sqrt{0.1045 \cdot 0.8955 \cdot 2/10{,}000} = 2.08$.
-- Two-sided p-value $= 2\,(1 - \Phi(2.08)) = 0.037$.
+- Pooled rate $\hat p = 2{,}090/20{,}000 = 0.1045$, so $z = 0.009 / \sqrt{0.1045 \cdot 0.8955 \cdot 2/10{,}000} = 2.0804$.
+- Two-sided p-value $= 2\,(1 - \Phi(2.0804)) = 0.037$.
 - 95 percent interval for the difference: $[0.0005, 0.0175]$, from 0.05 to 1.75 percentage points.
 - Relative lift: $+9.0$ percent, with a 95 percent interval from $+0.5$ to $+18.2$ percent.
 

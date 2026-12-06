@@ -74,7 +74,7 @@ The final L2 normalization makes the dot product of two rows their cosine simila
 ### Sparse matrices
 
 A corpus of 100,000 documents with a 200,000-term vocabulary is $2\times 10^{10}$ cells; as dense float64 that is 160 GB.
-Each document uses a few hundred distinct terms, so more than 99.9 percent of cells are zero.
+A document uses at most a few hundred distinct terms; even at 400 terms per document, 99.8 percent of cells are zero.
 Compressed sparse row (CSR) storage keeps three arrays: the nonzero values, their column indices, and a row-pointer array of length $n+1$.
 Memory is about $\mathrm{nnz}\times(8 + 4) + 4(n+1)$ bytes for float64 values and int32 indices.
 

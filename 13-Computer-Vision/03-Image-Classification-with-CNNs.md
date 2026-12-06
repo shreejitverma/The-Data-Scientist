@@ -162,7 +162,7 @@ With only 10 training images per class (100 in total), mean over 3 seeds, each v
 | No augmentation | 0.91 | 0.57 |
 | Random one-pixel shifts | 0.86 | 0.82 |
 
-The seed-to-seed standard deviation of clean accuracy is about 0.03 to 0.04 in both rows.
+The seed-to-seed standard deviation of clean accuracy is a few hundredths in both rows; the example asserts it lies between 0.015 and 0.06.
 
 On $8 \times 8$ digits that fill the frame, a one-pixel shift often pushes part of a stroke out of the image, so the augmented training set is harder than the clean test set and clean accuracy drops.
 Robustness to shifts rises sharply.

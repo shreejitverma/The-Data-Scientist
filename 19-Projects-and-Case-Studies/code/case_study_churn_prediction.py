@@ -246,6 +246,10 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
     print(f"test ROC AUC minus CV ROC AUC={gap:.3f}, {gap / SPLIT_SD:.1f} split-noise SDs")
     assert abs(gap - 0.051) < 0.002 and 2.5 < gap / SPLIT_SD < 3.5
     model_profits = [results[name] for name in model_rows]
+    print(
+        f"test best model / rule profit={best_model / results['rule: intl plan or 4+ calls']:.2f}, "
+        f"model rules max/min - 1={max(model_profits) / min(model_profits) - 1:.3f}"
+    )
     assert 2.5 < best_model / results["rule: intl plan or 4+ calls"] < 3
     assert max(model_profits) / min(model_profits) - 1 < 0.05
 

@@ -156,7 +156,7 @@ The model flags 50 and catches 15 of the 20 frauds.
 - $F_1 = 2(0.30)(0.75)/(1.05) \approx 0.429$.
 - Accuracy $= (15 + 945)/1000 = 0.96$, which is worse than the 0.98 earned by never flagging anything.
 
-Accuracy says the model is worse than useless; precision and recall say it catches three quarters of fraud at the price of 35 manual reviews, which may be an excellent trade.
+Accuracy says the model is worse than useless; precision and recall say it catches three quarters of fraud at the price of 50 manual reviews, 35 of them false alarms, which may be an excellent trade.
 
 ### Example 2: ROC AUC by counting pairs
 

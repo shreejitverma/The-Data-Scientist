@@ -187,7 +187,7 @@ Graph: edges 0-1, 1-2, 2-3 and 1-3; one scalar feature $h = (1, 0, 0, 4)$; weigh
 ### Example 2: when the graph helps and when it hurts
 
 A stochastic block model has 600 nodes in 3 classes, 16 noisy features per node (class signal weak relative to noise) and only 20 labeled nodes per class.
-Each model is a 2-layer network with 32 hidden units trained for 200 full-batch Adam steps; accuracy is on the 540 unlabeled nodes, to two decimals because float32 training moves a few nodes across platforms.
+Each model is a 2-layer network with 32 hidden units trained for 200 full-batch Adam steps; accuracy is on the 540 unlabeled nodes, and the example asserts each value within 0.02 because float32 training moves a few nodes across platforms.
 
 | Model | Homophilous graph (83 percent same-class edges) | Heterophilous graph (14 percent same-class edges) |
 | :--- | :--- | :--- |

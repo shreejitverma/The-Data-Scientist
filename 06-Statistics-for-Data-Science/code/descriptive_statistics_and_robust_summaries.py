@@ -37,6 +37,10 @@ def example_1_one_outlier() -> None:
     assert 3 < mean / body.mean() < 3.5 and 45 < sd / body.std(ddof=1) < 50
     assert round(body.mean(), 2) == 52.78 and round(body.std(ddof=1), 2) == 7.43
 
+    z75 = stats.norm.ppf(0.75)
+    print(f"ex1 normal data: MAD={z75:.4f} sigma, 1/MAD={1 / z75:.4f}, IQR={2 * z75:.3f} sigma")
+    assert round(z75, 4) == 0.6745 and round(1 / z75, 4) == 1.4826 and round(2 * z75, 3) == 1.349
+
     ddof_gap = x.std(ddof=1) / x.std(ddof=0) - 1
     print(f"ex1 n={len(x)}: ddof=1 sd exceeds ddof=0 sd by {ddof_gap:.1%}")
     assert np.isclose(ddof_gap, np.sqrt(10 / 9) - 1) and round(ddof_gap, 3) == 0.054

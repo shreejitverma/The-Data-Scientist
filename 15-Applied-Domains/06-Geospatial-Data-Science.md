@@ -52,7 +52,7 @@ Mercator's scale factor is $1/\cos\phi$, so at 60 degrees north lengths are doub
 That is why Greenland looks the size of Africa.
 
 > [!warning] Buffers and areas in degrees are meaningless
-> `point.buffer(0.01)` in EPSG:4326 makes an ellipse that is 1.1 km tall and half as wide in Oslo.
+> `point.buffer(0.01)` in EPSG:4326 makes an ellipse in Oslo that reaches 1,112 m north and south of the point but only 557 m east and west.
 > Reproject to a local metric CRS (`gdf.to_crs(gdf.estimate_utm_crs())`) before buffering, measuring area or clustering with Euclidean distance.
 
 ### Distances on the sphere

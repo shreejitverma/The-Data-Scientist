@@ -166,10 +166,12 @@ def example_5_encouragement_iv() -> None:
     late_true = effect[kind == 1].mean()
     att = effect[d == 1].mean()
     print(f"ex5 OLS={ols:.3f} ITT={itt:.3f} first stage={first:.3f}")
-    print(f"ex5 Wald/2SLS={late:.3f} (se {se:.3f})")
+    print(f"ex5 Wald/2SLS={itt:.4f}/{first:.4f}={late:.3f} (se {se:.3f})")
     print(f"ex5 complier effect (LATE)={late_true:.2f} ATE={ate:.3f} ATT={att:.3f}")
     assert np.isclose(late, itt / first)
     assert abs(ols - 6.761) < 1e-3 and round(first, 3) == 0.501 and round(itt, 3) == 1.021
+    assert round(itt, 4) == 1.0210 and round(first, 4) == 0.5012
+    assert round(1.0210 / 0.5012, 3) == 2.037
     assert abs(late - late_true) < 2 * se and abs(late - ate) > 3.5 * se
     assert abs(late - 2.037) < 1e-3 and abs(se - 0.084) < 1e-3
     assert (round(ate, 3), round(att, 3), late_true) == (2.345, 3.786, 2.0)

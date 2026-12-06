@@ -151,7 +151,7 @@ Plan with the CV numbers, and read the test-set profits below as somewhat optimi
 - A blanket offer loses money: 713 of the 834 offers go to customers who were staying anyway.
 - The hand-written rule is profitable, but it misses 52 of the 121 churners and spends 77 of its 146 offers on non-churners.
 - The model nearly triples the rule's profit.
-- The three model-based rules differ by about 4 percent, because this model is sharp: most customers sit near 0 or near 1, so few fall in the band where the threshold matters.
+- The three model-based rules differ by less than 5 percent, because this model is sharp: most customers sit near 0 or near 1, so few fall in the band where the threshold matters.
   With a weaker model the threshold choice moves profit far more.
 
 ### Sensitivity to the save rate

@@ -176,6 +176,7 @@ BERT-base adds token, position and segment embeddings $(30{,}522 + 512 + 2)\time
 
 The embedding table alone is 21.8 percent of the model, which is why vocabulary size matters for small models.
 The same arithmetic for GPT-2 small (vocabulary 50,257, 1,024 positions, tied output layer) gives 124,439,808.
+DistilBERT keeps BERT-base's shape with 6 layers, no segment embeddings and no pooler: 66,362,880.
 
 ### Example 2: the masks, measured
 

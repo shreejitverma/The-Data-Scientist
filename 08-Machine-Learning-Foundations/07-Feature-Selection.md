@@ -169,22 +169,22 @@ The two noise features a single L1 fit kept in Example 3 are selected in at most
 
 Logistic regression, 5-fold CV accuracy:
 
-- All 50 features: about 0.72.
-- Top 6 by ANOVA F, selected inside each training fold: about 0.75.
-- Only $x_0$ to $x_3$ (an oracle that knows the truth): about 0.76.
+- All 50 features: between 0.70 and 0.73.
+- Top 6 by ANOVA F, selected inside each training fold: between 0.74 and 0.77.
+- Only $x_0$ to $x_3$ (an oracle that knows the truth): between 0.75 and 0.78.
 
-For a logistic regression with only the default mild L2 penalty, 44 noise features on 800 rows still cost accuracy, and honest in-pipeline selection recovers most of the gap to the oracle.
+For a logistic regression with only the default mild L2 penalty, 44 noise features on 800 rows still cost accuracy, and honest in-pipeline selection beats all 50 features by more than 0.02 and recovers more than half of the gap to the oracle.
 
 ### Example 6: a correlated proxy hides importance
 
 A random forest on 3,000 rows, with permutation importance (drop in test accuracy) for $x_0$:
 
 - Without the proxy in the data: about 0.11.
-- With the proxy: $x_0$ falls to about 0.04, and the proxy gets about 0.02.
+- With the proxy: $x_0$ falls to 0.03 to 0.05, and the proxy gets 0.01 to 0.03.
 
-Together they sum to about 0.06, about half of $x_0$'s importance alone, because when one is shuffled the forest falls back on the other.
+Together they sum to 0.05 to 0.07, about half of $x_0$'s importance alone, because when one is shuffled the forest falls back on the other.
 A naive reading says "$x_0$ is weak"; the truth is "the signal is strong and shared between two columns".
-Test accuracy is about 0.79 without the proxy and about 0.77 with it: the redundant column did not help.
+Test accuracy is about 0.8 without the proxy and no higher with it: the redundant column did not help.
 
 ## Pitfalls
 

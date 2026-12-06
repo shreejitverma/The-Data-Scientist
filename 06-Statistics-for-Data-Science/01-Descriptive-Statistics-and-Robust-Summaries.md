@@ -253,7 +253,7 @@ The unweighted average treats West's 10 orders as equal to North's 900; it answe
 - **Averaging averages.**
   The mean of group means equals the overall mean only when groups have equal size; weight by the unit the question is about.
 - **Quoting a percentile from a small sample without its definition.**
-  On 50 latency measurements, p99 is basically the maximum under some definitions and an extrapolation under others.
+  On 50 latency measurements, p99 is the maximum under some definitions and an interpolation between the top two values under others.
 - **Treating sample kurtosis as a stable parameter.**
   It is dominated by a few points; use tail quantiles or a tail-index estimate instead.
 - **Arithmetic-averaging growth rates.**

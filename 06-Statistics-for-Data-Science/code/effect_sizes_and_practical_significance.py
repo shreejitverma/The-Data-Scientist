@@ -98,7 +98,7 @@ def example_3_risk_measures() -> None:
         rr2 = treat / base
         or2 = (treat / (1 - treat)) / (base / (1 - base))
         print(f"ex3 baseline {base:.0%} -> {treat:.0%}: RR={rr2:.2f} OR={or2:.2f}")
-    assert round((0.03 / 0.97) / (0.02 / 0.98), 2) == 1.52
+    assert round(0.03 / 0.02, 2) == 1.50 and round((0.03 / 0.97) / (0.02 / 0.98), 2) == 1.52
     assert round((0.6 / 0.4) / (0.5 / 0.5), 2) == 1.50 and round(0.6 / 0.5, 2) == 1.20
 
 

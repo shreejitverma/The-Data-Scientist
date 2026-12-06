@@ -10,6 +10,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+from scipy.stats import norm
 from statsmodels.tools.sm_exceptions import ConvergenceWarning, SingularMatrixWarning
 
 # MixedLM evaluates a singular random-effects covariance at its starting values and warns;
@@ -142,11 +143,14 @@ def example_3_random_slopes(seed: int = 2) -> None:
     lo, hi = slope - 1.96 * sd_slope, slope + 1.96 * sd_slope
     print(f"ex3 mean price slope={slope:.3f} (SE {fit.bse['price']:.3f}) slope SD={sd_slope:.3f}")
     print(f"ex3 95% of stores have slopes in [{lo:.2f}, {hi:.2f}]; intercept SD={sd_int:.3f}")
+    p_neg = norm.cdf(0, loc=slope, scale=sd_slope)
+    print(f"ex3 share with a negative slope={p_neg:.4f}; 2.5th/97.5th slope ratio={lo / hi:.1f}")
     ri = fit_reml(smf.mixedlm("y ~ price", df, groups=df["store"]))
     print(f"ex3 SE of mean slope ignoring slope variation={ri.bse['price']:.3f}")
     assert fit.converged and ri.converged
     assert np.allclose([slope, sd_slope, sd_int], [-0.985, 0.420, 0.881], rtol=0, atol=0.003)
     assert abs(lo - -1.81) < 0.01 and abs(hi - -0.16) < 0.01 and lo / hi > 10
+    assert abs(p_neg - 0.99) < 0.002
     assert 2.5 < fit.bse["price"] / ri.bse["price"] < 3.5
     assert abs(fit.bse["price"] - 0.062) < 0.003 and abs(ri.bse["price"] - 0.020) < 0.002
 

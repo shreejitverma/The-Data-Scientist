@@ -145,12 +145,12 @@ All numbers below are computed in [code/generalized_linear_models.py](code/gener
 
 | Term | Odds ratio | Reading |
 | :--- | :--- | :--- |
-| tenure (per month) | 0.939 | Odds fall about 6 percent per month; $0.939^{12} = 0.469$ per year |
-| annual vs monthly | 0.421, 95 percent CI [0.359, 0.493] | Annual plans have under half the odds of churning |
-| per support ticket | 1.265 | Each ticket raises the odds 27 percent |
+| tenure (per month) | about 0.939 | Odds fall about 6 percent per month, to about 0.469 of their starting value over a year |
+| annual vs monthly | about 0.421, 95 percent CI about [0.359, 0.493] | Annual plans have under half the odds of churning |
+| per support ticket | about 1.265 | Each ticket raises the odds about 26.5 percent |
 
-In probabilities, for a customer at 12 months with one ticket: 0.278 on a monthly plan and 0.140 on an annual plan.
-The average marginal effect of one more ticket is $+0.0346$: 3.5 percentage points of churn probability, averaged over the customer base.
+In probabilities, for a customer at 12 months with one ticket: about 0.278 on a monthly plan and about 0.140 on an annual plan.
+The average marginal effect of one more ticket is about $+0.0346$: 3.5 percentage points of churn probability, averaged over the customer base.
 
 ### Example 2: claim frequency with an exposure offset
 
@@ -165,9 +165,9 @@ Young drivers claim 66 percent more often per year of driving, but they are obse
 
 The data were generated with a gamma frailty, so counts are overdispersed.
 
-- Pearson $\chi^2/\text{df} = 1.460$ for the Poisson fit; the NB estimates $\alpha = 1.042$.
-- SE of the young-driver coefficient: Poisson 0.0453, quasi-Poisson 0.0548 (the Poisson SE times $\sqrt{1.460}$), negative binomial 0.0574.
-- AIC: Poisson 7,472, negative binomial 7,124.
+- Pearson $\chi^2/\text{df}$ is about 1.460 for the Poisson fit; the NB estimates $\alpha$ at about 1.042.
+- SE of the young-driver coefficient: Poisson about 0.0453, quasi-Poisson about 0.0548 (the Poisson SE times the square root of the Pearson ratio), negative binomial about 0.0574.
+- AIC: Poisson about 7,472, negative binomial about 7,124.
 
 The point estimates barely move; the Poisson standard errors are about 20 percent too small, and every interval and p-value built on them is too optimistic.
 
@@ -175,15 +175,15 @@ The point estimates barely move; the Poisson standard errors are about 20 percen
 
 1,218 policies with claims; the base group's mean cost is 1,854.
 
-- Gamma GLM with log link: $e^{\beta_0} = 1{,}854$, exactly the base group's mean, and the young-driver ratio of means is 1.236.
-- OLS on log cost: $e^{\beta_0} = 1{,}421$, the geometric mean, 23 percent below the mean; the young-driver ratio is 1.258.
+- Gamma GLM with log link: $e^{\beta_0} = 1{,}854$, exactly the base group's mean, and the young-driver ratio of means is about 1.236.
+- OLS on log cost: $e^{\beta_0}$ is about 1,421, the geometric mean, 23 percent below the mean; the young-driver ratio is about 1.258.
 
 For pricing, which needs expected cost, the gamma model's numbers can be used directly; the log-OLS intercept understates every premium unless corrected.
 
 ### Example 5: is urban worth keeping?
 
-Deviance of `claims ~ young` is 4,726.4 and of `claims ~ young + urban` is 4,667.4 (Poisson with offset).
-The difference 58.99 equals twice the log-likelihood gain and, on 1 degree of freedom, gives $p = 1.6 \times 10^{-14}$.
+Deviance of `claims ~ young` is about 4,726.4 and of `claims ~ young + urban` is about 4,667.4 (Poisson with offset).
+The difference, about 58.99, equals twice the log-likelihood gain and, on 1 degree of freedom, gives $p$ of about $1.6 \times 10^{-14}$.
 (With the overdispersion of example 3, the honest test divides the difference by the dispersion or uses the NB likelihood; urban survives either way.)
 
 ## Pitfalls

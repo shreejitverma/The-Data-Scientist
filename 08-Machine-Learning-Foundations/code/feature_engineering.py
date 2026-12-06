@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy.stats import skew
-from sklearn.base import clone
+from sklearn.base import BaseEstimator, TransformerMixin, clone
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction import FeatureHasher
 from sklearn.linear_model import LinearRegression, Ridge
@@ -76,6 +76,20 @@ def example_2_splines_versus_bins() -> tuple[dict[str, float], dict[str, int]]:
     return out, columns
 
 
+class FrequencyEncoder(TransformerMixin, BaseEstimator):
+    """Replace each level by its share of the training rows; unseen levels get 0."""
+
+    def fit(self, X, y=None):
+        X = pd.DataFrame(X)
+        self.freqs_ = [X[c].value_counts(normalize=True) for c in X.columns]
+        return self
+
+    def transform(self, X):
+        X = pd.DataFrame(X)
+        pairs = zip(X.columns, self.freqs_, strict=True)
+        return np.column_stack([X[c].map(f).fillna(0.0).to_numpy(float) for c, f in pairs])
+
+
 def city_data(n: int = 20_000, levels: int = 1_000, seed: int = 2):
     """A high-cardinality category with real effects and a long tail of rare levels."""
     rng = np.random.default_rng(seed)
@@ -96,7 +110,6 @@ def example_3_categorical_encodings() -> dict[str, float]:
     def with_city(encoder) -> ColumnTransformer:
         return ColumnTransformer([("city", encoder, ["city"])], remainder="passthrough")
 
-    freq = df["city"].map(df["city"].value_counts(normalize=True)).to_numpy()  # unsupervised
     hashed = FeatureHasher(n_features=64, input_type="string").transform([[c] for c in df["city"]])
     hashed = np.c_[hashed.toarray(), df["x"].to_numpy()]
     out = {
@@ -109,7 +122,7 @@ def example_3_categorical_encodings() -> dict[str, float]:
             df,
             y,
         ),
-        "frequency": r2(Ridge(1.0), np.c_[freq, df["x"]], y),
+        "frequency": r2(make_pipeline(with_city(FrequencyEncoder()), Ridge(1.0)), df, y),
         "hashing (64)": r2(Ridge(1.0), hashed, y),
         "one-hot": r2(
             make_pipeline(with_city(OneHotEncoder(handle_unknown="ignore")), Ridge(1.0)), df, y

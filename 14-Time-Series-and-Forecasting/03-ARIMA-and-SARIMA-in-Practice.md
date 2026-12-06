@@ -160,7 +160,7 @@ Take a stationary AR(1) with $\phi = 0.3$ ($T = 2000$) and difference it anyway.
 ### Example 3: the airline model
 
 A monthly series (168 months) is simulated from the airline model on the log scale with $\theta = -0.4$ and $\Theta = -0.6$.
-Hold out the last 24 months; the fitted models' errors come from an optimizer and are about these values, good to the nearest tenth of a percent:
+Hold out the last 24 months; the fitted models' errors come from an optimizer and are about these values, each within 0.1 of a percentage point:
 
 | Model | Test MAPE |
 | :--- | ---: |

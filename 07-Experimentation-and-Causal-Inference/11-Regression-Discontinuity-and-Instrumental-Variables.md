@@ -189,7 +189,7 @@ Motivation drives both use and the outcome; the feature's effect is 6 for always
 
 - OLS of the outcome on use: 6.761, inflated by motivation.
 - Intention to treat (effect of the email): 1.021; first stage (effect of the email on use): 0.501.
-- Wald and 2SLS: $1.021/0.501 = 2.037$, standard error 0.084.
+- Wald and 2SLS: $1.0210/0.5012 = 2.037$, standard error 0.084.
 - True effects: compliers 2.00, ATE 2.345, ATT 3.786.
 
 IV recovers the compliers' effect, not the ATE or the ATT.

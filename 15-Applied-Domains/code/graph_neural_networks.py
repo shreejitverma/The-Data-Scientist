@@ -151,7 +151,7 @@ def example_2_node_classification() -> None:
     h_het, a_het = rows["heterophilous"]
     assert round(h_hom, 2) == 0.83 and round(h_het, 2) == 0.14
     # Float32 training moves a few test nodes across platforms (heterophilous GAT is 0.498 on
-    # macOS arm64 and 0.493 on Linux x86_64), so compare accuracies to two decimals.
+    # macOS arm64 and 0.493 on Linux x86_64), so compare accuracies within 0.02.
     ref_hom = {"MLP": 0.741, "GCN": 0.998, "GraphSAGE": 0.993, "GAT": 0.946}
     ref_het = {"MLP": 0.741, "GCN": 0.554, "GraphSAGE": 0.772, "GAT": 0.498}
     assert all(abs(a_hom[m] - ref_hom[m]) < 0.02 for m in models), a_hom
