@@ -67,7 +67,7 @@ def example_1_did() -> None:
         122.21,
         129.6,
     ]
-    assert round(did, 3) == 5.034 and round(fit.bse["treated:post"], 3) == 0.059
+    assert round(did, 3) == 5.034 and abs(fit.bse["treated:post"] - 0.059) < 1e-3
 
 
 def event_study(df: pd.DataFrame) -> pd.Series:
@@ -103,7 +103,7 @@ def example_2_event_study() -> tuple[pd.Series, pd.Series]:
     assert 4.97 < good.loc[0:].min() and good.loc[0:].max() < 5.22
     assert all(abs(x - 5) < 0.25 for x in good.loc[0:])
     assert bad.loc[-5] < -3 and round(did_bad, 2) == 9.08
-    assert [round(x, 1) for x in bad.loc[-5:-2]] == [-3.1, -2.3, -1.6, -0.9]
+    assert np.allclose(bad.loc[-5:-2], [-3.1, -2.3, -1.6, -0.9], rtol=0, atol=0.06)
     return good, bad
 
 
@@ -245,11 +245,12 @@ def example_4_synthetic_control():
     print(f"ex4 post/pre RMSPE ratio treated={ratio_t:.1f}, max placebo={max(ratios):.1f}")
     print(f"ex4 placebo rank={rank} of {len(ratios) + 1}, p={p_value:.3f}")
     assert abs(effect - 3) < 0.3 and abs(did - 3) > 1
-    assert round(effect, 2) == 3.19 and round(did, 2) == 4.48
-    assert round(rmspe(gap[:pre]), 3) == 0.333 and round(ratio_t, 1) == 9.6
+    assert abs(effect - 3.19) < 0.01 and round(did, 2) == 4.48
+    assert abs(rmspe(gap[:pre]) - 0.333) < 1e-3 and abs(ratio_t - 9.6) < 0.1
+    assert abs(max(ratios) - 2.0) < 0.1
     w_on_true = w[true_donors].sum()
     print(f"ex4 true donors={sorted(true_donors.tolist())}, weight placed on them={w_on_true:.2f}")
-    assert round(w_on_true, 2) == 0.70
+    assert abs(w_on_true - 0.70) < 0.01
     assert rank == 1 and round(p_value, 3) == 0.048
     return treated, synth, pre
 

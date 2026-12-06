@@ -67,11 +67,10 @@ def example_1_boundaries() -> tuple[np.ndarray, np.ndarray]:
     nominal_obf = 2 * stats.norm.sf(obf)
     print(f"ex1 OBF nominal p thresholds={np.round(nominal_obf, 4).tolist()}")
     print(f"ex1 Pocock nominal p threshold={2 * stats.norm.sf(c_p):.4f}")
-    assert round(c_p, 3) == 2.413
-    assert round(c_o, 3) == 2.040
-    assert [round(b, 2) for b in obf] == [4.56, 3.23, 2.63, 2.28, 2.04]
-    assert round(2 * stats.norm.sf(c_p), 4) == 0.0158
-    assert [round(x, 4) for x in nominal_obf] == [0.0, 0.0013, 0.0084, 0.0226, 0.0413]
+    assert abs(c_p - 2.413) < 1e-3 and abs(c_o - 2.040) < 1e-3
+    assert np.allclose(obf, [4.56, 3.23, 2.63, 2.28, 2.04], rtol=0, atol=0.01)
+    assert abs(2 * stats.norm.sf(c_p) - 0.0158) < 1e-4
+    assert np.allclose(nominal_obf, [0.0, 0.0013, 0.0084, 0.0226, 0.0413], rtol=0, atol=1e-4)
     return pocock, obf
 
 
@@ -89,10 +88,10 @@ def example_2_error_rates(pocock: np.ndarray, obf: np.ndarray) -> None:
             f"E[n]/n_max under H0={en0:.3f} under H1={en1:.3f}"
         )
     assert all(abs(r[0] - ALPHA) < 5e-4 for r in rows.values())
-    assert round(rows["fixed"][1], 3) == 0.800
-    assert round(rows["obf"][1], 3) == 0.789 and round(rows["pocock"][1], 3) == 0.709
-    assert round(rows["obf"][3], 3) == 0.801 and round(rows["pocock"][3], 3) == 0.707
-    assert round(rows["obf"][2], 3) == 0.993 and round(rows["pocock"][2], 3) == 0.975
+    got = [rows["fixed"][1], rows["obf"][1], rows["pocock"][1]]
+    assert np.allclose(got, [0.800, 0.789, 0.709], rtol=0, atol=1e-3), got
+    got = [rows["obf"][3], rows["pocock"][3], rows["obf"][2], rows["pocock"][2]]
+    assert np.allclose(got, [0.801, 0.707, 0.993, 0.975], rtol=0, atol=1e-3), got
 
     # Inflate the maximum sample size until each design has 80 percent power.
     for name, b, want_r, want_en in [("pocock", pocock, 1.228, 0.799), ("obf", obf, 1.028, 0.818)]:
@@ -101,7 +100,7 @@ def example_2_error_rates(pocock: np.ndarray, obf: np.ndarray) -> None:
         p1 = stop_probs(b, T, d)
         en1 = r * ((T * p1).sum() + (1 - p1.sum()))
         print(f"ex2 {name}: max n = {r:.3f} x fixed; E[n] under H1 = {en1:.3f} x fixed")
-        assert round(r, 3) == want_r and round(en1, 3) == want_en
+        assert abs(r - want_r) < 1e-3 and abs(en1 - want_en) < 1e-3
 
     # Monte Carlo check of the OBF design under H0 and H1.
     rng = np.random.default_rng(30)
@@ -144,7 +143,7 @@ def example_3_alpha_spending() -> None:
     print(f"ex3 OBF-type spending boundaries={np.round(b, 3).tolist()}")
     assert round(obf_spend(T)[0], 5) == 0.00001 and round(obf_spend(T)[1], 5) == 0.00194
     assert round(obf_spend(T)[2], 4) == 0.0114 and round(pocock_spend(T)[0], 4) == 0.0148
-    assert [round(x, 3) for x in b] == [4.383, 3.1, 2.553, 2.254, 2.064]
+    assert np.allclose(b, [4.383, 3.1, 2.553, 2.254, 2.064], rtol=0, atol=1e-3)
     assert abs(stop_probs(b, T).sum() - ALPHA) < 1e-4
 
 

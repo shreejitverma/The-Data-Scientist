@@ -122,9 +122,9 @@ def example_1_estimators() -> None:
     print(f"ex1 PS matching ATT={att_match:.3f} (treated kept within caliper {kept:.3f})")
     for k, (est, se) in dr.items():
         print(f"ex1 AIPW {k:24s} {est:.3f} (se {se:.3f})")
-    assert round(t.mean(), 3) == 0.463 and round(kept, 3) == 0.992
+    assert round(t.mean(), 3) == 0.463 and abs(kept - 0.992) < 1e-3
     assert round(ate_sample, 3) == 1.988 and round(att_sample, 3) == 2.341
-    assert round(naive, 3) == 6.099 and round(ols_wrong, 3) == 3.815
+    assert round(naive, 3) == 6.099 and abs(ols_wrong - 3.815) < 1e-3
     assert round(naive / ate_sample, 1) == 3.1 and round(ols_wrong / ate_sample - 1, 2) == 0.92
     assert abs(ht - 2) < 0.15 and abs(hajek - 2) < 0.1
     assert abs(att_match - att_sample) < 0.15
@@ -132,10 +132,10 @@ def example_1_estimators() -> None:
         est, se = dr[k]
         assert abs(est - ate_sample) < 2.5 * se, k
     assert abs(dr["both wrong"][0] - ate_sample) > 5 * dr["both wrong"][1]
-    got = [round(v[0], 3) for v in dr.values()]
-    assert got == [1.948, 1.979, 1.972, 3.807], got
-    assert [round(v[1], 3) for v in dr.values()] == [0.039, 0.118, 0.032, 0.057]
-    assert (round(ht, 3), round(hajek, 3), round(att_match, 3)) == (1.897, 1.933, 2.305)
+    got = np.array(list(dr.values()))
+    assert np.allclose(got[:, 0], [1.948, 1.979, 1.972, 3.807], rtol=0, atol=1e-3), got
+    assert np.allclose(got[:, 1], [0.039, 0.118, 0.032, 0.057], rtol=0, atol=1e-3), got
+    assert np.allclose([ht, hajek, att_match], [1.897, 1.933, 2.305], rtol=0, atol=1e-3)
 
 
 def example_2_balance() -> None:
@@ -154,8 +154,8 @@ def example_2_balance() -> None:
     assert all(abs(v) > 0.1 for v in before.values())
     assert all(abs(v) < 0.05 for v in after.values())
     assert [round(v, 2) for v in before.values()] == [0.70, 0.58, 0.28]
-    assert [round(v, 3) for v in after.values()] == [-0.014, 0.012, -0.011]
-    assert round(ess[1]) == 6_261 and round(ess[0]) == 5_486
+    assert np.allclose(list(after.values()), [-0.014, 0.012, -0.011], rtol=0, atol=1e-3)
+    assert abs(ess[1] - 6_261) < 1 and abs(ess[0] - 5_486) < 1
     assert int(t.sum()) == 9_258
 
 
@@ -183,9 +183,10 @@ def example_3_coverage_and_overlap() -> None:
     good, weak = rows["good overlap"], rows["weak overlap"]
     assert 0.92 <= good[2] <= 0.98
     assert weak[0] > 3 * good[0] and weak[3] > 3 * good[3]
-    assert [round(x, 3) for x in good[:3]] == [0.264, 0.081, 0.965]
-    assert [round(x, 3) for x in weak[:3]] == [1.130, 0.747, 0.945]
-    assert (round(good[3]), round(weak[3])) == (37, 115)
+    assert np.allclose(good[:2], [0.264, 0.081], rtol=0, atol=1e-3)
+    assert np.allclose(weak[:2], [1.130, 0.747], rtol=0, atol=1e-3)
+    assert (round(good[2], 3), round(weak[2], 3)) == (0.965, 0.945)
+    assert abs(good[3] - 37) < 1 and abs(weak[3] - 115) < 1
     ratios = (good[0] / good[1], weak[0] / good[0], weak[1] / good[1], weak[3] / good[3])
     print("ex3 ratios: " + ", ".join(f"{r:.2f}" for r in ratios))
     assert 3 < ratios[0] < 3.5 and 4 < ratios[1] < 4.5 and 9 < ratios[2] < 9.5
@@ -201,7 +202,7 @@ def example_4_unmeasured_confounder() -> None:
     est, se = aipw(t, y, e, m0, m1)
     print(f"ex4 AIPW without x3 (unmeasured)={est:.3f} (se {se:.3f}); truth {d['tau'].mean():.3f}")
     assert abs(est - d["tau"].mean()) > 4 * se
-    assert round(est, 3) == 2.206
+    assert abs(est - 2.206) < 1e-3
     assert (est - d["tau"].mean()) / se > 5
 
 

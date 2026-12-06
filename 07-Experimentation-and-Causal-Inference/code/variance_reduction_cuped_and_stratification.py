@@ -109,10 +109,10 @@ def example_3_regression_equivalence() -> None:
     print(f"ex3 raw diff={d_raw:.4f} cuped={d_cuped:.4f} ols={fit.params['t']:.4f}")
     print(f"ex3 se raw={se_raw:.4f} ols={fit.bse['t']:.4f} lin (interacted)={lin.bse['t']:.4f}")
     assert abs(d_cuped - fit.params["t"]) < 2e-3
-    assert round(d_raw, 3) == 0.107 and round(fit.params["t"], 3) == 0.069
-    assert round(se_raw, 4) == 0.0603 and round(fit.bse["t"], 4) == 0.0428
-    assert round(lin.bse["t"], 4) == 0.0428
-    assert round(fit.bse["t"] / se_raw, 2) == 0.71
+    assert round(d_raw, 3) == 0.107 and abs(fit.params["t"] - 0.069) < 1e-3
+    assert abs(se_raw - 0.0603) < 1e-4 and abs(fit.bse["t"] - 0.0428) < 1e-4
+    assert abs(lin.bse["t"] - 0.0428) < 1e-4
+    assert abs(fit.bse["t"] / se_raw - 0.71) < 0.01
 
 
 def example_4_post_stratification() -> None:

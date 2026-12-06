@@ -48,7 +48,7 @@ def example_2_confounding(n: int = 200_000) -> None:
     naive = ols(y, t)[1]
     adjusted = ols(y, t, age)[1]
     print(f"ex2 true effect=2.000 naive={naive:.3f} adjusted for age={adjusted:.3f}")
-    assert round(naive, 2) == 5.19 and abs(adjusted - 2) < 0.01
+    assert abs(naive - 5.19) < 0.01 and abs(adjusted - 2) < 0.01
 
 
 def example_3_collider(n: int = 200_000) -> None:
@@ -59,7 +59,7 @@ def example_3_collider(n: int = 200_000) -> None:
     r_all = np.corrcoef(talent, looks)[0, 1]
     r_hired = np.corrcoef(talent[hired], looks[hired])[0, 1]
     print(f"ex3 corr(talent, looks): everyone={r_all:.3f} hired only={r_hired:.3f}")
-    assert abs(r_all) < 0.01 and round(r_hired, 2) == -0.61
+    assert abs(r_all) < 0.01 and abs(r_hired + 0.61) < 0.01
 
     # Collider in a regression: T has no effect on Y, but both raise C.
     t = rng.normal(size=n)
@@ -68,7 +68,7 @@ def example_3_collider(n: int = 200_000) -> None:
     b_plain = ols(y, t)[1]
     b_collider = ols(y, t, c)[1]
     print(f"ex3 true effect=0 plain={b_plain:.3f} adjusting for collider={b_collider:.3f}")
-    assert abs(b_plain) < 0.01 and round(b_collider, 2) == -0.50
+    assert abs(b_plain) < 0.01 and abs(b_collider + 0.50) < 0.01
 
 
 def example_4_mediator(n: int = 200_000) -> None:
@@ -157,7 +157,7 @@ def example_6_m_bias(n: int = 200_000) -> None:
         f"ex6 backdoor: {{}} ok={backdoor_ok(g, 'T', 'Y', set())} "
         f"{{Z}} ok={backdoor_ok(g, 'T', 'Y', {'Z'})}"
     )
-    assert abs(plain - 1) < 0.01 and round(with_z, 2) == 0.60
+    assert abs(plain - 1) < 0.01 and abs(with_z - 0.60) < 0.01
     assert backdoor_ok(g, "T", "Y", set()) and not backdoor_ok(g, "T", "Y", {"Z"})
 
 

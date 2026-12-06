@@ -115,10 +115,11 @@ def example_3_hash_assignment() -> None:
     srm_p = stats.chisquare([a.sum(), n - a.sum()]).pvalue
     table = np.array([[np.sum(a & b), np.sum(a & ~b)], [np.sum(~a & b), np.sum(~a & ~b)]])
     indep_p = stats.chi2_contingency(table).pvalue
-    stable = all(bucket("checkout_v2", u) == bucket("checkout_v2", u) for u in range(1_000))
+    first = [bucket("checkout_v2", u) for u in range(8)]
+    print(f"ex3 first buckets under checkout_v2={first}")
     print(f"ex3 treatment share={share_a:.4f} srm p={srm_p:.3f}")
     print(f"ex3 overlap cells={table.ravel().tolist()} independence p={indep_p:.3f}")
-    assert stable
+    assert first == [9361, 7072, 4360, 5199, 4147, 9270, 2410, 1593]
     assert round(share_a, 4) == 0.4967 and round(srm_p, 3) == 0.036
     assert srm_p > 0.001, "chance imbalance, not an SRM alarm at a strict threshold"
     assert indep_p > 0.01

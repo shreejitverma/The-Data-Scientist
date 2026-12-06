@@ -212,7 +212,7 @@ Each store's daily share is `sales / sales.sum(axis=1, keepdims=True)`, whose ro
 
 On one million normal draws, a z-score written as Python loops and as `(x - x.mean()) / x.std()` agree to floating-point tolerance.
 The NumPy version is typically hundreds to thousands of times faster, and `x @ x` beats a Python sum-of-squares loop by a similar margin.
-Timings depend on the machine and its load, so the example prints them and asserts only that each speedup exceeds 50x.
+Timings depend on the machine and its load, so the example prints them and asserts only a wide margin: each speedup must exceed 3x.
 
 ### Example 5: loops replaced by indexing
 

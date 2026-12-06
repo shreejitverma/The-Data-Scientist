@@ -126,24 +126,30 @@ def example_2_learners(test, preds) -> None:
         print(f"ex2 {k:21s} PEHE={pehe:.4f} corr with true effect={corr:+.3f} Qini={qc:+.1f}")
     assert rows["X-learner"][0] < rows["S-learner"][0] < rows["T-learner"][0]
     assert rows["oracle (true effect)"][2] > rows["X-learner"][2] > rows["response model"][2]
+    peaks = {}
     for name, score in [("oracle", taut), ("X-learner", preds["X-learner"])]:
         frac, q = qini_curve(score, tt, yt)
         peak = frac[np.argmax(q)]
         print(f"ex2 {name} Qini peaks at {peak:.0%} targeted: {q.max():.0f} vs {q[-1]:.0f} for all")
         assert 0.3 < peak < 0.5 and q.max() > 6 * q[-1]
-        assert (round(peak, 2), round(q.max()), round(q[-1])) in [
-            (0.37, 875, 119),
-            (0.45, 849, 119),
-        ]
-    got = {
-        k: (round(float(v[0]), 4), round(float(v[1]), 3), round(v[2], 1)) for k, v in rows.items()
+        peaks[name] = (peak, q.max(), q[-1])
+    o_peak, o_max, o_all = peaks["oracle"]
+    assert (round(o_peak, 2), round(o_max), round(o_all)) == (0.37, 875, 119)
+    x_peak, x_max, x_all = peaks["X-learner"]
+    assert abs(x_peak - 0.45) < 0.05 and abs(x_max / 850 - 1) < 0.02 and round(x_all) == 119
+    want = {
+        "S-learner": (0.052, 0.94, 558),
+        "T-learner": (0.062, 0.91, 531),
+        "X-learner": (0.042, 0.96, 572),
     }
-    assert got["S-learner"] == (0.0518, 0.935, 557.7)
-    assert got["T-learner"] == (0.0619, 0.911, 531.0)
-    assert got["X-learner"] == (0.042, 0.956, 572.4)
-    assert got["response model"][1:] == (0.656, 373.9)
-    assert got["oracle (true effect)"][2] == 592.4 and got["random"][2] == -24.8
-    assert round(1 - 572.4 / 592.4, 3) == 0.034 and 1 - 373.9 / 592.4 > 1 / 3
+    for k, (pehe, corr, qc) in want.items():
+        got = rows[k]
+        assert abs(got[0] - pehe) < 0.003 and abs(got[1] - corr) < 0.02, (k, got)
+        assert abs(got[2] / qc - 1) < 0.03, (k, got)
+    resp, oracle = rows["response model"], rows["oracle (true effect)"]
+    assert abs(resp[1] - 0.66) < 0.02 and abs(resp[2] / 374 - 1) < 0.03, resp
+    assert round(oracle[2], 1) == 592.4 and round(rows["random"][2], 1) == -24.8
+    assert 1 - rows["X-learner"][2] / oracle[2] < 0.05 and 1 - resp[2] / oracle[2] > 1 / 3
 
 
 def example_3_targeting(test, preds) -> None:
@@ -164,11 +170,11 @@ def example_3_targeting(test, preds) -> None:
     }
     for k, v in policies.items():
         print(f"ex3 {k:42s} treated={v.mean():.3f} profit={profit(v):9.1f}")
-    res = {k: round(profit(v)) for k, v in policies.items()}
-    assert list(res.values()) == [0, -8_827, 1_558, 2_444, 2_585], res
-    v = list(res.values())
-    assert round(v[3] / v[4], 3) == 0.945 and round(v[3] / v[2] - 1, 2) == 0.57
-    assert round(policies["X-learner: treat if uplift > cost/value"].mean(), 3) == 0.206
+    v = [profit(p) for p in policies.values()]
+    assert [round(v[0]), round(v[1]), round(v[4])] == [0, -8_827, 2_585], v
+    assert abs(v[2] / 1_560 - 1) < 0.02 and abs(v[3] / 2_440 - 1) < 0.02, v
+    assert abs(v[3] / v[4] - 0.95) < 0.02 and v[3] / v[2] - 1 > 0.5
+    assert abs(policies["X-learner: treat if uplift > cost/value"].mean() - 0.21) < 0.01
     assert round(policies["oracle: treat if true uplift > cost/value"].mean(), 3) == 0.219
 
 

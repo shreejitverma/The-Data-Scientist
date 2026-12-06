@@ -205,6 +205,7 @@ Every real experiment analyzed this way would be equally overconfident.
 
 Hash 100,000 user ids with SHA-256 under the salt `checkout_v2` and put buckets below 5,000 of 10,000 in treatment.
 
+- Assignment is a pure function of salt and user id, so it is the same on every machine and every run: users 0 to 7 always land in buckets 9,361, 7,072, 4,360, 5,199, 4,147, 9,270, 2,410 and 1,593.
 - Treatment share: 49.67 percent.
   A chi-square test against 50/50 gives $p = 0.036$.
   The hash is fine; this is the 1-in-20 chance imbalance a 5 percent threshold produces, which is why sample ratio mismatch alarms use a strict threshold such as $p < 0.001$.

@@ -58,35 +58,43 @@ def example_1_sharp_rd() -> None:
     est, se = local_linear(x, y, h=0.3)
     print(f"ex1 naive above-vs-below={naive:.2f} global linear={linear_global:.2f}")
     print(f"ex1 local linear h=0.3: {est:.2f} (se {se:.2f}) truth 2")
-    assert round(naive, 2) == 3.12 and round(linear_global, 2) == 2.33
-    assert abs(est - 2) < 2 * se and round(est, 2) == 1.97 and round(se, 2) == 0.13
+    assert round(naive, 2) == 3.12 and abs(linear_global - 2.33) < 0.01
+    assert abs(est - 2) < 2 * se and abs(est - 1.97) < 0.01 and abs(se - 0.13) < 0.01
 
 
 def example_2_bandwidth() -> dict[float, tuple[float, float, float]]:
     """Bias, spread and coverage across 500 samples for several bandwidths."""
-    out = {}
+    out, se_ratio = {}, {}
     for h in (0.1, 0.25, 0.5, 1.0):
         rng = np.random.default_rng(111)
-        ests, cover = [], []
+        ests, ses, cover = [], [], []
         for _ in range(500):
             x, _, y = sharp_rd_data(rng)
             e, s = local_linear(x, y, h)
             ests.append(e)
+            ses.append(s)
             cover.append(abs(e - 2) < Z * s)
         ests = np.array(ests)
         out[h] = (ests.mean() - 2, ests.std(), float(np.mean(cover)))
-        print(f"ex2 h={h}: bias={out[h][0]:+.3f} sd={out[h][1]:.3f} 95% coverage={out[h][2]:.3f}")
+        se_ratio[h] = np.mean(ses) / ests.std()
+        print(
+            f"ex2 h={h}: bias={out[h][0]:+.3f} sd={out[h][1]:.3f} 95% coverage={out[h][2]:.3f} "
+            f"mean se / sd={se_ratio[h]:.3f}"
+        )
     assert abs(out[0.1][0]) < 0.05 and out[1.0][0] > 0.1
-    assert round(out[0.1][1] / out[0.5][1], 2) == 2.26
+    assert abs(out[0.1][1] / out[0.5][1] - 2.26) < 0.01
+    assert all(0.93 < se_ratio[h] < 0.95 for h in (0.1, 0.25, 0.5))
     assert out[1.0][0] > 2 * out[1.0][1]
     assert out[1.0][2] < 0.5 and out[0.1][2] > 0.91
-    got = {h: tuple(round(v, 3) for v in vals) for h, vals in out.items()}
-    assert got == {
+    want = {
         0.1: (-0.006, 0.233, 0.92),
         0.25: (0.003, 0.146, 0.926),
         0.5: (0.02, 0.103, 0.926),
         1.0: (0.16, 0.069, 0.392),
-    }, got
+    }
+    for h, (bias, sd, coverage) in want.items():
+        assert np.allclose(out[h][:2], [bias, sd], rtol=0, atol=1e-3), (h, out[h])
+        assert round(out[h][2], 3) == coverage, (h, out[h])
     return out
 
 
@@ -116,9 +124,9 @@ def example_4_fuzzy_rd() -> None:
     print(
         f"ex4 jump in outcome={jump_y:.3f} jump in take-up={jump_d:.3f} ratio={jump_y / jump_d:.3f}"
     )
-    assert round(jump_d, 3) == 0.606 and round(jump_y, 3) == 1.186
-    assert round(jump_y / jump_d, 3) == 1.957
-    assert round(1 - jump_y / 2, 2) == 0.41  # raw jump understates the effect by about 40 percent
+    assert abs(jump_d - 0.606) < 1e-3 and abs(jump_y - 1.186) < 1e-3
+    assert abs(jump_y / jump_d - 1.957) < 1e-3
+    assert abs(1 - jump_y / 2 - 0.41) < 0.01  # raw jump understates the effect by about 40 percent
 
 
 def tsls(y, d, z) -> tuple[float, float]:
@@ -158,9 +166,9 @@ def example_5_encouragement_iv() -> None:
     print(f"ex5 Wald/2SLS={late:.3f} (se {se:.3f})")
     print(f"ex5 complier effect (LATE)={late_true:.2f} ATE={ate:.3f} ATT={att:.3f}")
     assert np.isclose(late, itt / first)
-    assert round(ols, 3) == 6.761 and round(first, 3) == 0.501 and round(itt, 3) == 1.021
+    assert abs(ols - 6.761) < 1e-3 and round(first, 3) == 0.501 and round(itt, 3) == 1.021
     assert abs(late - late_true) < 2 * se and abs(late - ate) > 3.5 * se
-    assert round(late, 3) == 2.037 and round(se, 3) == 0.084
+    assert abs(late - 2.037) < 1e-3 and abs(se - 0.084) < 1e-3
     assert (round(ate, 3), round(att, 3), late_true) == (2.345, 3.786, 2.0)
 
 
@@ -190,16 +198,17 @@ def example_6_weak_instruments() -> dict[str, tuple[float, float, float]]:
             f"median 2SLS={out[label][1]:.3f} IQR=[{q25:.2f}, {q75:.2f}] "
             f"95% coverage={out[label][2]:.3f}"
         )
-    ols_plim = 1 + 2 / 1.04  # 1 + cov(d, 2u) / var(d) when pi is small
-    print(f"ex6 OLS probability limit={ols_plim:.2f}")
+    # 1 + cov(d, 2u) / var(d), with var(d) = pi^2 + 1 + 0.04
+    ols_plim = {label: 1 + 2 / (pi**2 + 1.04) for label, pi in [("strong", 0.3), ("weak", 0.05)]}
+    print(f"ex6 OLS probability limit: strong={ols_plim['strong']:.2f} weak={ols_plim['weak']:.2f}")
     s, w = out["strong"], out["weak"]
     assert s[0] > 50 and abs(s[1] - 1) < 0.02 and s[2] > 0.93
-    assert round(s[0], 1) == 86.5 and [round(v, 3) for v in s[1:3]] == [1.004, 0.949]
-    assert [round(v, 2) for v in s[3:]] == [0.84, 1.13]
+    assert abs(s[0] - 86.5) < 0.1 and abs(s[1] - 1.004) < 1e-3 and round(s[2], 3) == 0.949
+    assert np.allclose(s[3:], [0.84, 1.13], rtol=0, atol=0.01)
     assert w[0] < 3 and w[1] > 1.1 and w[2] < 0.9
-    assert round(w[0], 1) == 2.4 and [round(v, 3) for v in w[1:3]] == [1.197, 0.874]
-    assert [round(v, 2) for v in w[3:]] == [0.13, 1.74]
-    assert round(ols_plim, 2) == 2.92
+    assert abs(w[0] - 2.4) < 0.1 and abs(w[1] - 1.197) < 1e-3 and round(w[2], 3) == 0.874
+    assert np.allclose(w[3:], [0.13, 1.74], rtol=0, atol=0.01)
+    assert (round(ols_plim["strong"], 2), round(ols_plim["weak"], 2)) == (2.77, 2.92)
     assert 5 < (w[4] - w[3]) / (s[4] - s[3]) < 6
     return out
 

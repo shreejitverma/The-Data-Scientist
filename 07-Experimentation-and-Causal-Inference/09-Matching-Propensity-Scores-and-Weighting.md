@@ -19,7 +19,7 @@ Matching, inverse-probability weighting and doubly robust estimators are three w
 - Matching pairs each treated unit with similar controls and targets the ATT; inverse-probability weighting (IPW) reweights both groups to the whole population and targets the ATE.
 - The doubly robust AIPW estimator combines an outcome model and a propensity model and is consistent if either one is right; in our simulation it recovered the true ATE of 1.99 with a wrong outcome model (1.98) or a wrong propensity model (1.97), and failed only when both were wrong (3.81).
 - Always check balance (standardized mean differences under 0.1 after weighting) and overlap; weak overlap made the IPW estimate four times noisier.
-- None of these methods fixes an unmeasured confounder: hiding one variable moved the doubly robust estimate from 1.99 to 2.21, five standard errors away.
+- None of these methods fixes an unmeasured confounder: hiding one variable moved the doubly robust estimate from 1.95 to 2.21, more than five standard errors from the true 1.99.
 
 ## Learning objectives
 

@@ -19,7 +19,7 @@ Difference-in-differences and synthetic control estimate the effect by comparing
 - Its key assumption is parallel trends: without treatment, the treated group would have moved like the control group; it cannot be tested after treatment, but an event study shows whether it held before.
 - With a diverging pre-trend of 0.8 per week, the 2x2 DiD reported 9.08 for a true effect of 5, and the event study's leads exposed it.
 - With staggered adoption and effects that grow over time, the two-way fixed effects regression is biased (3.99 against a true 7.67 in our simulation); cohort-by-period comparisons against never-treated units recover it.
-- Synthetic control builds the counterfactual for a single treated unit as a weighted average of donors that matches its pre-period path; it recovered 3.19 for a true 3 where DiD against the donor average gave 4.48, and a placebo test ranked the treated unit first of 21.
+- Synthetic control builds the counterfactual for a single treated unit as a weighted average of donors that matches its pre-period path; it recovered about 3.19 for a true 3 where DiD against the donor average gave 4.48, and a placebo test ranked the treated unit first of 21.
 
 ## Learning objectives
 
@@ -187,10 +187,10 @@ The bias does not shrink with more data: it comes from the late cohort being com
 One treated region and 20 donor regions are observed for 30 weeks before and 10 after a change with true effect 3.
 Regions follow a common nonlinear trend with region-specific loadings, and the treated region trends like the three steepest donors, so it does not move like the average donor.
 
-- Weights fit on the pre-period put 0.70 of the total weight on the three donors that actually generated the treated region, and the pre-period RMSPE is 0.333.
-- The average post-period gap is 3.19, against the true 3.
+- Weights fit on the pre-period put about 0.70 of the total weight on the three donors that actually generated the treated region, and the pre-period RMSPE is 0.333.
+- The average post-period gap is about 3.19, against the true 3.
 - DiD against the average donor gives 4.48, because the treated region trends more steeply than the average.
-- Placebo test: the treated region's post-to-pre RMSPE ratio is 9.6, against at most 2.0 for any donor; it ranks first of 21, a permutation p-value of $1/21 = 0.048$.
+- Placebo test: the treated region's post-to-pre RMSPE ratio is about 9.6, against at most about 2.0 for any donor; it ranks first of 21, a permutation p-value of $1/21 = 0.048$.
 
 ## Pitfalls
 
