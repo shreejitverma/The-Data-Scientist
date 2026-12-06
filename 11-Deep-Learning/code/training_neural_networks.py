@@ -211,7 +211,9 @@ def example_5_batch_size() -> None:
     a16, s16 = rows[(16, 0.01)]
     a512, s512 = rows[(512, 0.01)]
     a512s, _ = rows[(512, 0.32)]
+    print(f"ex5 batch 512 takes {s16 / s512:.0f} times fewer steps than batch 16")
     assert s16 == 20 * math.ceil(1257 / 16) and s512 == 20 * math.ceil(1257 / 512)
+    assert round(s16 / s512) == 26
     assert a512 < a16 - 0.05, "too few updates at the small learning rate"
     assert a512s > a512 + 0.05, "linear scaling of the learning rate recovers most of the gap"
     assert abs(a16 - 0.95) < 0.02 and abs(a512 - 0.51) < 0.03 and abs(a512s - 0.95) < 0.02
@@ -238,14 +240,17 @@ def example_7_precision() -> None:
     """Float16 range problems and loss scaling; bfloat16 trades precision for range."""
     f16, bf16 = torch.finfo(torch.float16), torch.finfo(torch.bfloat16)
     tiny = torch.tensor(1e-8, dtype=torch.float16)
+    subnormal = torch.tensor(2**-24, dtype=torch.float16)
     scaled = (torch.tensor(1e-8) * 2**16).to(torch.float16)
     recovered = scaled.float() / 2**16
     one_plus = (
         (torch.tensor(1.0, dtype=torch.float16) + 1e-3).item(),
         (torch.tensor(1.0, dtype=torch.bfloat16) + 1e-3).item(),
     )
-    print(f"ex7 float16 max={f16.max:.0f} eps={f16.eps:.2e} smallest subnormal={2**-24:.2e}")
-    print(f"ex7 bfloat16 max={bf16.max:.2e} eps={bf16.eps:.2e}")
+    print(
+        f"ex7 float16 max={f16.max:.0f} eps={f16.eps:.2e} smallest subnormal={subnormal.item():.2e}"
+    )
+    print(f"ex7 bfloat16 max={bf16.max:.1e} eps={bf16.eps:.2e}")
     print(
         f"ex7 gradient 1e-8 in float16={tiny.item()}; scaled by 2^16 then unscaled={recovered:.3e}"
     )
@@ -256,7 +261,10 @@ def example_7_precision() -> None:
     assert f16.max == 65504 and f16.eps == 2**-10 and bf16.eps == 2**-7
     assert f"{f32.max:.1e}" == "3.4e+38" and f"{f32.eps:.1e}" == "1.2e-07"
     assert f"{rel:.2%}" == "0.03%"
-    assert bf16.max > 3e38
+    assert f"{bf16.max:.1e}" == "3.4e+38"
+    assert subnormal.item() == 2**-24 and (subnormal / 2).item() == 0.0
+    assert f"{subnormal.item():.2e}" == "5.96e-08"
+    assert f"{recovered.item():.3e}" == "9.997e-09"
     assert tiny.item() == 0.0
     assert abs(recovered.item() - 1e-8) / 1e-8 < 0.01
     assert one_plus == (1.0009765625, 1.0)
