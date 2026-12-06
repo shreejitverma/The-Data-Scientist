@@ -119,18 +119,19 @@ MASE here divides by each series' in-sample one-step naive MAE, so values below 
 ### Example 1: a global neural forecaster and the limits of transfer
 
 An N-BEATS-flavored MLP (two hidden layers of 256 units, 87,580 parameters) reads a mean-scaled lookback of 56 days and outputs a Gaussian mean and standard deviation for each of the next 14 days.
-It is trained with the Gaussian negative log-likelihood on 7,500 windows from 300 series with weekly seasonality, random levels, trends, amplitudes and phases.
+It is trained with the Gaussian negative log-likelihood on 6,900 windows from 300 series with weekly seasonality, random levels, trends, amplitudes and phases.
+Training uses only the first 226 days of each series, so the last 14 days, which the first row scores, are never a training target.
 Float32 training drifts slightly across platforms, so the network's MASE and coverage are about the values shown, within 0.015; seasonal naive is exact.
 
 | Test set | MASE, network | MASE, seasonal naive | 80% interval coverage |
 | :--- | ---: | ---: | ---: |
-| Training series, unseen future window | 0.48 | 0.61 | 0.81 |
-| 200 new series, same family (weekly cycle) | 0.42 | 0.54 | 0.82 |
-| 200 new series, 12-step cycle | 1.87 | 0.87 | 0.30 |
+| Training series, unseen future window | 0.49 | 0.61 | 0.83 |
+| 200 new series, same family (weekly cycle) | 0.43 | 0.54 | 0.82 |
+| 200 new series, 12-step cycle | 1.88 | 0.87 | 0.31 |
 
-- On the training series and on brand-new series of the same family, the network beats seasonal naive by about a fifth and its 80 percent intervals cover about 81 to 82 percent: global training plus scaling transfers to unseen series.
+- On the training series and on brand-new series of the same family, the network beats seasonal naive by about a fifth and its 80 percent intervals cover about 82 to 83 percent: global training plus scaling transfers to unseen series.
   This is the zero-shot idea behind foundation models, in miniature.
-- On series with a cycle it never saw, it is more than twice as bad as seasonal naive and its intervals cover only about 30 percent.
+- On series with a cycle it never saw, it is more than twice as bad as seasonal naive and its intervals cover only about 31 percent.
   The network is confidently wrong, and nothing in its output warns you.
 
 Always backtest a pretrained or global model on your own series, and keep the seasonal-naive comparison in the report.

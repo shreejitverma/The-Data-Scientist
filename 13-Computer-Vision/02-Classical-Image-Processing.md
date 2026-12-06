@@ -184,7 +184,7 @@ With a lighting ramp from -80 to +80 across the image (after the same blur):
 | Local mean threshold, $61\times61$ window | 0.682 |
 | Background subtraction ($71\times71$ grey opening), then Otsu | 0.993 |
 
-The local threshold struggles because a $61\times61$ window centered in an object sees mostly object pixels and splits it; estimating the background with an opening wider than any object removes the ramp and restores a bimodal histogram.
+The local threshold struggles because a $61\times61$ window centered in an object sees mostly object pixels and splits it; a $71\times71$ square cannot fit inside any of the objects, so the grey opening erases them and keeps the lighting ramp as the background estimate, and subtracting that estimate restores a bimodal histogram.
 
 ![Global Otsu fails under uneven lighting; background subtraction fixes it; Canny gives thin edges](assets/thresholding-and-edges.png)
 

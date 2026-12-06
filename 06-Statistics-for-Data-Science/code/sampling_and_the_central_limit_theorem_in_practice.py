@@ -82,6 +82,9 @@ def example_2_clt_is_slow_under_skew(reps: int = 4_000, seed: int = 2) -> None:
     }
     for n, exp in expected.items():
         assert np.allclose(results[n], exp, atol=6e-4), (n, results[n])
+    above, below = round(results[100][1] * reps), round(results[100][2] * reps)
+    print(f"ex2 n=100: of {reps} intervals, {above} sit above the truth and {below} below it")
+    assert above <= 2 and below > reps / 4 and above / (above + below) < 0.01
 
 
 def example_3_stratified(reps: int = 4_000, n: int = 500, seed: int = 3) -> None:

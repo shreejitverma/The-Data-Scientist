@@ -199,7 +199,7 @@ def example_5_spatial_cv() -> None:
     print(f"ex5 random 5-fold R2={random_cv.mean():.3f} spatial 5-fold R2={spatial_cv.mean():.3f}")
     print(f"ex5 R2 on an unseen region: forest={r2_new_region:.3f} covariate-only={r2_lin:.3f}")
     # Forest scores move in the third decimal across platforms (the blurred field differs in its
-    # last bits, which flips near-tied splits), so they are asserted to two decimals.
+    # last bits, which flips near-tied splits), so they are asserted within 0.02 to 0.1.
     assert abs(random_cv.mean() - 0.76) < 0.02 and abs(spatial_cv.mean() - 0.47) < 0.03
     assert abs(r2_new_region - (-0.85)) < 0.1 and abs(r2_lin - (-0.027)) < 0.001
     assert random_cv.mean() - spatial_cv.mean() > 0.2 and r2_new_region < r2_lin < 0

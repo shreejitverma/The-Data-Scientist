@@ -19,7 +19,7 @@ Monitoring tells you when the two have drifted apart; a retraining policy decide
 - In one simulation, covariate shift raised a feature's PSI to 0.225 while AUC stayed about 0.82; concept drift left PSI at 0.001 while AUC collapsed from about 0.82 to about 0.50.
 - PSI and KS thresholds must match the window size: a fixed PSI rule of 0.1 cannot see a 0.15 standard-deviation shift (PSI 0.0295 at $n = 5000$) that a threshold calibrated to the window (0.0042) catches easily.
 - Performance monitoring is the only direct check, and it waits for labels: with a 30-day label delay, an accuracy monitor raised its alarm 31 days after an abrupt change instead of 1.
-- Retrain on a schedule when drift is steady, on a trigger when it is episodic, and compare policies by simulation: under gradual drift, monthly retraining kept accuracy at about 0.77 against about 0.67 for a frozen model; a trigger got about 0.76 with 3 retrains instead of 10.
+- Retrain on a schedule when drift is steady, on a trigger when it is episodic, and compare policies by simulation: under gradual drift, monthly retraining kept accuracy at about 0.78 against about 0.66 for a frozen model; a trigger got about 0.76 with 3 retrains instead of 10.
 
 ## Learning objectives
 
@@ -76,7 +76,7 @@ $$
 
 The two-sample Kolmogorov-Smirnov statistic is the largest gap between empirical CDFs, $D = \sup_x |F_{\text{ref}}(x) - F_{\text{cur}}(x)|$, with no binning.
 
-The derivations live in the sibling vaults: The-Quant-Prep's [ML Production and Monitoring](https://github.com/shreejitverma/The-Quant-Prep/blob/main/10-Machine-Learning-for-Finance/10-ML-Production-and-Monitoring.md) shows that PSI is the symmetrized KL divergence, that its no-drift mean is about $(B-1)(1/n + 1/m)$, and how KS and PSI power compare; The-Distinguished-Engineer's [Model Evaluation, Monitoring and Drift Detection](https://github.com/shreejitverma/The-Distinguished-Engineer/blob/main/17-Cloud-AI-Engineering/Volume_12_AI_Applications_MLOps_and_Data_Platforms/Chapter_06_Model_Evaluation_Monitoring_and_Drift_Detection.md) covers empty bins, sketches, multiple testing and what the cloud monitors compute.
+The derivations live in the sibling vaults: The-Quant-Prep's [ML Production and Monitoring](https://github.com/shreejitverma/The-Quant-Prep/blob/main/10-Machine-Learning-for-Finance/10-ML-Production-and-Monitoring.md) shows that PSI is the symmetrized KL divergence, that its no-drift mean is about $(B-1)(1/n + 1/m)$ for independent samples of sizes $n$ and $m$, and how KS and PSI power compare; The-Distinguished-Engineer's [Model Evaluation, Monitoring and Drift Detection](https://github.com/shreejitverma/The-Distinguished-Engineer/blob/main/17-Cloud-AI-Engineering/Volume_12_AI_Applications_MLOps_and_Data_Platforms/Chapter_06_Model_Evaluation_Monitoring_and_Drift_Detection.md) covers empty bins, sketches, multiple testing and what the cloud monitors compute.
 The practical consequences for a data scientist:
 
 | Rule | Why |
@@ -174,7 +174,8 @@ The reference is 50,000 draws from $N(0, 1)$; windows are resampled from the ref
 | 200 | 0.0453 | 0.1013 | 0.0897 |
 | 5,000 | 0.0018 | 0.0042 | 0.0295 |
 
-The no-drift means match $(B-1)(1/n + 1/m)$ within 10 percent.
+Because the windows are drawn from the reference itself and the bins are its exact deciles, only the window carries sampling noise, so the no-drift means match $(B-1)/n$ (0.0450 and 0.0018) within 5 percent.
+Against a fresh reference sample of size $m$ the noise adds up to $(B-1)(1/n + 1/m)$.
 At $n = 200$ a 0.15 sd shift is indistinguishable from noise under any threshold.
 At $n = 5000$ the same shift is seven times the calibrated alarm line of 0.0042, yet a third of the fixed 0.1 rule, which would never fire.
 
@@ -182,19 +183,21 @@ At $n = 5000$ the same shift is seven times the calibrated alarm line of 0.0042,
 
 A year of data, 400 rows a day, in which the true weight vector rotates 90 degrees, so the signal moves steadily from $x_1$ to $x_2$.
 Each model trains on the latest 30 days of rows whose labels have arrived.
+Every policy and delay is scored on the same days, 60 to 359, so the rows differ only in which model was serving.
 "Triggered" retrains when 7-day labeled accuracy falls 3 points below its level after deployment.
 
 | Label delay | Policy | Mean daily accuracy | Retrains |
 | ---: | :--- | ---: | ---: |
-| 0 days | Never | about 0.67 | 0 |
-| 0 days | Every 30 days | about 0.77 | 10 |
+| 0 days | Never | about 0.66 | 0 |
+| 0 days | Every 30 days | about 0.78 | 10 |
 | 0 days | Triggered | about 0.76 | 3 |
 | 30 days | Never | about 0.66 | 0 |
 | 30 days | Every 30 days | about 0.76 | 9 |
 | 30 days | Triggered | about 0.75 | 3 |
 
 Under steady drift a schedule wins on accuracy; the trigger gives up about a point for 70 percent fewer retrains, which is the right trade when each retrain needs a human review.
-Label delay costs every policy about a point, because each model trains on older data.
+Label delay costs each retraining policy about a point, because every retrain fits data 30 days older.
+The frozen model scores exactly the same with or without delay: both versions fit days 0 to 29, so delay changes nothing it learns.
 
 ### Example 4: label delay sets detection delay
 
@@ -244,7 +247,7 @@ Its ranking (AUC) is preserved but its probabilities are miscalibrated; correct 
 
 Why is a fixed PSI threshold of 0.1 unreliable?
 ?
-PSI's no-drift value scales like $(B-1)(1/n + 1/m)$, so small windows cross 0.1 on noise and large windows hide real shifts far below it; calibrate by resampling at the window size.
+PSI's no-drift value scales like $(B-1)(1/n + 1/m)$, or $(B-1)/n$ when windows are resampled from the reference, so small windows cross 0.1 on noise and large windows hide real shifts far below it; calibrate by resampling at the window size.
 
 What is the best single unlabeled monitor and why?
 ?

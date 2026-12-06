@@ -42,6 +42,7 @@ def p03_two_proportion_test() -> None:
     print(f"p03 z={z:.3f} p={p:.4f} diff CI ({lo:.4f}, {hi:.4f}) relative lift={p2 / p1 - 1:.0%}")
     assert close(z, 2.502, 3) and close(p, 0.0124, 4)
     assert close(lo, 0.0054, 4) and close(hi, 0.0446, 4)
+    assert close(pool, 0.1125, 4) and close(p2 / p1 - 1, 0.25, 2)
 
 
 def p04_sample_size() -> None:
@@ -113,6 +114,8 @@ def p09_simpson() -> None:
     print(f"p09 overall A={ta:.3f} B={tb:.3f}")
     assert all(a[k][0] / a[k][1] > b[k][0] / b[k][1] for k in a) and ta < tb
     assert close(ta, 0.780, 3) and close(tb, 0.826, 3)
+    rates = [round(x / n, 3) for x, n in (a["small"], b["small"], a["large"], b["large"])]
+    assert rates == [0.931, 0.867, 0.73, 0.688]
 
 
 def p10_regression_to_mean(seed: int = 1) -> None:
@@ -126,6 +129,7 @@ def p10_regression_to_mean(seed: int = 1) -> None:
     print(f"p10 top decile: period 1 mean={m1:.3f} sd, period 2 mean={m2:.3f} sd")
     print(f"p10 theory: {theory:.3f} and {rho * theory:.3f}")
     assert close(theory, 1.755, 3) and close(m1, 1.751, 3) and close(m2, 0.879, 3)
+    assert close(rho * theory, 0.877, 3)
 
 
 def p11_power_of_t_test() -> None:

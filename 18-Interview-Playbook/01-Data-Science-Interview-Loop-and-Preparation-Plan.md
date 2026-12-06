@@ -167,7 +167,8 @@ Weeks 6 to 8 and 10 carry most of the ML hours; the problem sets [ML questions](
 ### Example 2: where to spend the next 20 hours
 
 After 30 applications the same candidate has 5 recruiter screens, 2 technical screens passed and 0 offers from 2 onsites.
-The onsite is the weakest multiplier, so the next 20 hours go to mock onsites and system design, not more applications.
+The onsite has the lowest observed rate, but two onsites are thin evidence: at the assumed 0.30 pass rate, zero offers from two happens with probability 0.49.
+Read the interviewer feedback before acting; if it points at the onsite, the next 20 hours go to mock onsites and system design, not more applications.
 In the funnel arithmetic above, moving the onsite pass rate from 0.30 to 0.45 cuts the applications needed for a 90 percent chance from 255 to 170.
 
 ## Pitfalls

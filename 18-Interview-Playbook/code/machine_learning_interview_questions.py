@@ -236,10 +236,10 @@ def p22_vanishing_gradient() -> None:
     assert r(factor * 1e7, 2) == 9.54
 
 
-def p26_random_search() -> None:
+def p24_random_search() -> None:
     p = 1 - 0.95**60
     trials = int(np.ceil(np.log(0.05) / np.log(0.95)))
-    print(f"p26 P(60 random trials hit the top 5%)={p:.3f}; trials for 95%={trials}")
+    print(f"p24 P(60 random trials hit the top 5%)={p:.3f}; trials for 95%={trials}")
     assert r(p, 3) == 0.954 and trials == 59
 
 

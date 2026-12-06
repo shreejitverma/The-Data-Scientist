@@ -194,7 +194,7 @@ def example_3_global_vs_local() -> None:
 
 
 def example_4_trees_do_not_extrapolate() -> None:
-    """A tree on the raw level cannot forecast above the training maximum."""
+    """A tree on the raw level cannot follow a trend past the training data."""
     rng = np.random.default_rng(5)
     n = 400
     t = np.arange(n)

@@ -17,7 +17,7 @@ These 17 problems are the patterns that come up again and again: top-N per group
 
 - Most interview SQL is five tools: `GROUP BY`, joins, CTEs, window functions (`ROW_NUMBER`, `DENSE_RANK`, `LAG`, `SUM() OVER`) and `CASE WHEN`; learn them until you write them without thinking.
 - Before writing, say the grain of the output ("one row per category and product") and the grain of each input; most wrong answers are grain mistakes.
-- Rolling windows over rows are not rolling windows over days: without a date spine, a 7-row average on a sparse series doubled the true 7-day average (1.500 versus 0.750).
+- Rolling windows over rows are not rolling windows over days: without a date spine, a 7-row average on a sparse series overstated the true 7-day average by 60 percent (1.143 versus 0.714).
 - Joining a fact table to a one-to-many table before summing fans out: revenue for two orders read 311.90 instead of 179.58.
 - `NOT IN` against a list that contains a NULL returns no rows at all; use `NOT EXISTS` or an anti-join.
 - Practice each pattern in both SQL and pandas: interviewers increasingly accept either, and the translation reveals what each step does.
@@ -114,7 +114,8 @@ Daily buyers in Germany and their trailing 7-day average.
 > buyers.rolling(7, min_periods=1).mean()     # or daily.rolling("7D") on a DatetimeIndex
 > ```
 > German buyers are missing on 4 of 59 days.
-> On 4 January the spine gives 0.750 buyers a day; the rows-only window gives 1.500, double, because it averages only the days that had orders.
+> On 11 January, the first day the rows-only window holds a full 7 rows, the spine gives 0.714 buyers a day and the rows-only window gives 1.143, 1.6 times as much.
+> Those 7 rows reach back 11 calendar days to 1 January and average only the days that had orders.
 > PostgreSQL uses `generate_series` for the spine; BigQuery uses `GENERATE_DATE_ARRAY`.
 
 ### Problem 5: month-over-month growth

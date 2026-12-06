@@ -116,12 +116,13 @@ def example_3_budget_and_randomized_response() -> None:
     se = 2 * np.sqrt(observed * (1 - observed) / n)
     eps_rr = np.log(0.75 / 0.25)
     print(
-        f"ex3 randomized response: observed yes={observed:.4f} estimate={estimate:.4f} se={se:.4f}"
+        f"ex3 randomized response: {answers.sum()} of {n} answer yes, observed yes={observed:.5f} "
+        f"estimate={estimate:.4f} se={se:.4f}"
     )
     print(f"ex3 epsilon of the fair-coin protocol = ln 3 = {eps_rr:.4f}")
     se_plain = np.sqrt(true_rate * (1 - true_rate) / n)
     print(f"ex3 se without privacy={se_plain:.4f}")
-    assert round(observed, 4) == 0.3113 and round(estimate, 4) == 0.1225
+    assert answers.sum() == 6225 and observed == 0.31125 and round(estimate, 4) == 0.1225
     assert round(se, 4) == 0.0065 and round(se_plain, 4) == 0.0023
     assert abs(estimate - true_rate) < 2 * se and np.isclose(eps_rr, np.log(3))
     print(f"ex3 se ratio={se / se_plain:.2f}, sample-size factor={(se / se_plain) ** 2:.1f}")

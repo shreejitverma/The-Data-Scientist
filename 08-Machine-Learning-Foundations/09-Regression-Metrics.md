@@ -249,7 +249,7 @@ The 0.75 quantile of demand, since $c_u/(c_u + c_o) = 3/4$; evaluate it with pin
 
 Can out-of-sample R squared be negative?
 ?
-Yes, whenever the model's squared error exceeds that of predicting the training mean; there is no lower bound.
+Yes, whenever the model's squared error exceeds that of predicting the mean of the evaluation targets, which is the baseline `r2_score` uses; there is no lower bound.
 
 What does adjusted R squared correct, and why is it not enough?
 ?

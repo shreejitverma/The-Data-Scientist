@@ -174,9 +174,11 @@ For a color image fed to an RGB model the error is worse: every red object becom
 
 The handwritten HSV conversion matches Matplotlib's `rgb_to_hsv` to within $10^{-15}$, floating-point rounding.
 The top-left sky pixel has hue 0.588 (about 212 degrees), saturation 0.247 and value 0.906.
-The rule "hue between 0.5 and 0.7, saturation above 0.15, value above 0.3" selects 12.8 percent of the pixels, essentially the sky and the lake, whose brightness spans 0.53 to 1.00 (5th to 95th percentile): one hue interval covers both lit and shaded regions.
+The rule "hue between 0.5 and 0.7, saturation above 0.15, value above 0.3" selects 12.8 percent of the pixels.
+They are mostly the bluer sky in the upper left, which holds 85.5 percent of the selected pixels, plus scattered patches of the pavilion; the paler sky on the right and the lake are mostly missed, and the bottom half of the image holds only 7.4 percent of the selection.
+The selected pixels' brightness spans 0.53 to 1.00 (5th to 95th percentile): one hue interval covers both lit and shaded regions, but a fixed saturation threshold drops pale blues, so check a color mask on the image before trusting it.
 
-![The HSV blue-hue mask selects the sky; histogram equalization restores contrast to a squeezed copy](assets/hsv-mask-and-equalization.png)
+![The HSV blue-hue mask selects most of the upper-left sky; histogram equalization restores contrast to a squeezed copy](assets/hsv-mask-and-equalization.png)
 
 ### Example 5: aliasing when shrinking
 

@@ -109,17 +109,19 @@ def example_5_bidirectional_leakage() -> None:
     """A bidirectional RNN's output at step t depends on future inputs."""
     torch.manual_seed(0)
     x = torch.randn(1, 10, 1, requires_grad=True)
-    res = {}
+    res, width = {}, {}
     for bi in (False, True):
         rnn = nn.GRU(1, 8, batch_first=True, bidirectional=bi)
         out, _ = rnn(x)
         (g,) = torch.autograd.grad(out[0, 2].sum(), x)
         res[bi] = g[0, 5:, 0].abs().sum().item()
+        width[bi] = out.shape[-1]
         print(
             f"ex5 bidirectional={bi!s:5s} output shape={tuple(out.shape)} "
             f"|d out_2 / d x_(5..9)|={res[bi]:.3g}"
         )
     assert res[False] == 0.0 and abs(res[True] - 0.273) < 0.005
+    assert width == {False: 8, True: 16}
 
 
 class Seq2Seq(nn.Module):

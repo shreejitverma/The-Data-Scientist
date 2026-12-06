@@ -115,7 +115,7 @@ def example_3_schedules() -> None:
     assert math.isclose(picks[0], 2e-6) and math.isclose(picks[499], 1e-3)
     assert math.isclose(picks[249], 5e-4)
     assert math.isclose(picks[5250], 5e-4, rel_tol=1e-3), "halfway through the cosine"
-    assert picks[9999] < 1e-9
+    assert picks[9999] < 1e-9 and f"{picks[9999]:.0e}" == "3e-11"
 
     opt = torch.optim.SGD([nn.Parameter(torch.zeros(1))], lr=0.1, momentum=0.9)
     one = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=0.1, total_steps=1000)
@@ -129,7 +129,7 @@ def example_3_schedules() -> None:
         f"ex3 one-cycle start={oc[0]:.4f} peak={max(oc):.3f} at step {peak_step} end={oc[-1]:.1e}"
     )
     assert math.isclose(oc[0], 0.1 / 25) and math.isclose(max(oc), 0.1)
-    assert peak_step == 299 and oc[-1] < 1e-6
+    assert peak_step == 299 and oc[-1] < 1e-6 and f"{oc[-1]:.0e}" == "4e-07"
 
 
 def digits(seed: int = 0):

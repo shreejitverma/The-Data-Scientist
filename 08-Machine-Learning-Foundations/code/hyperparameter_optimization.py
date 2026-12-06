@@ -183,7 +183,7 @@ if __name__ == "__main__":
     assert e3["halving_candidates"] == [108, 36, 12, 4]
     assert e3["halving_resources"] == [40, 120, 360, 1080]
     assert e4["bo_median_regret"] < 0.001 and round(e4["random_median_regret"], 4) == 0.0209
-    assert abs(e4["bo_solved"] - 0.95) < 0.11 and e4["random_solved"] == 0.40
+    assert round(20 * e4["bo_solved"]) >= 17 and e4["random_solved"] == 0.40
     assert e4["bo_solved"] > e4["random_solved"] + 0.3
     assert (round(e5[200], 3), round(e5[2_000], 3)) == (0.786, 0.728)
     share_above_1 = (1_000 - 1) / (1_000 - 0.01)  # uniform C on [0.01, 1000]

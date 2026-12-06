@@ -146,6 +146,7 @@ def example_3_thresholds() -> dict:
     assert smooth_t == 102 and round(iou(seg_s, truth), 3) == 0.994
     assert tg == 85 and round(iou(seg_g, truth2), 3) == 0.465
     assert round(iou(local, truth2), 3) == 0.682 and round(iou(seg_f, truth2), 3) == 0.993
+    assert not ndi.binary_erosion(truth2, structure=np.ones((71, 71), dtype=bool)).any()
     return {"img": img, "seg": seg, "lit": lit, "seg_g": seg_g, "seg_f": seg_f}
 
 

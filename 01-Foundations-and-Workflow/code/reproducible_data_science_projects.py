@@ -64,16 +64,24 @@ def example_2_seed_variance() -> None:
         print(f"range={v.min():.4f}-{v.max():.4f}")
     # Even with every seed fixed, tree building sums floats in a platform-dependent order, so
     # the model-seed mean is 0.9699 on macOS and 0.9696 on Linux: assert within a tolerance.
-    # One test row is 1/143 of accuracy, so min and max may move by one row.
-    one_row = 1 / len(y_te)
+    # One test row is 1/143 of accuracy; the model-seed extremes may move by one row.
+    n_test = len(y_te)
+    one_row = 1 / n_test
     expected = {
-        "split": (0.955, 0.916, 0.986, 0.019),
-        "model": (0.970, 0.958, 0.986, 0.007),
+        "split": (0.955, 0.019),
+        "model": (0.970, 0.007),
     }
     for name, v in [("split", s), ("model", m)]:
-        mean, lo, hi, sd = expected[name]
+        mean, sd = expected[name]
         assert abs(v.mean() - mean) < 0.002 and abs(v.std(ddof=1) - sd) < 0.002
-        assert abs(v.min() - lo) <= one_row and abs(v.max() - hi) <= one_row
+    split_lo, split_hi = round(s.min() * n_test), round(s.max() * n_test)
+    print(f"ex2 split seed: {split_lo} to {split_hi} of {n_test} test rows correct")
+    print(f"ex2 split seed range: {100 * (s.max() - s.min()):.1f} points")
+    assert (split_lo, split_hi, n_test) == (131, 141, 143)
+    assert f"{s.min():.3f} {s.max():.3f}" == "0.916 0.986"
+    assert round(100 * (s.max() - s.min())) == 7
+    assert abs(m.min() - 137 / n_test) <= one_row and abs(m.max() - 141 / n_test) <= one_row
+    assert f"{137 / n_test:.2f} {141 / n_test:.2f}" == "0.96 0.99"
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
     assert round(s.std(ddof=1) / m.std(ddof=1)) == 3
 

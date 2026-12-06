@@ -146,7 +146,8 @@ def p15_class_weights() -> None:
     y = np.r_[np.zeros(9_500, dtype=int), np.ones(500, dtype=int)]
     w = compute_class_weight("balanced", classes=np.array([0, 1]), y=y)
     print(f"p15 balanced weights={np.round(w, 4).tolist()}")
-    assert np.allclose(w, [10_000 / 19_000, 10.0])
+    print(f"p15 one positive weighs as much as {w[1] / w[0]:.1f} negatives")
+    assert np.allclose(w, [10_000 / 19_000, 10.0]) and round(w[1] / w[0], 9) == 19
 
 
 def p16_prior_correction() -> None:

@@ -172,7 +172,7 @@ Hold out the last 24 months; the fitted models' errors come from an optimizer an
   The airline model's residuals pass ($p \approx 0.27$).
 - Estimates are $\hat\theta \approx -0.48$ and $\hat\Theta \approx -0.78$; seasonal parameters are estimated from only 12 seasonal cycles, so they are noisy.
   The likelihood is so flat that the optimizer stops a few ten-thousandths apart on different platforms.
-- The 95 percent interval (back-transformed from logs) is about 101 wide at $h = 1$ and 353 at $h = 24$: an integrated model's uncertainty keeps growing with the horizon.
+- The 95 percent interval (back-transformed from logs) is about 101 wide at $h = 1$ and about 350 at $h = 24$: an integrated model's uncertainty keeps growing with the horizon.
 
 ### Example 4: a promotion effect with ARIMA errors
 

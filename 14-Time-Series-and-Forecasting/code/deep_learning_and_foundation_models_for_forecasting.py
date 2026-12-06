@@ -99,16 +99,17 @@ def evaluate(model: MLPForecaster, series: np.ndarray, period: int) -> dict[str,
 
 def example_1_global_model() -> None:
     train_series = make_series(300, 240, period=7, seed=0)
-    model = train(train_series)
+    history = train_series[:, :-H]
+    model = train(history)
     n_params = sum(p.numel() for p in model.parameters())
-    n_windows = len(windows(train_series)[0])
+    n_windows = len(windows(history)[0])
     print(f"ex1 parameters={n_params:,} training windows={n_windows:,}")
-    assert n_windows == 7_500
+    assert n_windows == 6_900
     seen = evaluate(model, train_series, period=7)
     new_same = evaluate(model, make_series(200, 240, period=7, seed=1), period=7)
     new_other = evaluate(model, make_series(200, 240, period=12, seed=2), period=12)
     for name, res in [
-        ("training series, future window", seen),
+        ("training series, unseen window", seen),
         ("new series, same family", new_same),
         ("new series, period 12", new_other),
     ]:
@@ -119,10 +120,9 @@ def example_1_global_model() -> None:
     assert new_same["MASE model"] < new_same["MASE seasonal naive"]
     assert new_other["MASE model"] > 2 * new_other["MASE seasonal naive"]
     assert abs(new_same["80% coverage"] - 0.8) < 0.08
-    # Float32 training drifts slightly across platforms (coverage on the training series is
-    # 0.810 on macOS arm64 and 0.809 on Linux x86_64), so compare to two decimals.
+    # Float32 training drifts slightly across platforms, so compare to two decimals.
     got = [list(r.values()) for r in (seen, new_same, new_other)]
-    ref = [[0.479, 0.608, 0.810], [0.419, 0.544, 0.823], [1.875, 0.866, 0.304]]
+    ref = [[0.489, 0.608, 0.826], [0.429, 0.544, 0.825], [1.881, 0.866, 0.312]]
     assert np.allclose(got, ref, atol=0.015), got
     snaive = [round(r["MASE seasonal naive"], 3) for r in (seen, new_same, new_other)]
     assert snaive == [0.608, 0.544, 0.866], snaive

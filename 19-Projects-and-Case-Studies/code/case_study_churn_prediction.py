@@ -30,6 +30,7 @@ SEED = 0
 OFFER_COST = 50.0  # dollars per contacted customer: a bill credit plus agent time
 SAVE_RATE = 0.30  # share of would-be churners who stay because of the offer
 HORIZON_MONTHS = 12  # revenue a saved customer brings, in months of their current bill
+SPLIT_SD = 0.016  # test-AUC SD across 30 splits, from end_to_end_project_checklist.py
 
 
 def load() -> pd.DataFrame:
@@ -67,6 +68,11 @@ def build_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, np.nda
     )
     y = df["Churn?"].eq("True.").astype(int).to_numpy()
     assert base.notna().all().all() and set(np.unique(y)) == {0, 1}
+    charges = ["Day Charge", "Eve Charge", "Night Charge", "Intl Charge"]
+    dropped = [*charges, "State", "Area Code"]
+    assert len(df.columns) == len(base.columns) + len(dropped) + 2  # plus Phone and the label
+    print(f"features kept={base.shape[1]} redundant or unreliable dropped={len(dropped)} of 21")
+    assert len(dropped) == 6
     return base, engineered, y, monthly.to_numpy()
 
 
@@ -92,6 +98,7 @@ def step_1_audit(df: pd.DataFrame) -> None:
     states_per_code = df.groupby("Area Code")["State"].nunique()
     print(f"audit area codes={codes.to_dict()} states per code={states_per_code.to_dict()}")
     assert len(codes) == 3 and (states_per_code >= 50).all(), "three California codes, all states"
+    assert df["State"].nunique() == 51 and (states_per_code == 51).all()
 
 
 def step_2_eda(df: pd.DataFrame) -> None:
@@ -235,6 +242,9 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
         assert abs(counts[name][0] - n_contact) <= 1 and abs(counts[name][1] - n_hit) <= 1
         assert abs(results[name] - pr) < 100
     assert abs(auc_te - 0.956) < 0.001 and abs(ap_te - 0.924) < 0.001
+    gap = auc_te - cv_auc["gradient boosting"]
+    print(f"test ROC AUC minus CV ROC AUC={gap:.3f}, {gap / SPLIT_SD:.1f} split-noise SDs")
+    assert abs(gap - 0.051) < 0.002 and 2.5 < gap / SPLIT_SD < 3.5
     model_profits = [results[name] for name in model_rows]
     assert 2.5 < best_model / results["rule: intl plan or 4+ calls"] < 3
     assert max(model_profits) / min(model_profits) - 1 < 0.05

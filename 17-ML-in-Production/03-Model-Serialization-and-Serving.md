@@ -18,7 +18,7 @@ This note covers how to save a model safely, the three ways to serve it, how to 
 - `pickle` and `joblib` files can execute arbitrary code when loaded; load them only from sources you trust, store them in a registry you control, and prefer `skops` or ONNX when a file crosses a trust boundary.
 - Save the whole preprocessing-plus-model pipeline as one artifact together with the library versions and the feature list, and refuse to load under a different minor version.
 - Choose batch scoring when predictions can be computed ahead of need, online scoring when they depend on fresh request data, and streaming when events must be scored as they arrive.
-- Per-call overhead dominates small models: one-row calls cost more than 100 times the per-row cost of a vectorized batch, so batch whenever latency allows.
+- Per-call overhead dominates small models: one-row calls cost more than 100 times the per-row cost of a vectorized batch (often thousands of times; timings depend on the machine), so batch whenever latency allows.
 - Size online serving from a latency budget and Little's law: 2,000 requests per second at 8 ms each keeps 16 workers busy, so 23 replicas at a 70 percent utilization cap; with fan-out to 10 dependencies, a 1 percent slow rate on each makes 9.6 percent of requests slow.
 - Training-serving skew (a feature computed one way in training and another in serving) shifts predictions without raising errors; the fix is one code path, shipped inside the artifact.
 
@@ -187,9 +187,9 @@ A pipeline of mean imputer, scaler and logistic regression is dumped with joblib
 
 ### Example 3: batch versus one-row calls
 
-The same pipeline scores 300 single-row requests one at a time, then all 20,000 rows in one call.
-The median single-row call costs more than 100 times the per-row cost of the batch call; on the busy machine that produced the run the ratio was in the thousands.
-Absolute timings depend on hardware and load, which is why the example asserts only the ratio.
+The same pipeline scores 300 single-row requests one at a time, then all 20,000 rows in one call, timed as the fastest of 5 calls so a single preemption cannot distort it.
+The median single-row call costs more than 100 times the per-row cost of the batch call; the example asserts only that wide margin and prints the real ratio, which depends on the machine.
+Absolute timings depend on hardware and load, which is why the example prints them and asserts only the ratio, with a wide margin below what a laptop measures.
 
 ### Example 4: sizing the service
 

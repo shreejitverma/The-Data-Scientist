@@ -129,7 +129,8 @@ Conversion, the secondary metric, rises from a 34.11 percent base by 1.66 percen
 Among buyers, the checkout error rate is 0.95 percent in control; treatment is 0.129 percentage points higher, p = 0.20.
 The 95 percent upper bound of the increase is 0.33 points, just above the 0.3-point margin.
 
-The truth in the simulation is "no change", yet the test cannot prove non-inferiority: roughly 40,000 buyers cannot pin a 1 percent rate to within 0.3 points with 95 percent confidence.
+The truth in the simulation is "no change", yet the test cannot prove non-inferiority.
+With roughly 40,000 buyers, the 95 percent interval reaches about 0.20 points above the estimate, so a chance difference of 0.129 points is enough to carry its upper end past the 0.3-point margin.
 This is a design lesson: size the experiment for the guardrail too, not just for the primary metric ([Power and Sample Size](../07-Experimentation-and-Causal-Inference/02-Power-Sample-Size-and-MDE.md)).
 
 ### Step 4: segments, corrected for multiple testing

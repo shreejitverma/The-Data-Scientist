@@ -84,6 +84,9 @@ def observed_funnel() -> None:
     weakest = min(rates, key=rates.get)
     print(f"observed stage rates={ {k: round(v, 3) for k, v in rates.items()} } weakest={weakest}")
     assert weakest == "onsite"
+    p_zero = (1 - 0.30) ** 2
+    print(f"observed P(0 offers from 2 onsites | onsite pass rate 0.30)={p_zero:.2f}")
+    assert round(p_zero, 2) == 0.49
 
 
 if __name__ == "__main__":

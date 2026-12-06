@@ -189,7 +189,7 @@ The sentence is `Dr. O'Neil didn't pay $12.50 for the e-mail service, did she?`.
 | Letters only, `[A-Za-z]+` | 13 | "didn" and "t", "O" and "Neil", "e" and "mail"; the price disappears |
 | Rule-based regex | 13 | Keeps "Dr.", "O'Neil", "didn't", "$12.50", "e-mail"; splits "," and "?" off as tokens |
 
-The letters-only and rule-based tokenizers produce the same count with almost no tokens in common, which is why "number of tokens" is not a check that a tokenizer works.
+The letters-only and rule-based tokenizers produce the same count but share only 6 of their 13 tokens ("pay", "for", "the", "service", "did", "she"), which is why "number of tokens" is not a check that a tokenizer works.
 
 ### Example 3: Zipf and Heaps on 428,000 words of movie plots
 

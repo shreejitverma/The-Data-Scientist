@@ -169,7 +169,7 @@ Coverage of the nominal 95 percent t-interval:
 | 10,000 | 0.938 | 0.010 | 0.053 |
 | 100,000 | 0.942 | 0.018 | 0.040 |
 
-At $n = 100$ more than a quarter of intervals miss, all of them by sitting too low.
+At $n = 100$ more than a quarter of intervals miss, and nearly all of those (over 99 percent) miss by sitting too low.
 Even at 100,000 the two tails are still unbalanced (1.8 and 4.0 percent instead of 2.5 each), which matters for one-sided decisions such as "is the new price better?".
 The figure above shows why: the sampling distribution at $n = 100$ is nothing like the normal curve drawn over it.
 

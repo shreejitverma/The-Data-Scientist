@@ -206,7 +206,7 @@ def example_4_msprt() -> None:
     print(f"ex4 power by n=10,000: mSPRT={power_msprt:.4f} fixed horizon={power_fixed:.4f}")
     print(f"ex4 median stopping point among rejections, share of 10,000: {stop_med:.2f}")
     print(f"ex4 at twice the effect: power={power_big:.4f} median stop={stop_big:.2f}")
-    assert fpr_msprt <= ALPHA
+    assert fpr_msprt <= ALPHA and round(delta, 4) == 0.0396
     counts = [round(x * sims) for x in (fpr_msprt, fpr_naive, power_msprt, power_fixed, power_big)]
     print(f"ex4 counts out of {sims}: {counts}")
     assert counts == [33, 950, 1051, 1597, 1989]

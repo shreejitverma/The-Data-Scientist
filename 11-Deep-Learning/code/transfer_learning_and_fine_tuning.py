@@ -182,10 +182,12 @@ def example_2_lora(strategies: dict[str, float]) -> float:
     x = torch.randn(10, 256)
     with torch.no_grad():
         merge_err = (merged(x) - lora(x)).abs().max().item()
-    full_layer = 256 * 256 + 256
+    full_weights = 256 * 256
+    full_layer = full_weights + 256
     print(f"ex2 LoRA r=4: output unchanged at start={start_same}")
     print(f"ex2 trainable={n_train:,} of {n_total:,} parameters ({n_train / n_total:.1%})")
-    print(f"ex2 256x256 layer: full update {full_layer:,} params vs LoRA {4 * (256 + 256):,}")
+    print(f"ex2 256x256 layer: full update {full_weights:,} weights ({full_layer:,} with biases) "
+          f"vs LoRA {4 * (256 + 256):,}")  # fmt: skip
     print(f"ex2 rank of learned update={rank}; merged-weight max error={merge_err:.1e}")
     print(f"ex2 target test acc with LoRA={acc:.3f}")
     assert start_same and rank == 4 and merge_err < 1e-5
@@ -198,7 +200,8 @@ def example_2_lora(strategies: dict[str, float]) -> float:
     )
     assert big_lora == 65_536 and big_full // big_lora == 256
     assert n_train == 4 * (64 + 256) + 4 * (256 + 256) + 771 == 4099
-    assert f"{n_train / n_total:.1%}" == "4.7%" and (full_layer, 4 * (256 + 256)) == (65_792, 2048)
+    assert f"{n_train / n_total:.1%}" == "4.7%" and (full_weights, full_layer) == (65_536, 65_792)
+    assert 4 * (256 + 256) == 2048
     return acc
 
 

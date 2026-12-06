@@ -144,7 +144,7 @@ Two thousand hours of ticket counts, simulated from a negative binomial with mea
 - The negative binomial MLE gives mean about 3.98 and size about 1.90.
   AIC is 11,517 for the Poisson and 9,816 for the negative binomial: a difference of about 1,700, overwhelming.
 - The operations team staffs for hours with 15 or more tickets.
-  Empirically 1.80 percent of hours reach that.
+  Empirically 36 of the 2,000 hours, 1.80 percent, reach that.
 
 | Model | $P(\text{tickets} \ge 15)$ | Such hours per year (8,760 h) |
 | :--- | :--- | :--- |

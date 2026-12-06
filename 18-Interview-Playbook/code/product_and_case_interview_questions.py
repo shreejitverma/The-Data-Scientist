@@ -48,6 +48,21 @@ def c03_launch_decision() -> None:
     print(f"c03 90-day revenue base={base:,.0f} new={new:,.0f} change={new / base - 1:+.2%}")
     assert round(base) == 6_600_000 and round(new) == 6_713_640 and r(new / base - 1, 4) == 0.0172
 
+    def ratio(k: float) -> float:
+        return 1.02 * (1 + retention * 0.995 * k) / (1 + retention * k)
+
+    limit = 1.02 * 0.995 - 1
+    ks = np.arange(0, 1001)
+    breakeven_drop = 1 - (base / (users * conv * 1.02 * order_value) - 1) / (
+        retention * orders_per_retained
+    )
+    print(
+        f"c03 change as repeat orders grow -> {limit:+.2%} (never negative); "
+        f"retention drop that flips it at 3 repeat orders={breakeven_drop:.1%}"
+    )
+    assert all(ratio(k) > 1 for k in ks) and np.all(np.diff([ratio(k) for k in ks]) < 0)
+    assert r(limit, 4) == 0.0149 and r(breakeven_drop, 3) == 0.036
+
 
 def c04_pricing_test_duration() -> None:
     """Detect a 3 percent relative drop in conversion (guardrail) at a 5 percent baseline."""

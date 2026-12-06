@@ -93,14 +93,17 @@ def example_3_batch_vs_online_latency() -> None:
         t0 = time.perf_counter()
         pipe.predict_proba(X.iloc[[i]])
         single_times.append(time.perf_counter() - t0)
-    t0 = time.perf_counter()
-    pipe.predict_proba(X)
-    batch_total = time.perf_counter() - t0
+    batch_times = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        pipe.predict_proba(X)
+        batch_times.append(time.perf_counter() - t0)
+    batch_total = min(batch_times)
     per_row_batch = batch_total / len(rows)
     p50, p99 = np.percentile(single_times, [50, 99])
     ratio = p50 / per_row_batch
     print(f"ex3 single-row p50={p50 * 1e3:.3f} ms p99={p99 * 1e3:.3f} ms")
-    print(f"ex3 batch of {len(rows)}: {batch_total * 1e3:.1f} ms")
+    print(f"ex3 batch of {len(rows)}, fastest of 5 calls: {batch_total * 1e3:.1f} ms")
     print(f"ex3 batched per-row cost {per_row_batch * 1e6:.2f} us")
     print(f"ex3 single-call overhead / batched per-row cost = {ratio:.0f}x")
     assert p99 >= p50

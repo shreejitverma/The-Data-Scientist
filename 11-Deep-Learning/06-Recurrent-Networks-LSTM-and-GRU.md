@@ -203,7 +203,7 @@ The mean $\lvert \partial h_T / \partial x_t \rvert$ over a batch of 64 random s
 | GRU | $1.4 \times 10^{-1}$ | $4.5 \times 10^{-6}$ | $3.8 \times 10^{-20}$ |
 | LSTM | $1.1 \times 10^{-1}$ | $2.6 \times 10^{-6}$ | $2.0 \times 10^{-21}$ |
 
-At default initialization the gated cells forget as fast as the vanilla RNN: their gates start near 0.5, so the product of forget gates over 99 steps is tiny.
+At default initialization the gated cells forget almost as fast as the vanilla RNN: their gates start near 0.5, so the product of forget gates over 99 steps is tiny.
 Gating does not give memory automatically; it gives the network a way to learn it.
 
 ### Example 4: opening the forget gate

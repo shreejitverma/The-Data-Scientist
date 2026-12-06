@@ -226,7 +226,9 @@ A training program assigned to 21 of 40 teams of 25 people, with team-level vari
 | Classic | 0.090 | below $10^{-10}$ |
 | Clustered by team | 0.338 | 0.078 |
 
-The ratio is 3.75: with treatment constant within teams there are effectively 40 observations, not 1,000.
+The ratio is 3.75, so the variance is inflated about $3.75^2 \approx 14$ times.
+Team and individual noise both have variance 1, so the intraclass correlation is $\rho = 0.5$ and the design effect is $1 + (25 - 1) \times 0.5 = 13$.
+With treatment constant within teams the 1,000 people carry about as much information as $1000 / 13 \approx 77$ independent observations, not 1,000.
 
 ### Example 6: a bad control
 

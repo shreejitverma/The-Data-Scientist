@@ -52,7 +52,9 @@ def example_1_counts() -> None:
     assert round(mean, 2) == 3.98 and round(var, 2) == 12.24 and round(var / mean, 2) == 3.07
     assert abs(mu - 3.98) < 0.01 and abs(size - 1.90) < 0.01
     assert round(aic_pois) == 11517 and abs(aic_nb - 9816) < 1
-    assert round(p_emp, 3) == 0.018 and abs(p_nb - 0.0146) < 0.0001
+    n_tail = int((y >= k).sum())
+    print(f"ex1 hours with >= {k}: {n_tail} of {len(y)}")
+    assert n_tail == 36 and len(y) == 2000 and abs(p_nb - 0.0146) < 0.0001
     assert round(p_pois, 7) == 1.91e-5
     assert round(1 / (8760 * p_pois)) == 6 and abs(aic_pois - aic_nb - 1701) < 1
     assert round(8760 * p_pois, 2) == 0.17 and abs(8760 * p_nb - 128) < 1

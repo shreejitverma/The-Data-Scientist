@@ -192,7 +192,8 @@ Weekly actives decompose exactly into new, retained and resurrected users, and b
 | 24 | 5,832 | 1,096 | 4,367 | 369 | 1,056 | 1.39 |
 
 - Resurrected users are 6.6 percent of weekly actives in weeks 20 to 25: occasional users matter, and re-engagement campaigns target them.
-- The quick ratio rose from 1.30 to 1.39 after the onboarding change: the same acquisition now builds a larger base.
+- The quick ratio rose from 1.30 in week 4 to 1.35 in week 12, before the onboarding change, and to 1.39 in week 24.
+  Acquisition grew the whole time, so the ratio mixes acquisition with retention and cannot credit the onboarding change on its own; the cohort table in Example 2 isolates that effect.
 - In week 24, 1,056 users churned while 1,096 new ones arrived; an active-user chart alone would hide that churn.
 
 ## Pitfalls

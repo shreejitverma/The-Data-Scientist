@@ -148,6 +148,12 @@ def example_5_robust_and_clustered(seed: int = 2, reps: int = 2_000) -> None:
     print(f"ex5 p classic={classic.pvalues['treated']:.1e} cluster={clus.pvalues['treated']:.3f}")
     assert abs(se_c - 0.090) < 0.001 and abs(se_cl - 0.338) < 0.001
     assert abs(se_cl / se_c - 3.75) < 0.01 and treated_teams.sum() == 21
+    rho = 1.0 / (1.0 + 1.0)
+    deff = 1 + (m - 1) * rho
+    n_eff = teams * m / deff
+    print(f"ex5 variance ratio={(se_cl / se_c) ** 2:.1f}", end=" ")
+    print(f"design effect={deff:.0f} effective n={n_eff:.0f}")
+    assert round((se_cl / se_c) ** 2) == 14 and deff == 13 and round(n_eff) == 77
     assert classic.pvalues["treated"] < 1e-10 and abs(clus.pvalues["treated"] - 0.078) < 0.001
 
 

@@ -255,7 +255,7 @@ More data will not help; add capacity or better features, or reduce regularizati
 
 An unpruned decision tree has zero training error and flat validation error as data grows. Why?
 ?
-It interpolates every point, like 1-nearest-neighbor, so its variance stays near $2\sigma^2$ however large $n$ is.
+It interpolates every point, like 1-nearest-neighbor, so its expected test error stays near $2\sigma^2$ (the noise $\sigma^2$ plus a variance of about $\sigma^2$) however large $n$ is.
 Regularize with depth or leaf-size limits, or average many trees.
 
 How does L1 regularization differ from L2 in its effect on coefficients?

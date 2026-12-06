@@ -107,7 +107,7 @@ def example_2_movie_topics() -> None:
     Xb = (X > 0).toarray()
     print(f"ex2 docs={X.shape[0]} vocab={X.shape[1]} nnz={X.nnz}")
     tf = TfidfVectorizer(vocabulary=vocab, token_pattern=r"[a-z]{3,}").fit_transform(docs)
-    res, per_topic = {}, {}
+    res, per_topic, nmf_top, gaps = {}, {}, [], []
     for name, model, M in [
         ("NMF", NMF(n_components=8, init="nndsvda", random_state=0, max_iter=800), tf),
         (
@@ -121,6 +121,10 @@ def example_2_movie_topics() -> None:
         for t, row in enumerate(model.components_):
             top = np.argsort(-row)[:10].tolist()
             cohs.append(npmi_coherence(top, Xb))
+            if name == "NMF":
+                w = np.sort(row)[::-1]
+                nmf_top.append(vocab[top].tolist())
+                gaps.append((float(w[2] - w[3]), float(w[7] - w[10]), float(w[0] / w[1])))
             print(f"ex2 {name} topic {t} npmi={cohs[-1]:+.3f}: {' '.join(vocab[top[:8]])}")
         res[name] = float(np.mean(cohs))
         per_topic[name] = sorted(cohs, reverse=True)
@@ -138,6 +142,23 @@ def example_2_movie_topics() -> None:
     assert abs(res["NMF"] - 0.14) < 0.01 and abs(res["LDA"] - 0.15) < 0.01
     assert np.allclose(list(by_k.values()), [0.17, 0.14, 0.13, 0.13], rtol=0, atol=0.01), by_k
     assert by_k[4] > max(by_k[8], by_k[16], by_k[32]) + 0.02
+    nmf_words = [
+        "school students high student team college teacher game",
+        "ship men crew mission group orders attack base",
+        "police car man kill murder house killer body",
+        "father family son boy mother children daughter life",
+        "love tells home husband mother wife woman night",
+        "town money horse bank ranch train cattle small",
+        "film director life early story plot man studio",
+        "gang gold outlaw prison saloon leader men undercover",
+    ]
+    assert min(g[0] for g in gaps) > 0.01 and min(g[1] for g in gaps) > 0.005, gaps
+    by_top3 = {frozenset(t[:3]): t for t in nmf_top}
+    for words in map(str.split, nmf_words):
+        top10 = by_top3[frozenset(words[:3])]
+        assert set(words) <= set(top10), (words, top10)
+    film = next(i for i, t in enumerate(nmf_top) if t[0] == "film")
+    assert gaps[film][2] > 5, gaps[film]
 
 
 if __name__ == "__main__":

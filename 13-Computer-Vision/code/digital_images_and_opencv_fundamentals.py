@@ -85,6 +85,12 @@ def example_4_hsv(img: np.ndarray) -> np.ndarray:
     v = hsv[..., 2][blue]
     v5, v95 = np.percentile(v, [5, 95])
     print(f"ex4 brightness V of selected pixels, 5th to 95th percentile: {v5:.2f} to {v95:.2f}")
+    h, w = blue.shape
+    upper_left = blue[: h // 2, : w // 2].sum() / blue.sum()
+    bottom = blue[h // 2 :].sum() / blue.sum()
+    print(f"ex4 share of selected pixels: upper-left quadrant={upper_left:.3f} "
+          f"bottom half={bottom:.3f}")  # fmt: skip
+    assert (round(upper_left, 3), round(bottom, 3)) == (0.855, 0.074)
     assert np.abs(hsv - ref).max() < 1e-15
     assert round(blue.mean(), 3) == 0.128 and (round(v5, 2), round(v95, 2)) == (0.53, 1.00)
     assert np.round(hsv[0, 0], 3).tolist() == [0.588, 0.247, 0.906]

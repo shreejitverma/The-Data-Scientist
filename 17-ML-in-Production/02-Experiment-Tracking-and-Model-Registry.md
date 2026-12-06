@@ -17,7 +17,8 @@ Tracking turns every training run into a record you can query, compare and repro
 
 - Log five things per run: parameters (the resolved config), metrics (with the split they came from), artifacts (model, plots, predictions), the data version and the code version; anything missing makes the run unreproducible.
 - Identify data and artifacts by content hash, not by file name: a one-cell change in the training table must change the data id.
-- The best validation score of a sweep is selected, so it is biased upward; report the untouched test score of the selected run (here between 0.003 and 0.01 below its validation score).
+- The best validation score of a sweep is selected, so it is biased upward in expectation; report the untouched test score of the selected run.
+  On one split that bias can hide in split noise: here every run, selected or not, scored about 0.007 lower on test than on validation, and the winner's drop was within 0.002 of that average.
 - A registry stores immutable model versions and movable pointers (aliases such as `champion`, or the older stages Staging and Production); promotion and rollback are pointer moves, not retraining.
 - Promote a challenger only through a gate: a paired comparison on the same test rows whose confidence interval excludes zero (here a gain of about $+0.015$ AUC with a 95 percent interval whose lower end is above 0.005), plus guardrail checks.
 - Lineage is the chain model version to run to data version and code version; it answers "what exactly is serving, and what trained it?".
@@ -169,11 +170,14 @@ A histogram gradient boosting classifier is swept over 3 learning rates and 4 le
 ### Example 2: the winner's score
 
 - Several runs sit within 0.002 of the top validation AUC of about 0.94, so the top runs are within the noise of each other and which one wins can differ by platform.
-- Whichever of them is selected scores between 0.003 and 0.01 lower on the untouched test set.
+- Every one of the 12 runs, including the worst, scores lower on test than on validation, by about 0.007 on average: this validation quarter is simply easier than the test quarter.
+- Each near-top run drops within 0.002 of that average, and its test score is within 0.005 of the best test score of any run.
+  On this split the winner's selection optimism is too small to separate from split noise, and selection still picked a genuinely strong model.
 - The worst run (learning rate 0.03, 4 leaves) scores about 0.93 on validation.
 
-Report the test score.
-The validation figure was used to pick the winner, so it is no longer an unbiased estimate of anything.
+Report the test score anyway.
+The validation figure was used to pick the winner, so it is biased upward in expectation even when one split cannot show it, and the bias grows with the number of runs and the noise in the metric.
+A drop from validation to test is evidence of selection optimism only when the winner drops more than the runs that were never selected.
 
 ### Example 3: promotion and rollback
 

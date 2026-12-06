@@ -216,11 +216,13 @@ def example_5_alert_budget() -> None:
     per_day = n_metrics * p_two_sided
     consecutive = n_metrics * p_two_sided**2
     bonf_z = stats.norm.isf(0.05 / n_metrics / 2)
+    hours_between = 24 / per_day
     print(f"ex5 1,000 metrics at |z| > 3: {per_day:.1f} false alerts per day")
+    print(f"ex5 one false alert every {hours_between:.1f} hours")
     print(f"ex5 requiring 2 consecutive breaches: {consecutive:.4f} per day")
     print(f"ex5 z threshold for a 5% daily family-wise false-alert rate={bonf_z:.2f}")
     assert round(per_day, 1) == 2.7 and round(bonf_z, 2) == 4.06
-    assert round(consecutive, 4) == 0.0073
+    assert round(consecutive, 4) == 0.0073 and round(hours_between) == 9
 
 
 def figure(out: Path) -> None:

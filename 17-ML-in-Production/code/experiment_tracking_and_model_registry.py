@@ -130,7 +130,7 @@ def example_1_sweep_and_lineage(tmp: Path) -> tuple[Tracker, list[dict], dict]:
 
 
 def example_2_selection_optimism(runs: list[dict]) -> tuple[dict, list[dict]]:
-    """The best validation score of 12 runs is optimistic; the untouched test set is not."""
+    """Compare the winner's validation-to-test drop with the drop of every run."""
     best = max(runs, key=lambda r: r["metrics"]["val_auc"])
     top_val = best["metrics"]["val_auc"]
     ranked = sorted(runs, key=lambda r: r["metrics"]["val_auc"], reverse=True)
@@ -141,17 +141,25 @@ def example_2_selection_optimism(runs: list[dict]) -> tuple[dict, list[dict]]:
     print(f"ex2 best run={best['run_id']} params={best['params']}")
     print(f"ex2 best val_auc={val_best:.4f} its test_auc={test_best:.4f}")
     print(f"ex2 val range {worst['metrics']['val_auc']:.4f}..{val_best:.4f}")
-    print(f"ex2 mean val-test gap over all runs={np.mean(gaps):+.4f}")
+    mean_gap = float(np.mean(gaps))
+    best_test = max(r["metrics"]["test_auc"] for r in runs)
+    print(f"ex2 val-test gap over all runs: mean={mean_gap:+.4f} min={min(gaps):+.4f}")
+    print(f"ex2 best test_auc of any run={best_test:.4f}")
     next_gap = top_val - ranked[len(candidates)]["metrics"]["val_auc"]
     for r in candidates:
         val, gap = r["metrics"]["val_auc"], r["metrics"]["val_auc"] - r["metrics"]["test_auc"]
-        print(f"ex2 candidate {r['run_id']} val={val:.4f} val-test gap={gap:+.4f}")
+        print(
+            f"ex2 candidate {r['run_id']} val={val:.4f} val-test gap={gap:+.4f} "
+            f"gap minus mean gap={gap - mean_gap:+.4f}"
+        )
     print(f"ex2 {len(candidates)} runs within 0.002 of the top; next run is {next_gap:.4f} below")
     assert len(candidates) >= 2
     assert abs(val_best - 0.94) < 0.01 and abs(test_best - 0.94) < 0.01
+    assert min(gaps) > 0 and abs(mean_gap - 0.007) < 0.001, "every run drops on test"
     for r in candidates:
         gap = r["metrics"]["val_auc"] - r["metrics"]["test_auc"]
-        assert 0.003 < gap < 0.01, "every near-top validation score is optimistic"
+        assert abs(gap - mean_gap) < 0.002, "the winner drops no more than the average run"
+        assert best_test - r["metrics"]["test_auc"] < 0.005
     assert (worst["params"]["learning_rate"], worst["params"]["max_leaf_nodes"]) == (0.03, 4)
     assert ranked[-2]["metrics"]["val_auc"] - worst["metrics"]["val_auc"] > 0.003
     assert abs(worst["metrics"]["val_auc"] - 0.93) < 0.01

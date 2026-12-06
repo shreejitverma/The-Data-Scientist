@@ -87,7 +87,11 @@ def example_2_continuous_metric() -> None:
     sim = rejections / sims
     mc_se = math.sqrt(POWER * (1 - POWER) / sims)
     print(f"ex2 n per arm={n:,} statsmodels t={n_sm:,.0f} simulated power (gamma)={sim:.3f}")
-    assert n == 25_117
+    n_rounded = math.ceil(2 * 2.80**2 * sd**2 / delta**2)
+    print(f"ex2 z quantiles={Z_A:.5f} + {Z_B:.5f}", end="; ")
+    print(f"with the multiplier rounded to 2.80 n={n_rounded:,}")
+    assert n == 25_117 and n_rounded == 25_088
+    assert (round(Z_A, 5), round(Z_B, 5)) == (1.95996, 0.84162)
     assert abs(n_sm - n) < 1
     assert abs(sim - POWER) < 3 * mc_se
     assert round(sim, 3) == 0.795

@@ -204,7 +204,8 @@ if __name__ == "__main__":
     assert np.allclose(
         [e2["linear"], e2["bins10"], e2["spline8"]], [0.091, 0.778, 0.849], rtol=0, atol=0.001
     )
-    assert (e3["levels"], e3["singletons"]) == (962, 132)
+    print(f"ex3 cities per hashed column={e3['levels'] / 64:.1f}")
+    assert (e3["levels"], e3["singletons"]) == (962, 132) and round(e3["levels"] / 64) == 15
     expected = {
         "numeric only": 0.128,
         "ordinal codes": 0.128,

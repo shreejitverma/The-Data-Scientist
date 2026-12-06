@@ -184,8 +184,8 @@ An RBF SVM on the 1,797-image digits data (70 percent training), 3-fold stratifi
 
 A bumpy one-dimensional objective with several local maxima, 15 evaluations per run, 20 runs each:
 
-- Gaussian-process Bayesian optimization with expected improvement: median regret (distance from the true maximum) below 0.001; within 0.01 of the maximum in about 95 percent of runs.
-- Random search: median regret 0.0209; within 0.01 in 40 percent of runs.
+- Gaussian-process Bayesian optimization with expected improvement: median regret (distance from the true maximum) below 0.001; within 0.01 of the maximum in at least 17 of the 20 runs.
+- Random search: median regret 0.0209; within 0.01 in 8 of the 20 runs.
 
 With an expensive objective and a smooth landscape, a surrogate that learns where the good region is pays for itself quickly.
 

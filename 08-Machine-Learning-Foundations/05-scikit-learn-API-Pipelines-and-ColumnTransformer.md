@@ -197,7 +197,7 @@ After `joblib.dump` and `joblib.load`, the loaded pipeline's predicted probabili
 - **Selecting columns by position.**
   Upstream column reordering silently feeds the wrong column to the wrong transformer; select by name or dtype.
 - **Mismatched step names in grids.**
-  A typo like `model_C` raises an error, but tuning a parameter of a step you replaced with `"passthrough"` silently does nothing; print `pipe.get_params().keys()` when in doubt.
+  A typo like `model_C` raises an error, and so does tuning a parameter of a step that is currently `"passthrough"` (an `AttributeError`, because the string has no `set_params`); print `pipe.get_params().keys()` when in doubt.
 - **Loading untrusted pickles.**
   `joblib.load` runs arbitrary code; only load artifacts you produced, and pin library versions between training and serving.
 - **Using `fit_transform` on test data.**

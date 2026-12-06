@@ -83,7 +83,7 @@ def example_2_time_budget() -> None:
     alloc = {k: round(v * hours, 1) for k, v in shares.items()}
     print(f"ex2 8-hour budget: {alloc}")
     assert abs(sum(shares.values()) - 1) < 1e-12
-    assert alloc["write-up and slides"] == 2.4 and alloc["baselines and modeling"] == 2.4
+    assert list(alloc.values()) == [0.8, 2.0, 2.4, 2.4, 0.4]
 
 
 def example_3_rubric() -> None:
@@ -102,6 +102,7 @@ def example_3_rubric() -> None:
     score = {name: sum(weights[k] * s[k] for k in weights) for name, s in submissions.items()}
     print(f"ex3 weighted scores out of 5: {score}")
     assert round(score["fancy"], 2) == 2.7 and round(score["clear"], 2) == 4.5
+    assert weights["communication"] == 0.25 > weights["modeling and evaluation"] == 0.20
 
 
 if __name__ == "__main__":

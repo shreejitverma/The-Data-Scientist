@@ -165,7 +165,7 @@ The solvers' scores move slightly between platforms, so each value below is abou
 Unigrams cannot tell "was good" from "was not good", so every unigram model sits near 0.6.
 Adding bigrams jumps accuracy to about 0.93, close to the 0.95 ceiling set by the 5 percent label noise.
 The coefficients show why: "good" has weight about +1.8, "not good" about -10.7, and "not" on its own is nearly neutral (about +0.1).
-The strongest features are "was bad", "was awful", "not good" on one side and "not dull", "not bad", "was good" on the other.
+The six strongest features on each side are all bigrams with weights of magnitude above 10, such as "was bad" and "not good" for negative reviews and "was funny" and "not bad" for positive ones.
 
 The training matrix has shape 4,000 by 8,641 with 111,827 nonzeros, a density of 0.32 percent.
 Stored dense in float64 it would take 277 MB; as CSR it takes 1.36 MB.

@@ -169,13 +169,13 @@ Quality is measured against 5,000 fresh real points:
 | Pure Gaussian noise | 0.241 | 0.399 |
 | DDPM, unconditional | about 0.06 | about 0.80 |
 
-Conditioning on the upper moon (class 0) with different guidance weights (trained-model values, quoted to two decimals):
+Conditioning on the upper moon (class 0) with different guidance weights (trained-model values, quoted to two decimals or as the bound the example asserts):
 
 | Guidance $w$ | On the requested moon | Mean distance | Within 0.1 |
 | :--- | :--- | :--- | :--- |
-| 0 (plain conditional) | 1.00 | about 0.02 | about 0.99 |
-| 1 | 1.00 | about 0.01 | about 1.00 |
-| 4 | 1.00 | about 0.01 | about 0.99 |
+| 0 (plain conditional) | 1.00 | about 0.02 | above 0.98 |
+| 1 | 1.00 | about 0.01 | above 0.985 |
+| 4 | 1.00 | about 0.01 | above 0.985 |
 
 The trained model turns noise into points that sit on the moons: the mean distance to the data falls from 0.241 for raw noise to about 0.06, and the share of points within 0.1 of a real point doubles.
 Conditioning helps even more than guidance: the conditional model always lands on the requested moon, and its samples are tighter than the unconditional ones, partly because the unconditional mode was trained only on the 20 percent of examples whose label was dropped.

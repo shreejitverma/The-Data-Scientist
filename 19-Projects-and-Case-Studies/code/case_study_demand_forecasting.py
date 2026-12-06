@@ -236,7 +236,7 @@ if __name__ == "__main__":
     assert order[0] == "lightgbm", "the global model with the promo calendar wins"
     assert res["ets"]["wape"] < res["seasonal_naive"]["wape"] < res["naive"]["wape"]
     assert res["lightgbm"]["mase"] < 1 and res["seasonal_naive"]["mase"] > 1
-    assert not res["seasonal_naive"]["mape_slow_finite"], "zeros make MAPE undefined"
+    assert not any(m["mape_slow_finite"] for m in res.values()), "zeros make MAPE undefined"
     assert meta["zero_days_slow"] > 0.02 and meta["zero_days_fast"] == 0
     assert round(data["promo"].mean(), 3) == 0.129 and round(meta["zero_days_slow"], 2) == 0.04
     assert round(meta["mean_units_fast"], 1) == 37.3 and round(meta["mean_units_slow"], 2) == 3.76

@@ -125,7 +125,7 @@ def rolling_origin(y: pd.Series, first: int, horizon: int, step: int = 1) -> pd.
 
 
 def example_3_rolling_origin() -> None:
-    """24 origins, horizons 1 to 6, scored with MASE against the seasonal naive scale."""
+    """25 origins, horizons 1 to 6, scored with MASE against the seasonal naive scale."""
     y = monthly_series()
     bt = rolling_origin(y, first=90, horizon=6)
     bt["ase"] = (bt["actual"] - bt["forecast"]).abs() / bt["scale"]

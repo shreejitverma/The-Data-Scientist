@@ -112,12 +112,13 @@ def example_3_regression_equivalence() -> None:
     fit = smf.ols("y ~ t + xc", data=df).fit(cov_type="HC2")
     lin = smf.ols("y ~ t * xc", data=df).fit(cov_type="HC2")
     se_raw = smf.ols("y ~ t", data=df).fit(cov_type="HC2").bse["t"]
-    print(f"ex3 raw diff={d_raw:.4f} cuped={d_cuped:.4f} ols={fit.params['t']:.4f}")
+    print(f"ex3 raw diff={d_raw:.4f} cuped={d_cuped:.4f} ols={fit.params['t']:.4f}", end=" ")
+    print(f"lin={lin.params['t']:.4f}")
     print(f"ex3 se raw={se_raw:.4f} ols={fit.bse['t']:.4f} lin (interacted)={lin.bse['t']:.4f}")
     assert abs(d_cuped - fit.params["t"]) < 2e-3 and round(d_cuped, 3) == 0.069
     assert round(d_raw, 3) == 0.107 and abs(fit.params["t"] - 0.069) < 1e-3
     assert abs(se_raw - 0.0603) < 1e-4 and abs(fit.bse["t"] - 0.0428) < 1e-4
-    assert abs(lin.bse["t"] - 0.0428) < 1e-4
+    assert abs(lin.bse["t"] - 0.0428) < 1e-4 and abs(lin.params["t"] - 0.069) < 1e-3
     assert abs(fit.bse["t"] / se_raw - 0.71) < 0.01
 
 

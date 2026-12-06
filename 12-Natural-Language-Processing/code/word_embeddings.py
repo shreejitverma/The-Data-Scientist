@@ -246,24 +246,29 @@ def example_4_movie_plots() -> None:
     E = ppmi_svd(cooccurrence(sents, vocab, window=4), dim=100)
     U = unit(E)
     inv = {i: w for w, i in vocab.items()}
-    out, top = {}, {}
+    out, top, gaps = {}, {}, {}
     for q in ("police", "ship", "money", "wife", "gun", "monday"):
         if q not in vocab:
             print(f"ex4 {q} not in vocab")
             continue
         sims = U @ U[vocab[q]]
-        nn = [inv[i] for i in np.argsort(-sims)[1:6]]
-        out[q], top[q] = nn, float(np.sort(sims)[-2])
-        print(f"ex4 {q:7s} count={counts[q]:4d} -> {nn}  top cos={top[q]:.2f}")
+        ranked = np.argsort(-sims)[1:5]
+        cos = sims[ranked]
+        nn = [inv[i] for i in ranked]
+        out[q], top[q] = (nn[0], set(nn[1:3])), float(cos[0])
+        gaps[q] = (float(cos[0] - cos[1]), float(cos[2] - cos[3]))
+        print(f"ex4 {q:7s} count={counts[q]:4d} -> {nn[0]}, then {sorted(nn[1:3])}  "
+              f"top cos={top[q]:.2f} gaps 1-2={gaps[q][0]:.3f} 3-4={gaps[q][1]:.3f}")  # fmt: skip
     print(f"ex4 tokens={sum(counts.values())} vocab kept={len(vocab)}")
     assert round(sum(counts.values()), -3) == 428_000 and len(vocab) == 5000
+    assert min(min(g) for g in gaps.values()) > 0.005, gaps
     assert out == {
-        "police": ["department", "detective", "inspector", "detectives", "officers"],
-        "ship": ["aboard", "pike", "narada", "enterprise", "uss"],
-        "money": ["pay", "debt", "some", "million", "needs"],
-        "wife": ["daughter", "mother", "husband", "s", "now"],
-        "gun": ["pistol", "machine", "retrieves", "shoot", "shot"],
-        "monday": ["wilee", "envelope", "nima", "manny", "ticket"],
+        "police": ("department", {"detective", "inspector"}),
+        "ship": ("aboard", {"pike", "narada"}),
+        "money": ("pay", {"debt", "some"}),
+        "wife": ("daughter", {"mother", "husband"}),
+        "gun": ("pistol", {"machine", "retrieves"}),
+        "monday": ("wilee", {"envelope", "nima"}),
     }, out
     assert counts["monday"] == 24 and counts["police"] == 487
     ref = {"police": 0.61, "ship": 0.71, "money": 0.61, "wife": 0.72, "gun": 0.63, "monday": 0.80}

@@ -130,7 +130,7 @@ A backtest that improves when you add "recent demand" features should be checked
 
 ### MAPE fails on slow movers
 
-The two slow movers have zero-demand days, so $|y_t - \hat y_t| / y_t$ is infinite for every method and MAPE is undefined.
+The two slow movers have zero-demand days, so $|y_t - \hat y_t| / y_t$ divides by zero on those days and MAPE is undefined for every method.
 Dropping the zero days instead makes MAPE ignore exactly the days where over-forecasting is most costly.
 WAPE and MASE stay defined and comparable across fast and slow items.
 

@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 from threadpoolctl import threadpool_limits
 
 FEATURES = ["utilization", "late_payments", "income_k", "account_age_m"]
@@ -71,26 +73,39 @@ def example_1_data_tests() -> None:
 
 
 # ---------------------------------------------------------------- model tests
-def fit(train: pd.DataFrame, monotone: bool) -> HistGradientBoostingClassifier:
+def fit(train: pd.DataFrame, monotone: bool, features: list[str] = FEATURES) -> Pipeline:
+    """The pipeline takes the whole record and selects its own columns, as in serving."""
     cst = [1, 1, -1, -1] if monotone else None
-    model = HistGradientBoostingClassifier(
-        max_iter=200, learning_rate=0.1, max_leaf_nodes=31, monotonic_cst=cst, random_state=0
+    model = Pipeline(
+        [
+            ("select", ColumnTransformer([("keep", "passthrough", features)], remainder="drop")),
+            (
+                "gbm",
+                HistGradientBoostingClassifier(
+                    max_iter=200,
+                    learning_rate=0.1,
+                    max_leaf_nodes=31,
+                    monotonic_cst=cst,
+                    random_state=0,
+                ),
+            ),
+        ]
     )
-    return model.fit(train[FEATURES], train["default"])
+    return model.fit(train.drop(columns="default"), train["default"])
 
 
 def directional_violation_rate(model, X: pd.DataFrame, col: str, delta: float) -> float:
     """Share of rows whose predicted risk falls when `col` rises by `delta` (should be 0)."""
-    p0 = model.predict_proba(X[FEATURES])[:, 1]
-    p1 = model.predict_proba(X[FEATURES].assign(**{col: X[col] + delta}))[:, 1]
+    p0 = model.predict_proba(X)[:, 1]
+    p1 = model.predict_proba(X.assign(**{col: X[col] + delta}))[:, 1]
     return float(np.mean(p1 < p0 - 1e-9))
 
 
 def invariance_max_change(model, X: pd.DataFrame) -> float:
-    """Shuffling customer_id (not a feature) must not change any prediction."""
+    """Shuffling customer_id in the full record must not change any prediction."""
     shuffled = X.assign(customer_id=np.random.default_rng(1).permutation(X["customer_id"]))
-    p0 = model.predict_proba(X[FEATURES])[:, 1]
-    p1 = model.predict_proba(shuffled[FEATURES])[:, 1]
+    p0 = model.predict_proba(X)[:, 1]
+    p1 = model.predict_proba(shuffled)[:, 1]
     return float(np.max(np.abs(p1 - p0)))
 
 
@@ -105,12 +120,13 @@ def example_2_behavioral_tests() -> dict:
     df = make_data()
     train, test = train_test_split(df, test_size=0.3, random_state=0, stratify=df["default"])
     free, mono = fit(train, monotone=False), fit(train, monotone=True)
+    X_test = test.drop(columns="default")
     out = {}
     for name, model in (("unconstrained", free), ("monotone", mono)):
-        auc = roc_auc_score(test["default"], model.predict_proba(test[FEATURES])[:, 1])
-        dir_util = directional_violation_rate(model, test, "utilization", 0.05)
-        dir_late = directional_violation_rate(model, test, "late_payments", 1)
-        inv = invariance_max_change(model, test)
+        auc = roc_auc_score(test["default"], model.predict_proba(X_test)[:, 1])
+        dir_util = directional_violation_rate(model, X_test, "utilization", 0.05)
+        dir_late = directional_violation_rate(model, X_test, "late_payments", 1)
+        inv = invariance_max_change(model, X_test)
         p_safe, p_risky = minimum_functionality(model)
         out[name] = (auc, dir_util, dir_late)
         print(
@@ -119,6 +135,10 @@ def example_2_behavioral_tests() -> dict:
         )
         assert inv == 0.0
         assert p_safe < 0.10 and p_risky > 0.50
+    leaky = fit(train, monotone=False, features=FEATURES + ["customer_id"])
+    inv_leaky = invariance_max_change(leaky, X_test)
+    print(f"ex2 model that also reads customer_id: INV max change={inv_leaky:.2f}")
+    assert inv_leaky > 0.5
     print(f"ex2 test default rate={test['default'].mean():.3f}")
     assert round(test["default"].mean(), 3) == 0.122
     assert np.allclose(out["unconstrained"], [0.69, 0.38, 0.11], rtol=0, atol=0.02)
@@ -140,22 +160,34 @@ def bootstrap_se_auc(y, p, n_boot: int = 500, seed: int = 0) -> float:
 
 def example_3_metric_regression_test(state: dict) -> None:
     test, mono = state["test"], state["mono"]
-    p = mono.predict_proba(test[FEATURES])[:, 1]
+    X_test = test.drop(columns="default")
+    p = mono.predict_proba(X_test)[:, 1]
     auc = roc_auc_score(test["default"], p)
     se = bootstrap_se_auc(test["default"], p)
     baseline_auc = round(auc, 3)  # value stored in the repo when this model was accepted
     tolerance = 2 * se
     print(f"ex3 baseline auc={baseline_auc:.3f} bootstrap se={se:.4f} tolerance={tolerance:.4f}")
-    print(f"ex3 healthy candidate auc={auc:.4f} passes={auc >= baseline_auc - tolerance}")
+    fresh = make_data(seed=1)
+    fresh_train, _ = train_test_split(
+        fresh, test_size=0.3, random_state=0, stratify=fresh["default"]
+    )
+    retrain_auc = roc_auc_score(
+        test["default"], fit(fresh_train, monotone=True).predict_proba(X_test)[:, 1]
+    )
+    print(
+        f"ex3 healthy retrain on a fresh batch auc={retrain_auc:.4f} "
+        f"passes={retrain_auc >= baseline_auc - tolerance}"
+    )
     broken_auc = {}
     for col in ("utilization", "account_age_m"):
-        broken = test[FEATURES].assign(**{col: test[col].mean()})  # feature pipeline broke
+        broken = X_test.assign(**{col: test[col].mean()})  # feature pipeline broke
         broken_auc[col] = roc_auc_score(test["default"], mono.predict_proba(broken)[:, 1])
         passes = broken_auc[col] >= baseline_auc - tolerance
         print(f"ex3 {col} frozen at its mean: auc={broken_auc[col]:.4f} passes={passes}")
     gate = baseline_auc - tolerance
     assert abs(baseline_auc - 0.75) < 0.01 and abs(se - 0.014) < 0.001
     assert abs(tolerance - 0.028) < 0.002 and abs(gate - 0.72) < 0.01
+    assert abs(retrain_auc - 0.75) < 0.01 and retrain_auc > gate + 0.01
     assert abs(broken_auc["utilization"] - 0.71) < 0.01
     assert broken_auc["utilization"] < gate - 0.005, "the gate catches a key feature"
     assert abs(broken_auc["account_age_m"] - 0.73) < 0.01

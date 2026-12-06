@@ -18,7 +18,7 @@ Estimating how the effect varies, and acting on it, can turn a treatment that lo
 - The conditional average treatment effect (CATE) $\tau(x) = E[Y(1) - Y(0) \mid X = x]$ is what a targeting decision needs; it is never observed per customer, so it must be estimated from experiments or carefully adjusted observational data.
 - Meta-learners turn any supervised model into a CATE estimator: the S-learner uses one model with the treatment as a feature, the T-learner one model per arm, and the X-learner imputes individual effects and regresses them.
 - Evaluate with Qini or uplift curves on held-out randomized data, never with ordinary accuracy, because the true individual effect is unobservable.
-- Target on uplift, not on response: in our simulated coupon test, treating everyone lost 8,827 per 10,000 customers, targeting the 20 percent most likely to buy earned about 1,560, and targeting where the X-learner's estimated uplift exceeded the coupon's cost earned about 2,440, against 2,585 for an oracle.
+- Target on uplift, not on response: in our simulated coupon test, treating everyone lost 8,827 per 10,000 customers, targeting the 20 percent most likely to buy earned about 1,600, and targeting where the X-learner's estimated uplift exceeded the coupon's cost earned about 2,400, against 2,585 for an oracle.
 - An average effect of about one point hid that 54 percent of customers were hurt by the coupon and 21 percent were worth targeting.
 
 ## Learning objectives
@@ -147,10 +147,10 @@ On the 30,000 holdout customers, compared with the true effects (the learners pa
 
 | Model | Root mean squared error of $\hat\tau$ (PEHE) | Correlation with true $\tau$ | Qini coefficient |
 | :--- | :--- | :--- | :--- |
-| S-learner | about 0.052 | about 0.94 | about 558 |
-| T-learner | about 0.062 | about 0.91 | about 531 |
-| X-learner | about 0.042 | about 0.96 | about 572 |
-| Response model (rank by $P(Y=1 \mid T=1)$) | not an effect estimate | about 0.66 | about 374 |
+| S-learner | about 0.05 | about 0.94 | about 560 |
+| T-learner | about 0.06 | about 0.91 | about 530 |
+| X-learner | about 0.04 | about 0.96 | about 570 |
+| Response model (rank by $P(Y=1 \mid T=1)$) | not an effect estimate | about 0.66 | about 370 |
 | Oracle (rank by true $\tau$) | 0 | 1 | 592.4 |
 | Random ranking | not an effect estimate | 0 | $-24.8$ |
 
@@ -167,8 +167,8 @@ Expected profit per 10,000 customers, scored with the true effects:
 | :--- | :--- | :--- |
 | Treat nobody | 0 | 0 |
 | Treat everyone | 100 percent | $-8{,}827$ |
-| Top 20 percent by response model | 20 percent | about 1,560 |
-| X-learner: treat if $\hat\tau(x) > 0.1$ | about 21 percent | about 2,440 |
+| Top 20 percent by response model | 20 percent | about 1,600 |
+| X-learner: treat if $\hat\tau(x) > 0.1$ | about 21 percent | about 2,400 |
 | Oracle: treat if $\tau(x) > 0.1$ | 21.9 percent | 2,585 |
 
 Treating everyone is a large loss; the uplift policy captures about 95 percent of the oracle's profit, and more than half again as much as a response model treating about the same number of customers.

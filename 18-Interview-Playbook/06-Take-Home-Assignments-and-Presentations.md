@@ -144,7 +144,7 @@ A weak submission reports about 0.97 and a feature-importance chart topped by th
 | Write-up and slides | 0.30 | 2.4 |
 | Review and reproducibility check | 0.05 | 0.4 |
 
-The write-up gets as much time as the modeling, because it is half of what is graded.
+The write-up gets as much time as the modeling because communication carries 0.25 of the rubric weight in Example 3, more than modeling and evaluation at 0.20, and the write-up is also where graders read your framing.
 
 ### Example 3: why the clear submission wins
 

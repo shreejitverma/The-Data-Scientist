@@ -71,7 +71,8 @@ Launch?
 > Put both in one currency.
 > Model 90-day revenue per cohort as buyers $\times$ order value $\times (1 + \text{retention} \times \text{repeat orders})$: with 1,000,000 visitors, 5 percent conversion, 60-dollar orders, 40 percent retention and 3 repeat orders for retained buyers, revenue is 6,600,000 before and 6,713,640 after, $+1.72$ percent.
 > Launch, but: check that both effects are significant, check segments (are new buyers lower quality?), and keep a long-term holdout because retention effects compound beyond 90 days.
-> State the assumption that drives the answer (repeat orders per retained buyer) and how the decision flips if it is larger.
+> State the assumption that drives the answer (repeat orders per retained buyer) and stress it.
+> More repeat orders shrink the gain toward $1.02 \times 0.995 - 1 = +1.49$ percent but never reverse it, so the decision flips only if the retention drop is larger: about 3.6 percent at 3 repeat orders.
 > Taught in [Metrics for Experiments](../07-Experimentation-and-Causal-Inference/03-Metrics-for-Experiments-Guardrails-and-OEC.md).
 
 ### Problem 4: designing a pricing test

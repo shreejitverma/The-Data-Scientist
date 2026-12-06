@@ -77,7 +77,7 @@ def example_2_leakage_screen() -> None:
     for col, a in ranked[:4]:
         print(f"ex2 single-feature AUC {col:26s} {a:.3f}")
     assert ranked[0][0] == "days_since_cancel_request" and ranked[0][1] > 0.94
-    assert ranked[1][1] < 0.70, "no honest single feature comes close"
+    assert ranked[1][1] < 0.65, "no honest single feature comes close"
     assert round(aucs["day_mins"], 3) == 0.640 and round(aucs["custserv_calls"], 3) == 0.608
     assert round(ranked[0][1], 3) == 0.944 and round(aucs["intl_plan"], 3) == 0.609
 

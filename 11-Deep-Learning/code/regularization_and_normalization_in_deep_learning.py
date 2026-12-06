@@ -176,6 +176,13 @@ def example_4_batchnorm_vs_layernorm() -> None:
         single_ok = False
         print(f"ex4 BatchNorm1d on a batch of 1 in train mode raises: {str(err)[:60]}")
     assert not single_ok
+    image = torch.randn(1, 3, 4, 4, generator=torch.Generator().manual_seed(1))
+    y_img = nn.BatchNorm2d(3, affine=False)(image)
+    per_image = (image - image.mean((0, 2, 3), keepdim=True)) / torch.sqrt(
+        image.var((0, 2, 3), unbiased=False, keepdim=True) + 1e-5
+    )
+    print(f"ex4 BatchNorm2d on one image in train mode runs; output shape={tuple(y_img.shape)}")
+    assert torch.allclose(y_img, per_image, atol=1e-5)
 
     bn.eval()
     run_mean = bn.running_mean.tolist()

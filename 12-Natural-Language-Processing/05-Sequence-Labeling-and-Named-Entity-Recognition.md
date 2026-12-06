@@ -160,14 +160,14 @@ The baseline and HMM rows are exact; the two logistic regression rows come from 
 
 | Tagger | Token accuracy | Entity P | Entity R | Entity F1 | Invalid I- tags |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Most frequent tag per word | 0.79 | 0.56 | 0.36 | 0.44 | 432 |
-| HMM with Viterbi | 0.94 | 0.82 | 0.82 | 0.82 | 0 |
+| Most frequent tag per word | 0.788 | 0.565 | 0.358 | 0.438 | 432 |
+| HMM with Viterbi | 0.935 | 0.816 | 0.820 | 0.818 | 0 |
 | Logistic regression on window features | 0.97 | 0.97 | 0.92 | 0.94 | about 20 |
 | Same, with constrained Viterbi | 0.97 | 0.97 | 0.93 | 0.95 | 0 |
 
 Reading the table:
 
-- The word-lookup baseline has no answer for unseen names and no notion of boundaries: 432 invalid tags and entity F1 0.44.
+- The word-lookup baseline has no answer for unseen names and no notion of boundaries: 432 invalid tags and entity F1 0.438.
 - The HMM's transitions fix boundaries, but its emissions only see the word, so unseen and lower-cased names fall back to a shape class.
 - Window features (previous and next word, shapes, suffixes) let the classifier recognize "joined X in" patterns even for unseen names: F1 about 0.94.
 - The classifier still emits about 20 impossible I- tags; constrained Viterbi over its probabilities removes all of them while precision, recall and F1 stay within 0.01: the CRF idea in miniature.

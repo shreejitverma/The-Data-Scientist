@@ -159,7 +159,8 @@ For the week ending Sunday 28 December 2025:
 - Week-over-week: $-12.0$ percent.
   A naive z-score against all past weekly changes is $-3.4$, which looks alarming.
 - The same week last year fell 13.5 percent week-over-week.
-- Year-over-year the week is up 15.3 percent, in line with the underlying growth.
+- Year-over-year the week is up 15.3 percent, close to the 16.7 percent the noise-free model expects.
+  Without the surge the model expects 13.1 percent; the rest is a calendar effect: this week holds three pre-holiday surge days (22 to 24 December) against two a year earlier.
 
 Nothing is wrong: the previous week contained the holiday surge.
 Alert on deviations from a seasonal expectation, not on raw week-over-week changes.

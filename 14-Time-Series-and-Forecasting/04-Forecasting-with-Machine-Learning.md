@@ -18,7 +18,7 @@ Done carefully, this is how most large-scale demand forecasting is now built; do
 - Build features from lags, rolling statistics, calendar fields and known-in-advance drivers, all computed from data at least $h$ steps old for a horizon-$h$ forecast.
 - Multi-step strategies: **recursive** (one one-step model, fed its own predictions), **direct** (one model per horizon), **multi-output** (one model emits the whole horizon); direct avoids compounding errors at the cost of more models.
 - **Global** models trained across many related series beat per-series **local** models, most of all when each series is short; normalize each series by a scale known at forecast time so one model fits all.
-- Trees cannot extrapolate: a model on the raw level never forecasts above the training maximum; predict a ratio or difference relative to a recent level instead.
+- Trees cannot extrapolate a trend: a model on the raw level forecasts at or near the training maximum at best, never along the trend; predict a ratio or difference relative to a recent level instead.
 - Validate with forward (rolling-origin) splits; shuffled k-fold is optimistic because neighboring rows share information.
 
 ## Learning objectives
@@ -67,7 +67,8 @@ flowchart TD
 - **Recursive** uses the freshest information at $h = 1$, but from $h = 2$ on its lags contain its own errors, and any feature that cannot be recomputed from predictions (a rolling std of actual sales, for example) becomes impossible.
 - **Direct** trains a separate model per horizon, each using only information available $h$ steps earlier; no error feedback, but $H$ models and no guarantee that the forecast path is smooth.
 - A cheap compromise is a **single model with all lags at least $H$**: one model, no feedback, but it throws away the fresh lags at short horizons.
-- **Multi-output** models (a neural network with $H$ outputs, or sklearn's `MultiOutputRegressor`, which is really direct) produce a coherent path.
+- **Multi-output** models (a neural network with $H$ outputs) emit the whole path from shared parameters, so the horizons are fitted jointly.
+  sklearn's `MultiOutputRegressor` is not one of them: it fits one independent model per horizon, which is the direct strategy.
 
 Ben Taieb et al. (2012) compared these on the NN5 competition data and found direct and multi-output strategies generally more accurate than recursive ones at longer horizons; the measured example below agrees.
 
@@ -82,8 +83,9 @@ This also helps trees, which split on absolute thresholds and otherwise need sep
 
 ### Trees do not extrapolate
 
-A regression tree predicts an average of training targets in a leaf, so a tree ensemble's forecast lies within the range of the training targets.
-With a trend, the test period lies above that range, and a tree on the raw level flattens out.
+A regression tree predicts an average of training targets in a leaf, so a bagged ensemble such as a random forest forecasts within the range of the training targets.
+A boosted ensemble such as LightGBM adds many shrunken leaf values and can step slightly outside that range, but it has no way to continue a trend.
+With a trend, the test period lies above the training range, and a tree on the raw level flattens out.
 Fixes, in order of preference:
 
 1. Predict a ratio $y_{t+h}/\text{scale}_t$ or difference $y_{t+h} - y_t$ instead of the level.
@@ -145,13 +147,13 @@ Either way, only the forward number is an honest forecast error.
 ### Example 2: recursive versus direct, by horizon
 
 Forecast the last 14 days of all 40 stores from a single origin.
-LightGBM results move by up to 2 percent across platforms, so the model MAEs are about these values, to the nearest unit; seasonal naive is exact.
+LightGBM results move by up to 2 percent across platforms, so the model MAEs are about these values, within 2 percent; seasonal naive is exact.
 
 | Strategy | MAE overall | MAE at $h = 1$ | MAE at $h = 14$ |
 | :--- | ---: | ---: | ---: |
-| Recursive (one $h = 1$ model, fed back) | 28 | 15 | 23 |
-| Direct (14 models) | 26 | 15 | 20 |
-| One model with lags of at least 14 | 26 | 22 | 20 |
+| Recursive (one $h = 1$ model, fed back) | 28.1 | 15.4 | 23.3 |
+| Direct (14 models) | 25.8 | 15.4 | 20.2 |
+| One model with lags of at least 14 | 26.0 | 22.1 | 20.2 |
 | Seasonal naive (same weekday two weeks earlier) | 46.3 | 44.7 | 32.0 |
 
 - At $h = 1$ recursive and direct are the same model, so they tie; at $h = 14$ direct and the lag-14 model are the same model, so they tie.
@@ -163,12 +165,12 @@ This is one origin and one dataset; rerun the comparison in a rolling-origin bac
 
 ### Example 3: global beats local, most when history is short
 
-Train with 120 or 365 days of history before a cutoff and test on the 90 days after it; MAEs are about these values, to the nearest unit.
+Train with 120 or 365 days of history before a cutoff and test on the 90 days after it; LightGBM's results vary slightly across platforms, so the MAEs are about these values, within 2 percent.
 
 | History | Global MAE | Local MAE (40 separate models) |
 | :--- | ---: | ---: |
-| 120 days | 32 | 41 |
-| 365 days | 30 | 34 |
+| 120 days | 31.5 | 40.9 |
+| 365 days | 30.4 | 33.8 |
 
 With 120 days a local model sees 120 rows; the global model sees 40 times as many and learns the shared weekly and promotion effects once.
 The gap narrows as each series gets more history, but the global model still wins.
@@ -222,7 +224,7 @@ So one model serves series of different size, the loss is not dominated by large
 
 Why can a tree ensemble not forecast an upward trend past the training data?
 ?
-Each leaf predicts an average of training targets, so predictions stay within the training range.
+Each leaf predicts an average of training targets, so predictions stay within or, for boosting, near the training range.
 Predict differences or ratios, detrend first, or use a linear model.
 
 Why is shuffled k-fold optimistic for forecasting models?

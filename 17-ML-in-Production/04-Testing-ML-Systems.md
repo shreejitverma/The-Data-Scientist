@@ -150,15 +150,17 @@ Without them, the model would score those 100 applicants as having utilization o
 ### Example 2: behavioral tests on two models
 
 Two histogram gradient boosting models are trained on the same 70 percent split: one unconstrained, one with monotonic constraints (risk increasing in utilization and late payments, decreasing in income and account age).
+Each model is a pipeline that receives the whole customer record, customer id included, and selects its own feature columns, as it would in serving.
 
 | Test | Unconstrained | Monotone |
 | :--- | ---: | ---: |
 | Test AUC | about 0.69 | about 0.75 |
 | DIR: share of applicants whose risk falls when utilization rises by 0.05 | about 0.38 | 0.000 |
 | DIR: share whose risk falls with one more late payment | about 0.11 | 0.000 |
-| INV: max change when customer id is shuffled | 0 | 0 |
+| INV: max change when customer id is shuffled in the record | 0 | 0 |
 | MFT: safe prototype below 0.10 and risky prototype above 0.50 | pass | pass |
 
+The invariance test has teeth because the id reaches the pipeline: a third model that also reads the customer id moves some prediction by more than 0.5 when the ids are shuffled, and fails.
 The unconstrained model would tell about 38 percent of applicants that maxing out their card lowers their risk, a decision no lender could defend.
 Here the constraint also helped AUC because the unconstrained model overfit noise; constraints do not always raise AUC, but they always make the model's behavior match the domain.
 
@@ -166,7 +168,7 @@ Here the constraint also helped AUC because the unconstrained model overfit nois
 
 The accepted monotone model's test AUC, about 0.75, is stored as the baseline; a 500-resample bootstrap gives SE about 0.014, so the tolerance is twice that, about 0.028, and the gate is $\text{AUC} \ge$ about 0.72.
 
-- A healthy retrain passes.
+- A healthy retrain, the same monotone model fitted on the 70 percent training split of a fresh batch of 8,000 applicants, scores about 0.75 on the same test rows and passes.
 - A candidate whose utilization feature is broken (every value frozen at the mean, as when an upstream join fails) scores about 0.71 and fails the gate.
 - A candidate whose account-age feature is broken scores about 0.73 and **passes**, although a real feature has died.
 

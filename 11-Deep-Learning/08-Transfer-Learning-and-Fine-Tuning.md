@@ -19,7 +19,7 @@ Choosing how much of it to retrain, at what learning rate, and how to do it chea
 - Early layers of a trained network learn general features (edges, word pieces), later layers learn task-specific ones; transfer reuses the general part and replaces or adapts the rest.
 - Feature extraction freezes the backbone and trains a new head: cheap, robust with very little data, limited when the target differs from the source.
 - Full fine-tuning updates everything at a small learning rate; discriminative learning rates (smaller for earlier layers) protect general features while adapting specific ones.
-- LoRA freezes a weight matrix $W$ and learns a low-rank update $\Delta W = \frac{\alpha}{r} BA$ with $B$ initialized to zero, training $r(d+k)$ instead of $dk$ parameters (2,048 versus 65,792 for a 256 by 256 layer at $r = 4$) and merging back into $W$ for zero inference cost.
+- LoRA freezes a weight matrix $W$ and learns a low-rank update $\Delta W = \frac{\alpha}{r} BA$ with $B$ initialized to zero, training $r(d+k)$ instead of $dk$ parameters (2,048 versus 65,536 for a 256 by 256 layer at $r = 4$) and merging back into $W$ for zero inference cost.
 - Domain shift can wreck a pretrained model (a digits classifier scored under 0.01 on inverted images) and fine-tuning on the new domain can make it forget the old one (about 0.97 fell to about 0.28): evaluate on both.
 
 ## Learning objectives
@@ -169,7 +169,7 @@ LoRA with $r = 4$, $\alpha = 8$ on both hidden layers of the same pretrained bac
 
 - With $B = 0$ at initialization, the adapted backbone's outputs equal the pretrained backbone's exactly.
 - Trainable parameters are 4,099 of 86,531 (4.7 percent): $4(64 + 256) + 4(256 + 256) = 3{,}328$ for the adapters plus 771 for the head.
-- For the 256 by 256 layer, a full update has 65,792 parameters and the LoRA update 2,048.
+- For the 256 by 256 layer, a full update has 65,536 weights (65,792 parameters with the biases) and the LoRA update 2,048.
 - After training, the learned $\Delta W$ has rank exactly 4, and the merged matrix $W + \frac{\alpha}{r}BA$ reproduces the adapter's outputs to within $10^{-5}$.
 - Target test accuracy is about 0.85: close to from scratch (about 0.83) and below feature extraction (about 0.88) here, because on a 256-unit MLP the low-rank updates add capacity the 30 labels cannot support.
   LoRA's real advantage appears at large-model scale, where full fine-tuning is impractical.

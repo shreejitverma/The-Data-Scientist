@@ -92,7 +92,8 @@ How large is the biggest absolute correlation between a feature and the label li
 > [!success]- Solution
 > The maximum of many near-normal correlations with standard error $1/\sqrt{n}$ is about $\sqrt{2\ln p / n} = 0.413$.
 > In the simulation the largest is 0.399, and 50 features exceed 0.25.
-> Selecting those features on all rows and then cross-validating reports strong accuracy on pure noise; selection must happen inside each training fold ([Data Leakage](04-Data-Leakage.md)).
+> Selecting those features on all rows and then cross-validating reports strong accuracy on pure noise; selection must happen inside each training fold ([Data Leakage](04-Data-Leakage.md), [Feature Selection](07-Feature-Selection.md)).
+> The reliable way is to make the selector a step of the pipeline you cross-validate ([scikit-learn Pipelines](05-scikit-learn-API-Pipelines-and-ColumnTransformer.md)).
 
 ### Problem 8: one-hot width
 
@@ -273,7 +274,7 @@ For f equal to x1 times x2 at (2, 3) with a zero baseline, what are the Shapley 
 
 ## Connections
 
-- Covers every note in [Machine Learning Foundations](README.md): [01](01-The-Machine-Learning-Problem-Setup.md), [02](02-Bias-Variance-Overfitting-and-Regularization.md), [03](03-Train-Validation-Test-Splits-and-Cross-Validation.md), [04](04-Data-Leakage.md), [06](06-Feature-Engineering.md), [08](08-Classification-Metrics.md), [09](09-Regression-Metrics.md), [10](10-Hyperparameter-Optimization.md), [11](11-Imbalanced-Data.md), [12](12-Probability-Calibration.md) and [13](13-Model-Interpretability-and-Explainability.md).
+- Covers every note in [Machine Learning Foundations](README.md): [01](01-The-Machine-Learning-Problem-Setup.md), [02](02-Bias-Variance-Overfitting-and-Regularization.md), [03](03-Train-Validation-Test-Splits-and-Cross-Validation.md), [04](04-Data-Leakage.md), [05](05-scikit-learn-API-Pipelines-and-ColumnTransformer.md), [06](06-Feature-Engineering.md), [07](07-Feature-Selection.md), [08](08-Classification-Metrics.md), [09](09-Regression-Metrics.md), [10](10-Hyperparameter-Optimization.md), [11](11-Imbalanced-Data.md), [12](12-Probability-Calibration.md) and [13](13-Model-Interpretability-and-Explainability.md).
 - Next: [Machine Learning Interview Questions](../18-Interview-Playbook/03-Machine-Learning-Interview-Questions.md) and [Statistics Problem Set](../06-Statistics-for-Data-Science/13-Statistics-Problem-Set.md).
 - In The-Quant-Prep: [ML Problem Set](https://github.com/shreejitverma/The-Quant-Prep/blob/main/10-Machine-Learning-for-Finance/11-ML-Problem-Set.md) for finance-flavored ML problems.
 - Labs: [Machine Learning Codebasics exercises](../90-Archive/08-Machine-Learning/Machine-Learning-Codebasics) and [Supervised Learning with scikit-learn](../90-Archive/08-Machine-Learning/Supervised-Learning-with-Scikit-Learn).

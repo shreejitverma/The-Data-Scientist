@@ -52,15 +52,16 @@ def example_1_mix_shift() -> None:
     assert seg["w_1"].round(3).tolist() == [0.292, 0.554, 0.154]
 
 
-def daily_metric(seed: int = 0) -> pd.Series:
+def daily_metric(seed: int = 0, holiday_lift: float = 1.25, noise: bool = True) -> pd.Series:
     """Two years of daily orders with weekly and yearly seasonality and holiday spikes."""
     rng = np.random.default_rng(seed)
     idx = pd.date_range("2024-01-01", "2025-12-31", freq="D")
     t = np.arange(len(idx))
     weekly = np.array([0.95, 0.93, 0.95, 1.0, 1.1, 1.08, 0.99])[idx.day_of_week]
     yearly = 1 + 0.12 * np.cos(2 * np.pi * (idx.day_of_year - 350) / 365.25)
-    holiday = np.where((idx.month == 12) & (idx.day >= 14) & (idx.day <= 24), 1.25, 1.0)
-    y = 10_000 * (1 + 0.15 * t / 365) * weekly * yearly * holiday * rng.lognormal(0, 0.03, t.size)
+    holiday = np.where((idx.month == 12) & (idx.day >= 14) & (idx.day <= 24), holiday_lift, 1.0)
+    shock = rng.lognormal(0, 0.03, t.size) if noise else 1.0
+    y = 10_000 * (1 + 0.15 * t / 365) * weekly * yearly * holiday * shock
     return pd.Series(y, index=idx)
 
 
@@ -82,6 +83,27 @@ def example_2_seasonality() -> None:
     assert abs(wow[target] - wow[last_year]) < 0.03
     got = [round(v, 3) for v in (wow[target], yoy[target], wow[last_year])] + [round(z, 1)]
     assert got == [-0.12, 0.153, -0.135, -3.4]
+
+    def noise_free_yoy(holiday_lift: float) -> float:
+        w = daily_metric(holiday_lift=holiday_lift, noise=False).resample("W-SUN").sum()
+        return w[target] / w[last_year] - 1
+
+    def surge_days(week_end: pd.Timestamp) -> int:
+        days = pd.date_range(week_end - pd.Timedelta(days=6), week_end)
+        return int(((days.month == 12) & (days.day >= 14) & (days.day <= 24)).sum())
+
+    calendar_only, expected = noise_free_yoy(1.0), noise_free_yoy(1.25)
+    print(
+        f"ex2 surge days in the week: {surge_days(target)} this year, "
+        f"{surge_days(last_year)} last year"
+    )
+    print(
+        f"ex2 noise-free YoY without the surge={calendar_only:+.1%}, "
+        f"with it={expected:+.1%}, observed={yoy[target]:+.1%}"
+    )
+    assert (surge_days(target), surge_days(last_year)) == (3, 2)
+    assert round(calendar_only, 3) == 0.131 and round(expected, 3) == 0.167
+    assert abs(yoy[target] - expected) < 0.02
 
 
 def drill_down(df: pd.DataFrame, dims: list[str], metric: str) -> pd.DataFrame:
@@ -118,6 +140,13 @@ def example_3_drill_down() -> None:
     ranked = drill_down(df, ["platform", "country", "version"], "orders")
     for r in ranked.head(4).itertuples():
         print(f"ex3 {r.dimension:9s} {r.value:8s} share of the drop={r.share:.0%}")
+    top4 = list(zip(ranked["dimension"].head(4), ranked["value"].head(4), strict=True))
+    assert top4 == [
+        ("platform", "android"),
+        ("version", "5.2"),
+        ("country", "BR"),
+        ("country", "IN"),
+    ]
     df["platform_version"] = df["platform"] + " " + df["version"]
     combo = drill_down(df, ["platform_version"], "orders").iloc[0]
     print(f"ex3 platform x version: {combo['value']} explains {combo['share']:.0%}")

@@ -67,6 +67,9 @@ def example_2_word_tokenizers() -> None:
     assert len(split) == 11 and "service," in split and "she?" in split
     assert len(letters) == 13 and "t" in letters and "O" in letters
     assert len(rich) == 13 and "$12.50" in rich and "didn't" in rich and "e-mail" in rich
+    shared = sorted(set(letters) & set(rich))
+    print(f"ex2 tokens shared by letters-only and rule-based: {len(shared)} {shared}")
+    assert shared == ["did", "for", "pay", "service", "she", "the"]
 
 
 def example_3_zipf_heaps(plots: list[str]) -> None:

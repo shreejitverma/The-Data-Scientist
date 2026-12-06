@@ -194,7 +194,7 @@ A mean of 10,000 incomes clipped to $[0, 200{,}000]$ has sensitivity $200{,}000 
 
 A dashboard of 10 counts under a total budget of $\varepsilon = 1$ gives each count $\varepsilon = 0.1$, so each carries Laplace noise of scale 10 instead of 1: the budget, not the mechanism, sets the accuracy.
 
-Randomized response on 20,000 people with a true "cheated" rate of 12 percent: 31.13 percent answer yes, the estimate is $2 \times 0.3113 - 0.5 = 0.1225$ with standard error 0.0065, against 0.0023 without privacy.
+Randomized response on 20,000 people with a true "cheated" rate of 12 percent: 6,225 answer yes, a share of 0.31125, so the estimate is $2 \times 0.31125 - 0.5 = 0.1225$ with standard error 0.0065, against 0.0023 without privacy.
 Local privacy at $\varepsilon = \ln 3 \approx 1.10$ cost almost a factor of 3 in standard error, so about 8 times the sample size for the same precision.
 
 ### Example 4: federated averaging

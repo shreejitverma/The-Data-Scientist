@@ -243,7 +243,9 @@ if __name__ == "__main__":
     assert abs(vc[15][1] - 0.15) < 0.008
     print(f"ex1 degree 15 is {vc[15][1] / vc[7][1] - 1:.0%} worse than degree 7")
     assert abs(vc[15][1] / vc[7][1] - 1 - 0.5) < 0.06
-    assert vc[5][1] - vc[7][1] < 0.005
+    flat = [vc[d][1] for d in (5, 6, 7)]
+    print(f"ex1 validation MSE spread over degrees 5 to 7={np.ptp(flat):.4f}")
+    assert np.ptp(flat) < 0.005
     assert max(d for d in vc if vc[d][0] > NOISE_SD**2) == 3  # below the noise floor from 4 on
     # ex2: the line's gap closes at a high error; the tree's gap stays open.
     lin, tree = lc["linear (high bias)"], lc["deep tree (high variance)"]

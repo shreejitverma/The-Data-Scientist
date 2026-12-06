@@ -179,15 +179,19 @@ def q04_rolling_with_date_spine(d) -> None:
     no_spine = daily.rolling(7, min_periods=1).mean()  # 7 rows, not 7 days
     with_spine = p.set_index("day")["buyers_7d"].reindex(no_spine.index)
     gap = (no_spine - with_spine).abs()
-    worst = gap.idxmax()
+    full = gap.iloc[6:]  # both windows hold 7 entries from the 7th order day on
+    day = pd.Timestamp("2026-01-11")
+    span = (day - no_spine.index[no_spine.index.get_loc(day) - 6]).days + 1
     zero_days = int((p["buyers"] == 0).sum())
     print(f"q04 DE buyers: days in Jan-Feb={len(p)} days with zero buyers={zero_days}")
     print(
-        f"q04 worst day {worst:%Y-%m-%d}: spine={with_spine[worst]:.3f} "
-        f"rows-only={no_spine[worst]:.3f}"
+        f"q04 first full rows-only window {day:%Y-%m-%d}: spine={with_spine[day]:.3f} "
+        f"rows-only={no_spine[day]:.3f} ratio={no_spine[day] / with_spine[day]:.2f} "
+        f"rows span {span} days"
     )
-    assert zero_days == 4 and f"{worst:%Y-%m-%d}" == "2026-01-04"
-    assert with_spine[worst] == 0.75 and no_spine[worst] == 1.5
+    assert zero_days == 4 and full.index[0] == day and np.isclose(gap[day], full.max())
+    assert round(with_spine[day], 3) == 0.714 and round(no_spine[day], 3) == 1.143
+    assert round(no_spine[day] / with_spine[day], 2) == 1.6 and span == 11
     return zero_days
 
 

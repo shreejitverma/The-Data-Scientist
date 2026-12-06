@@ -146,7 +146,8 @@ For a convolutional activation of shape $(N, C, H, W)$:
 
 **Batch norm** (Ioffe and Szegedy 2015) made very deep CNNs train quickly at high learning rates.
 In training mode it uses the current batch's statistics and updates running averages; in eval mode it uses those running averages.
-Consequences: it needs reasonably large batches, a sample's output depends on its batch-mates, and a train-mode batch of one is an error.
+Consequences: it needs reasonably large batches, a sample's output depends on its batch-mates, and a train-mode batch of one breaks it.
+PyTorch raises an error when a channel has a single value, as for one sample into `BatchNorm1d`; one image into `BatchNorm2d` runs, but each channel is normalized over that image's own pixels.
 The original "internal covariate shift" explanation is disputed; Santurkar et al. (2018) argue that batch norm mainly smooths the loss landscape.
 
 **Layer norm** (Ba, Kiros and Hinton 2016) normalizes each sample on its own, so it behaves identically in training and inference, at any batch size and any sequence length.
@@ -241,7 +242,7 @@ Augmentation teaches the invariance from data, at a small cost on unshifted imag
 - **Decaying biases and normalization gains.**
   Shrinking $\gamma$ in a norm layer toward 0 fights the normalization; put these parameters in a group with `weight_decay=0`.
 - **Forgetting `model.eval()`.**
-  Dropout stays on and batch norm uses batch statistics, so validation numbers are noisy and pessimistic; with a batch of one, batch norm crashes.
+  Dropout stays on and batch norm uses batch statistics, so validation numbers are noisy and pessimistic; with a batch of one, `BatchNorm1d` raises an error and `BatchNorm2d` normalizes each image by its own statistics.
 - **Early stopping on the test set.**
   The test score is then optimistically biased; stop on a validation split and touch the test set once.
 - **Augmentations that change the label or leak into evaluation.**

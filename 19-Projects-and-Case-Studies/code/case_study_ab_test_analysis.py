@@ -190,6 +190,7 @@ def step_2_primary(df: pd.DataFrame) -> None:
     assert round(raw.lift, 4) == 0.0336 and round(adj.lift, 4) == 0.0300
     assert round(reduction, 3) == 0.262 and round(adj.se / raw.se, 3) == 0.859
     assert abs(adj.lift - true_lift) < abs(raw.lift - true_lift)
+    assert round(true_lift, 4) == 0.028
     assert (round(raw.control_mean, 2), round(raw.diff, 2), round(raw.se, 3)) == (
         27.15,
         0.91,
@@ -225,6 +226,8 @@ def step_3_guardrail(df: pd.DataFrame) -> None:
     # is underpowered, which is inconclusive rather than harmful.
     assert e.p > 0.05 and upper > GUARDRAIL_MARGIN
     assert round(upper * 100, 2) == 0.33
+    print(f"step3 CI half-width={(upper - e.diff) * 100:.3f}pp")
+    assert round((upper - e.diff) * 100, 2) == 0.20
     assert (round(e.control_mean, 4), round(e.diff * 100, 3), round(e.p, 2)) == (0.0095, 0.129, 0.2)
 
 

@@ -190,7 +190,9 @@ if __name__ == "__main__":
     assert e4["stable"] == [0, 1, 2, 3] and abs(e4["noise_max"] - 0.09) < 0.03
     all50, inside, oracle = e5
     assert np.allclose(e5, (0.716, 0.751, 0.761), atol=0.015)
-    assert inside - all50 > 0.02 and oracle - all50 > 0.02  # in-CV selection recovers most of it
+    recovered = (inside - all50) / (oracle - all50)
+    print(f"ex5 in-CV selection recovers {recovered:.0%} of the gap to the oracle")
+    assert inside - all50 > 0.02 and oracle - all50 > 0.02 and recovered > 0.5
     assert abs(e6["pi_x0_alone"] - 0.112) < 0.01
     assert abs(e6["pi_x0_with_proxy"] - 0.038) < 0.01 and abs(e6["pi_proxy"] - 0.021) < 0.01
     assert e6["pi_x0_with_proxy"] < 0.5 * e6["pi_x0_alone"]  # x0 looks much weaker

@@ -159,6 +159,13 @@ def example_3_search_over_pipeline() -> None:
     assert abs(search.best_score_ - 0.75) < 0.01 and scores.max() - scores.min() < 0.005
     baseline = cross_val_score(build_pipeline(), X, y, cv=cv, scoring="roc_auc").mean()
     assert abs(baseline - search.best_score_) < 0.002
+    try:
+        build_pipeline().set_params(pre__num__clip="passthrough", pre__num__clip__lower=0.05)
+        raised = ""
+    except AttributeError as exc:
+        raised = type(exc).__name__
+    print(f"ex3 tuning a parameter of a passthrough step raises {raised or 'nothing'}")
+    assert raised == "AttributeError"
 
 
 def example_4_caching_and_persistence() -> None:

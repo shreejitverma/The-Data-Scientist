@@ -117,7 +117,7 @@ The model is named by its components: **E**rror (A or M), **T**rend (N, A or Ad 
 Holt-Winters multiplicative with multiplicative errors is ETS(M,A,M).
 With the same parameter values, ETS(A,\*,\*) and ETS(M,\*,\*) with the same trend and season give identical point forecasts; the error type changes the likelihood (so the fitted parameters differ) and the width of the prediction intervals, which grow with the level under multiplicative errors.
 
-Because ETS has a likelihood, you can compare candidate models with AICc on the training data, and the model gives prediction intervals without simulation tricks.
+Because ETS has a likelihood, you can compare candidate models with AICc on the training data, and the model itself gives prediction intervals: in closed form for most additive-error models, and by simulating future paths from the fitted model for many multiplicative ones, including ETS(M,A,M).
 
 ```mermaid
 flowchart TD

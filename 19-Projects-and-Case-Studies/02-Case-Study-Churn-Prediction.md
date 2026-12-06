@@ -135,7 +135,9 @@ The per-customer rule $p_i \cdot s \cdot 12\, m_i > c$ captures this directly an
 
 ### Test set, read once
 
-The refit model scores ROC AUC about 0.956 and PR AUC about 0.924 on the 834 held-out customers, somewhat above the CV estimates; with 121 test churners that gap is within the split-to-split noise shown in [the project checklist](01-End-to-End-Project-Checklist.md).
+The refit model scores ROC AUC about 0.956 and PR AUC about 0.924 on the 834 held-out customers, above the CV estimates.
+The ROC AUC gap of about 0.051 is about 3 times the 0.016 split-to-split standard deviation measured for the logistic model in [the project checklist](01-End-to-End-Project-Checklist.md), so this test split is probably a favorable draw.
+Plan with the CV numbers, and read the test-set profits below as somewhat optimistic.
 
 | Strategy | Contacted | Churners reached | Campaign profit |
 | :--- | :--- | :--- | :--- |
@@ -182,7 +184,7 @@ Importance is not causation; see [Model Interpretability](../08-Machine-Learning
 ## Lessons
 
 - **Start from the decision and its economics.** The cost model turned a vague "predict churn" into a ranking problem with a profit metric and a threshold rule.
-- **Audit before modeling.** Three of 21 columns were redundant or unreliable, and one was an identifier; each would have produced a misleading model or a misleading importance plot.
+- **Audit before modeling.** Six of 21 columns were redundant or unreliable (four charge columns, `State` and `Area Code`), and one was an identifier; each would have produced a misleading model or a misleading importance plot.
 - **Let the EDA shape suggest the model family.** Step-shaped churn rates said "trees" before any fitting.
 - **Tune the decision rule on out-of-fold predictions.** The test set stays a one-time read, so the reported profit is honest.
 - **Report the business result next to the uncertainty that drives it.** The save rate is a guess until a holdout measures it; the sensitivity table makes that visible.

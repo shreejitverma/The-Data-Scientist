@@ -111,8 +111,9 @@ def example_2_psi_thresholds() -> None:
         )
         got = (np.mean(null), p99, psi(reference, shifted))
         assert np.allclose(got, expected[n], rtol=0, atol=1e-4)
-        theory = 9 * (1 / n + 1 / len(reference))
-        assert abs(np.mean(null) - theory) / theory < 0.1, "null mean ~ (B-1)(1/n + 1/m)"
+        theory = 9 / n
+        print(f"ex2 n={n:5d} (B-1)/n={theory:.4f}")
+        assert abs(np.mean(null) - theory) / theory < 0.05, "null mean ~ (B-1)/n"
 
 
 def stream(days: int, per_day: int, rng):
@@ -129,8 +130,8 @@ def stream(days: int, per_day: int, rng):
     return np.vstack(X), np.concatenate(y), np.concatenate(day)
 
 
-def simulate_policy(policy: str, X, y, day, label_delay: int, days: int):
-    """Daily accuracy of a deployed model under a retraining policy."""
+def simulate_policy(policy: str, X, y, day, label_delay: int, days: int, score_from: int):
+    """Mean daily accuracy from day score_from on of a deployed model under a retraining policy."""
 
     def train(upto: int):
         # Only rows whose labels have arrived, from the last 30 labeled days.
@@ -142,7 +143,8 @@ def simulate_policy(policy: str, X, y, day, label_delay: int, days: int):
     baseline_acc, acc = None, []
     for d in range(30 + label_delay, days):
         mask = day == d
-        acc.append(np.mean(model.predict(X[mask]) == y[mask]))
+        if d >= score_from:
+            acc.append(np.mean(model.predict(X[mask]) == y[mask]))
         labeled_day = d - label_delay  # today we learn the labels of this day
         if policy == "periodic" and d - deployed_at >= 30:
             model, deployed_at, retrains = train(d + 1), d, retrains + 1
@@ -162,15 +164,16 @@ def example_3_retraining_policies() -> None:
     rng = np.random.default_rng(2)
     days = 360
     X, y, day = stream(days, 400, rng)
+    score_from = 60
     got = {}
     for delay in (0, 30):
         for policy in ("never", "periodic", "triggered"):
-            mean_acc, retrains = simulate_policy(policy, X, y, day, delay, days)
-            got[(delay, policy)] = (round(mean_acc, 4), retrains)
+            mean_acc, retrains = simulate_policy(policy, X, y, day, delay, days, score_from)
+            got[(delay, policy)] = (mean_acc, retrains)
             print(f"ex3 delay={delay:2d} {policy:9s} mean acc={mean_acc:.4f} retrains={retrains}")
     expected = {
-        (0, "never"): (0.67, 0),
-        (0, "periodic"): (0.77, 10),
+        (0, "never"): (0.66, 0),
+        (0, "periodic"): (0.78, 10),
         (0, "triggered"): (0.76, 3),
         (30, "never"): (0.66, 0),
         (30, "periodic"): (0.76, 9),
@@ -182,9 +185,11 @@ def example_3_retraining_policies() -> None:
         gap = got[(delay, "periodic")][0] - got[(delay, "triggered")][0]
         assert 0.005 < gap < 0.02, "the trigger gives up about a point of accuracy"
         assert got[(delay, "triggered")][0] - got[(delay, "never")][0] > 0.05
-    for policy in ("never", "periodic", "triggered"):
+    assert got[(0, "never")][0] == got[(30, "never")][0], "the frozen model is the same fit"
+    for policy in ("periodic", "triggered"):
         cost = got[(0, policy)][0] - got[(30, policy)][0]
-        assert 0.005 < cost < 0.02, "label delay costs every policy about a point"
+        print(f"ex3 label delay cost {policy:9s} {cost:.4f}")
+        assert 0.005 < cost < 0.02, "label delay costs each retraining policy about a point"
 
 
 def example_4_detection_delay() -> None:

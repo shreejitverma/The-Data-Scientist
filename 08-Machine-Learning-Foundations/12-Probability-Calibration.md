@@ -18,7 +18,7 @@ Ranking quality (AUC) and calibration are different properties, and any decision
 - Calibration means $P(Y = 1 \mid \hat p = p) = p$; check it with a reliability diagram and summarize with the expected calibration error (ECE).
 - Discrimination and calibration are independent: a model can rank perfectly and be badly miscalibrated, or be perfectly calibrated and barely better than the base rate.
 - The Brier score decomposes into reliability (miscalibration, lower is better) minus resolution (discrimination, higher is better) plus uncertainty (the base rate's variance).
-- Naive Bayes and boosted trees tend to be overconfident, random forests and SVM scores underconfident near 0 and 1, and logistic regression is usually close to calibrated.
+- Naive Bayes and boosted trees tend to be overconfident, random forests underconfident near 0 and 1, SVM decision scores are not probabilities at all until calibrated, and logistic regression is usually close to calibrated.
 - Fix calibration with Platt scaling (a logistic fit on the score, few parameters, good for small data) or isotonic regression (a monotone step function, flexible, needs more data), fit on data the model was not trained on: `CalibratedClassifierCV` with cross-validation, or `FrozenEstimator` plus a held-out set.
 - Resampling and class weights wreck calibration; correct with the prior-shift formula or recalibrate on data with the natural class ratio.
 

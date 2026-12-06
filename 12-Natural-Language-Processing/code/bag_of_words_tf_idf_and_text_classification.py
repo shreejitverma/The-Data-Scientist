@@ -95,6 +95,8 @@ def example_1_tfidf_by_hand() -> None:
     assert np.allclose(by_hand, X[1])
     assert round(by_hand[vocab.index("the")], 3) == 0.719
     assert round(by_hand[vocab.index("fish")], 3) == 0.473
+    assert round(tf["the"] * idf["the"], 3) == 2.575
+    assert [round(by_hand[vocab.index(w)], 3) for w in ("ate", "cat")] == [0.36, 0.36]
 
 
 def example_2_models() -> None:
@@ -127,7 +129,8 @@ def example_2_models() -> None:
     coef = lr[1].coef_[0]
     order = np.argsort(coef)
     print(f"ex2 most negative features: {names[order[:6]].tolist()}")
-    print(f"ex2 most positive features: {names[order[-6:]].tolist()}")
+    print(f"ex2 most positive features: {names[order[::-1][:6]].tolist()}")
+    neg6, pos6 = names[order[:6]].tolist(), names[order[::-1][:6]].tolist()
     c = dict(zip(names, coef, strict=True))
     print(f"ex2 coef good={c['good']:.2f} 'not good'={c['not good']:.2f} not={c['not']:.2f}")
 
@@ -151,6 +154,8 @@ def example_2_models() -> None:
     assert min(bigram) > max(unigram) + 0.25
     assert abs(c["good"] - 1.8) < 0.1 and abs(c["not"] - 0.1) < 0.1
     assert abs(c["not good"] + 10.7) < 0.2
+    assert all(" " in w and abs(c[w]) > 10 for w in neg6 + pos6), (neg6, pos6)
+    assert {"was bad", "not good"} <= set(neg6) and {"was funny", "not bad"} <= set(pos6)
     assert X.shape == (4000, 8641) and X.nnz == 111827
     assert round(100 * X.nnz / np.prod(X.shape), 2) == 0.32
     assert (len(d_tr), len(d_te), y.mean()) == (4000, 2000, 0.5)

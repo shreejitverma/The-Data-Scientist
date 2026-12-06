@@ -180,19 +180,20 @@ Using n-grams of length 3 to 6, "princess" has 26 and "princesses" has 34, of wh
 
 ### Example 4: count-based embeddings on real movie plots
 
-PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors (top cosines to two decimals):
+PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors (top cosines to two decimals).
+The SVD is computed in floating point, so near-tied neighbors can swap ranks between machines; the table shows only the nearest neighbor and the next two, which are separated from their runners-up by more than 0.005 in cosine.
 
-| Query | Five nearest neighbors | Top cosine |
-| :--- | :--- | ---: |
-| police | department, detective, inspector, detectives, officers | 0.61 |
-| gun | pistol, machine, retrieves, shoot, shot | 0.63 |
-| money | pay, debt, some, million, needs | 0.61 |
-| wife | daughter, mother, husband, s, now | 0.72 |
-| ship | aboard, pike, narada, enterprise, uss | 0.71 |
-| monday | wilee, envelope, nima, manny, ticket | 0.80 |
+| Query | Nearest neighbor | Next two, either order | Top cosine |
+| :--- | :--- | :--- | ---: |
+| police | department | detective, inspector | 0.61 |
+| gun | pistol | machine, retrieves | 0.63 |
+| money | pay | debt, some | 0.61 |
+| wife | daughter | mother, husband | 0.72 |
+| ship | aboard | pike, narada | 0.71 |
+| monday | wilee | envelope, nima | 0.80 |
 
 Frequent words get sensible neighbors from a corpus of under half a million tokens.
-"ship" shows corpus specificity: one long Star Trek plot supplies many of its contexts, so its neighbors are "enterprise", "pike" and "narada".
+"ship" shows corpus specificity: one long Star Trek plot supplies many of its contexts, so its next neighbors after "aboard" are "pike" and "narada".
 "monday" occurs only 24 times, and its neighbors are noise with the highest cosine of all: rare words get confident-looking but meaningless vectors, so filter by frequency before trusting a neighbor list.
 
 ## Pitfalls
