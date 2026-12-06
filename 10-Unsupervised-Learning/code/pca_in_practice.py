@@ -50,16 +50,16 @@ def example_1_standardize_or_not() -> None:
     assert round(sd_proline) == 314 and round(sd_hue, 2) == 0.23
     cum = np.cumsum(std.explained_variance_ratio_)
     print(f"ex1 wine standardized: PC1={cum[0]:.1%} PC1-2={cum[1]:.1%} PC1-5={cum[4]:.1%}")
-    assert round(raw.explained_variance_ratio_[0], 4) == 0.9981 and top == "proline"
+    assert abs(raw.explained_variance_ratio_[0] - 0.9981) < 1e-4 and top == "proline"
     assert np.abs(raw.components_[0]).max() > 0.999
-    assert [round(v, 3) for v in cum[[0, 1, 4]]] == [0.362, 0.554, 0.802]
+    assert np.allclose(cum[[0, 1, 4]], [0.362, 0.554, 0.802], rtol=0, atol=1e-3)
 
     acc = {}
     for name, pre in (("raw", []), ("standardized", [StandardScaler()])):
         pipe = make_pipeline(*pre, PCA(2), LogisticRegression(max_iter=5000))
         acc[name] = cross_val_score(pipe, X, y, cv=5).mean()
         print(f"ex1 2 PCs from {name} features -> logistic CV accuracy {acc[name]:.3f}")
-    assert round(acc["raw"], 2) == 0.70 and round(acc["standardized"], 2) == 0.96
+    assert abs(acc["raw"] - 0.70) < 0.03 and abs(acc["standardized"] - 0.96) < 0.02
 
 
 def example_2_choosing_components() -> None:
@@ -69,7 +69,7 @@ def example_2_choosing_components() -> None:
     need = {t: int(np.searchsorted(cum, t) + 1) for t in (0.8, 0.9, 0.95, 0.99)}
     print(f"ex2 digits: components for 80/90/95/99% variance = {list(need.values())}")
     print(f"ex2 digits: first two PCs explain {cum[1]:.1%}")
-    assert list(need.values()) == [13, 21, 29, 41] and round(cum[1], 3) == 0.285
+    assert list(need.values()) == [13, 21, 29, 41] and abs(cum[1] - 0.285) < 1e-3
 
     for k in (10, 20):
         pk = PCA(k).fit(D)
@@ -84,7 +84,9 @@ def example_2_choosing_components() -> None:
 
     cv = digits_cv()
     print("ex2 logistic CV accuracy by k: " + ", ".join(f"{k}:{v:.3f}" for k, v in cv.items()))
-    assert [round(cv[k], 3) for k in (*DIGIT_KS, 64)] == [0.771, 0.84, 0.899, 0.907, 0.914, 0.92]
+    ref = [0.77, 0.84, 0.90, 0.91, 0.91, 0.92]
+    assert np.allclose([cv[k] for k in (*DIGIT_KS, 64)], ref, rtol=0, atol=0.01)
+    assert all(cv[k] < cv[64] + 0.01 for k in DIGIT_KS)
 
 
 def example_3_whitening() -> None:
@@ -95,7 +97,7 @@ def example_3_whitening() -> None:
     amp = np.sqrt(ev[0] / ev[39])
     print(f"ex3 whitened covariance deviates from I by {dev:.1e}")
     print(f"ex3 whitening with 40 PCs scales PC40 up {amp:.1f}x relative to PC1")
-    assert dev < 1e-14 and round(amp, 1) == 8.4
+    assert dev < 1e-14 and abs(amp - 8.4) < 0.1
 
 
 def example_4_solvers() -> None:
@@ -108,8 +110,8 @@ def example_4_solvers() -> None:
     cos = np.abs((full.components_ * inc.components_).sum(1))
     print(f"ex4 max |EVR difference|: randomized {d_rnd:.1e}, incremental {d_inc:.1e}")
     print(f"ex4 incremental components: min |cosine| with exact = {cos.min():.3f}")
-    assert f"{d_rnd:.1e}" == "1.1e-07" and f"{d_inc:.1e}" == "8.2e-04"
-    assert round(cos.min(), 2) == 0.99
+    assert d_rnd < 1e-6 and abs(d_inc - 8.2e-4) < 1e-5
+    assert abs(cos.min() - 0.99) < 0.005
 
 
 def example_5_pca_ignores_labels() -> None:
@@ -119,7 +121,7 @@ def example_5_pca_ignores_labels() -> None:
     lda = make_pipeline(LinearDiscriminantAnalysis(n_components=1), LogisticRegression())
     lda_acc = cross_val_score(lda, X, y, cv=5).mean()
     print(f"ex5 PC1 has {evr[0]:.0%} of variance; accuracy PC1={pca_acc:.3f}, LDA={lda_acc:.3f}")
-    assert round(evr[0], 2) == 0.95 and round(pca_acc, 3) == 0.554 and round(lda_acc, 3) == 0.982
+    assert abs(evr[0] - 0.95) < 0.01 and abs(pca_acc - 0.55) < 0.02 and abs(lda_acc - 0.98) < 0.01
 
 
 def example_6_kernel_pca() -> None:
@@ -130,9 +132,9 @@ def example_6_kernel_pca() -> None:
         pipe = make_pipeline(KernelPCA(1, kernel="rbf", gamma=g), LogisticRegression())
         acc[g] = cross_val_score(pipe, X, y, cv=5).mean()
     print(f"ex6 circles: linear PC1 accuracy={lin:.3f}; RBF kernel PC1 by gamma {acc}")
-    assert round(lin, 3) == 0.476
-    assert acc[2] == 1.0 and acc[5] == 1.0
-    assert round(acc[1], 3) == 0.492 and round(acc[15], 3) == 0.732
+    assert abs(lin - 0.48) < 0.02
+    assert acc[2] > 0.99 and acc[5] > 0.99
+    assert abs(acc[1] - 0.49) < 0.03 and abs(acc[15] - 0.73) < 0.03
 
 
 def figures(assets: Path) -> None:

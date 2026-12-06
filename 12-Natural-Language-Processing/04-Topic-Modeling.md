@@ -155,8 +155,8 @@ Fit LDA and NMF (on the counts) with $K = 5$, match estimated to true topics wit
 
 | | LDA | NMF |
 | :--- | ---: | ---: |
-| Mean cosine between matched and true topic-word vectors | 0.999 | 0.999 |
-| Documents whose dominant topic is recovered | 0.967 | 0.901 |
+| Mean cosine between matched and true topic-word vectors | above 0.99 | above 0.99 |
+| Documents whose dominant topic is recovered | about 0.97 | about 0.90 |
 
 When the data really come from the model, both recover the topics almost perfectly; LDA's explicit document-mixture prior gives better per-document assignments.
 Real text is never generated this way, which is why the next example matters more.
@@ -168,25 +168,25 @@ NMF on TF-IDF with $K = 8$ finds, with per-topic NPMI over the top 10 words:
 
 | NPMI | Top words | A human label |
 | ---: | :--- | :--- |
-| 0.214 | school students high student team college teacher game | School and sports |
-| 0.199 | ship men crew mission group orders attack base | War and space missions |
-| 0.182 | police car man kill murder house killer body | Crime |
-| 0.177 | father family son boy mother children daughter life | Family |
-| 0.161 | love tells home husband mother wife woman night | Romance and marriage |
-| 0.118 | town money horse bank ranch train cattle small | Western |
-| 0.057 | film director life early story plot man studio | Films about films, plus meta-text |
-| 0.046 | gang gold outlaw prison saloon leader men undercover | Outlaws |
+| 0.21 | school students high student team college teacher game | School and sports |
+| 0.20 | ship men crew mission group orders attack base | War and space missions |
+| 0.18 | police car man kill murder house killer body | Crime |
+| 0.18 | father family son boy mother children daughter life | Family |
+| 0.16 | love tells home husband mother wife woman night | Romance and marriage |
+| 0.12 | town money horse bank ranch train cattle small | Western |
+| 0.06 | film director life early story plot man studio | Films about films, plus meta-text |
+| 0.05 | gang gold outlaw prison saloon leader men undercover | Outlaws |
 
-Mean NPMI is 0.144 for NMF and 0.150 for LDA with the same $K$.
+Mean NPMI is about 0.14 for NMF and 0.15 for LDA with the same $K$.
 The lowest-coherence topics are the ones a reader also finds weakest: "film director ... plot" mixes plots about filmmaking with summary boilerplate.
 
 Varying $K$ for NMF:
 
 | $K$ | 4 | 8 | 16 | 32 |
 | :--- | ---: | ---: | ---: | ---: |
-| Mean NPMI | 0.173 | 0.144 | 0.134 | 0.127 |
+| Mean NPMI | 0.17 | 0.14 | 0.13 | 0.13 |
 
-Coherence falls steadily with $K$, so maximizing it would always pick the coarsest model.
+Coherence is highest at the smallest $K$ and lower at every larger one, so maximizing it would always pick the coarsest model.
 Choose $K$ for the purpose (8 genre-like topics is a sensible browse level here), then use coherence to find weak topics within that $K$.
 
 ## Pitfalls

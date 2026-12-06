@@ -179,10 +179,10 @@ Two-phrase reviews ("the film was not dull the film was good"), 51.1 percent of 
 
 | Training labels | Test accuracy | Accuracy on reviews with a negation |
 | :--- | ---: | ---: |
-| Gold, only 500 examples | 1.000 | 1.000 |
-| Gold, 6,000 | 1.000 | 1.000 |
-| 26.0 percent flipped at random | 1.000 | 1.000 |
-| 26.0 percent flipped, all errors on reviews with a negation | 0.905 | 0.815 |
+| Gold, only 500 examples | 1.00 | 1.00 |
+| Gold, 6,000 | 1.00 | 1.00 |
+| 26.0 percent flipped at random | 1.00 | 1.00 |
+| 26.0 percent flipped, all errors on reviews with a negation | 0.91 | 0.82 |
 
 The same error rate is harmless when random and costly when systematic.
 The first row is also a reminder that for a clean, narrow task a few hundred gold labels and a linear model may be all you need.

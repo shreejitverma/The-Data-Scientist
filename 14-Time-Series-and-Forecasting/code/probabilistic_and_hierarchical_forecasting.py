@@ -96,14 +96,16 @@ def example_2_intervals() -> None:
     assert abs(cqr[0] - 0.9) < 0.015 and abs(cqr[1] - 0.9) < 0.05 and abs(cqr[2] - 0.9) < 0.05
     qg = out["quantile GBM"]
     assert qg[0] < 0.88  # uncalibrated quantile models under-cover
-    got = {k: tuple(round(float(v), 3) for v in vals[:3]) for k, vals in out.items()}
-    assert got == {
-        "Gaussian +- 1.645 sd": (0.918, 0.997, 0.813),
-        "split conformal": (0.899, 0.995, 0.777),
-        "quantile GBM": (0.866, 0.862, 0.865),
-        "CQR": (0.902, 0.934, 0.884),
+    ref = {
+        "Gaussian +- 1.645 sd": (0.92, 1.00, 0.81, 14.5),
+        "split conformal": (0.90, 0.99, 0.78, 13.0),
+        "quantile GBM": (0.87, 0.86, 0.86, 11.2),
+        "CQR": (0.90, 0.93, 0.88, 12.4),
     }
-    assert [round(float(v[3]), 2) for v in out.values()] == [14.45, 13.02, 11.16, 12.41]
+    for k, vals in ref.items():
+        assert np.allclose(out[k][:3], vals[:3], rtol=0, atol=0.015), (k, out[k])
+        assert abs(out[k][3] - vals[3]) < 0.02 * vals[3], (k, out[k])
+    assert out["CQR"][3] < out["split conformal"][3] - 0.3
 
 
 def example_3_conformal_under_drift() -> None:
@@ -204,11 +206,17 @@ def example_4_reconciliation() -> dict[str, np.ndarray]:
     assert mse["WLS (MinT diagonal)"].mean() < mse["bottom-up"].mean()
     assert mse["WLS (MinT diagonal)"][0] < mse["bottom-up"][0]
     assert mse["bottom-up"][0] > mse["base"][0]  # bottom-up is worst at the top
-    assert round(incoherent, 2) == 1.51
-    assert [round(rel[k], 3) for k in ("bottom-up", "OLS", "WLS (MinT diagonal)")] == [
-        -0.008, -0.014, -0.015,
-    ]  # fmt: skip
-    assert [round(mse[k][0], 2) for k in mse] == [39.92, 40.60, 39.73, 39.76]
+    assert abs(incoherent - 1.51) < 0.01
+    rels = [rel[k] for k in ("bottom-up", "OLS", "WLS (MinT diagonal)")]
+    assert np.allclose(rels, [-0.008, -0.014, -0.015], rtol=0, atol=0.001), rels
+    table = [[v[0], v[1:3].mean(), v[3:].mean(), v.mean()] for v in mse.values()]
+    ref = [
+        [39.92, 14.65, 5.43, 12.99],
+        [40.60, 13.97, 5.43, 12.89],
+        [39.73, 14.08, 5.45, 12.81],
+        [39.76, 13.93, 5.49, 12.80],
+    ]
+    assert np.allclose(table, ref, rtol=0, atol=0.01), table
     return mse
 
 

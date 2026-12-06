@@ -18,8 +18,8 @@ The assumption is almost always false, yet the classifier is fast, needs little 
 - Score each class by $\log P(y) + \sum_j \log P(x_j \mid y)$ and predict the largest; the independence assumption turns one hard density into many easy one-dimensional ones.
 - Pick the variant by feature type: Gaussian for continuous, multinomial for counts, Bernoulli for presence or absence, complement for imbalanced text.
 - Laplace smoothing adds a pseudo-count $\alpha$ to every feature count, so one unseen word cannot veto a class.
-- It ranks well even when independence fails, but its probabilities are overconfident: duplicating a feature 10 times left AUC at 0.863 and raised log loss from 0.464 to 1.873.
-- It converges with few examples but to a worse limit when features are dependent: logistic regression pulled clearly ahead by 200 rows and finished at 0.772 against 0.647 accuracy.
+- It ranks well even when independence fails, but its probabilities are overconfident: duplicating a feature 10 times left AUC at about 0.86 and raised log loss from about 0.464 to about 1.873.
+- It converges with few examples but to a worse limit when features are dependent: logistic regression pulled clearly ahead by 200 rows and finished at about 0.77 against about 0.65 accuracy.
 
 ## Learning objectives
 
@@ -167,13 +167,13 @@ Gaussian naive Bayes trained on 4,000 rows and tested on 4,000:
 
 | Copies $m$ | Accuracy | ROC AUC | Log loss |
 | ---: | ---: | ---: | ---: |
-| 1 | 0.775 | 0.863 | 0.464 |
-| 3 | 0.776 | 0.863 | 0.666 |
-| 10 | 0.775 | 0.863 | 1.873 |
+| 1 | about 0.78 | about 0.86 | about 0.464 |
+| 3 | about 0.78 | about 0.86 | about 0.666 |
+| 10 | about 0.78 | about 0.86 | about 1.873 |
 
 The ranking and the decisions do not change, because every class score is scaled by the same factor $m$.
 The probabilities get steadily worse: with 10 copies the log loss is four times the single-copy value.
-Logistic regression on the same 10 copies has log loss 0.463, because it fits the weights jointly and splits the credit.
+Logistic regression on the same 10 copies has log loss about 0.463, because it fits the weights jointly and splits the credit.
 
 ### Example 3: variants on imbalanced text
 
@@ -182,12 +182,12 @@ A synthetic corpus with a 2,000-word vocabulary and four classes in proportions 
 
 | Model | Accuracy | Macro-F1 |
 | :--- | ---: | ---: |
-| MultinomialNB | 0.843 | 0.656 |
-| ComplementNB | 0.878 | 0.774 |
-| BernoulliNB | 0.816 | 0.553 |
-| Logistic regression ($C = 0.1$) | 0.876 | 0.764 |
+| MultinomialNB | about 0.84 | about 0.66 |
+| ComplementNB | about 0.88 | about 0.77 |
+| BernoulliNB | about 0.82 | about 0.55 |
+| Logistic regression ($C = 0.1$) | about 0.88 | about 0.76 |
 
-Complement NB estimates each class's parameters from the other classes' documents, which have far more data for small classes, and it lifts macro-F1 by 0.12 over multinomial NB.
+Complement NB estimates each class's parameters from the other classes' documents, which have far more data for small classes, and it lifts macro-F1 by about 0.12 over multinomial NB.
 Bernoulli NB throws away counts and does worst on documents this long.
 Complement NB matches a tuned logistic regression here, at a fraction of the training cost.
 
@@ -197,13 +197,13 @@ Twenty Gaussian features with small mean shifts between two classes, averaged ov
 
 | Rows | NB, independent features | LR, independent | NB, correlation 0.5 | LR, correlation 0.5 |
 | ---: | ---: | ---: | ---: | ---: |
-| 50 | 0.782 | 0.747 | 0.644 | 0.648 |
-| 200 | 0.848 | 0.841 | 0.645 | 0.744 |
-| 1,000 | 0.865 | 0.863 | 0.646 | 0.767 |
-| 5,000 | 0.868 | 0.868 | 0.647 | 0.772 |
+| 50 | about 0.78 | about 0.75 | about 0.64 | about 0.65 |
+| 200 | about 0.85 | about 0.84 | about 0.64 | about 0.74 |
+| 1,000 | about 0.86 | about 0.86 | about 0.65 | about 0.77 |
+| 5,000 | about 0.87 | about 0.87 | about 0.65 | about 0.77 |
 
 With independent features (the NB assumption holds), naive Bayes wins clearly at 50 rows and both meet at the same limit.
-With equicorrelated features, naive Bayes plateaus at 0.647 immediately, while logistic regression keeps learning to 0.772.
+With equicorrelated features, naive Bayes plateaus at about 0.65 immediately, while logistic regression keeps learning to about 0.77.
 
 ## Pitfalls
 
@@ -247,7 +247,7 @@ Classification only needs the correct class to have the highest score; dependenc
 Why are naive Bayes probabilities usually overconfident?
 ?
 Correlated features are counted as independent evidence, so the log-odds are inflated.
-Ten copies of one feature kept AUC at 0.863 but raised log loss from 0.464 to 1.873.
+Ten copies of one feature kept AUC at about 0.86 but raised log loss from about 0.464 to about 1.873.
 
 When does Bernoulli NB differ from multinomial NB?
 ?

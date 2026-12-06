@@ -191,19 +191,20 @@ The mean silhouette over all five points is 0.813, matching `silhouette_score`.
 
 ### Example 2: choosing k on four blobs
 
-600 points from four Gaussian blobs, two of which sit close together, clustered by k-means for $k = 2, \dots, 7$:
+600 points from four Gaussian blobs, two of which sit close together, clustered by k-means for $k = 2, \dots, 7$.
+The scores come from k-means fits, so they are quoted to about two decimals and CH to about three significant figures:
 
 | $k$ | Silhouette | CH | DB | ARI vs truth |
 | :--- | :--- | :--- | :--- | :--- |
-| 2 | 0.588 | 851 | 0.796 | 0.499 |
-| 3 | 0.762 | 2,236 | 0.343 | 0.713 |
-| **4** | **0.811** | **7,642** | **0.270** | **1.000** |
-| 5 | 0.680 | 6,341 | 0.603 | 0.920 |
-| 6 | 0.577 | 5,620 | 0.821 | 0.820 |
-| 7 | 0.446 | 5,304 | 0.988 | 0.722 |
+| 2 | 0.59 | 850 | 0.80 | 0.50 |
+| 3 | 0.76 | 2,240 | 0.34 | 0.71 |
+| **4** | **0.81** | **7,640** | **0.27** | **1.00** |
+| 5 | 0.68 | 6,340 | 0.60 | 0.92 |
+| 6 | 0.58 | 5,620 | 0.82 | 0.82 |
+| 7 | 0.45 | 5,300 | 0.99 | 0.72 |
 
-All three indices and the gap statistic pick $k = 4$, and the result recovers the planted blobs exactly (ARI 1.0).
-Note how good $k = 3$ also looks (silhouette 0.76): merging the two close blobs is a defensible coarser answer, which is why a single "best $k$" is often the wrong question.
+All three indices and the gap statistic pick $k = 4$, and the result recovers the planted blobs essentially exactly (ARI above 0.99).
+Note how good $k = 3$ also looks (silhouette about 0.76): merging the two close blobs is a defensible coarser answer, which is why a single "best $k$" is often the wrong question.
 
 ### Example 3: NMI rewards many clusters
 
@@ -223,8 +224,8 @@ All three indices are invariant to renaming labels: a permuted copy of the truth
 
 On 500 points from two interleaved half-moons:
 
-- The true labels have silhouette 0.33.
-- k-means with $k = 2$ cuts the moons with a straight line, gets ARI 0.25 against the truth, and scores silhouette 0.49.
+- The true labels have silhouette about 0.33.
+- k-means with $k = 2$ cuts the moons with a straight line, gets ARI about 0.25 against the truth, and scores silhouette about 0.49.
 
 ![Two moons: true labels versus k-means, with silhouette and ARI](assets/silhouette-moons-trap.png)
 
@@ -236,11 +237,11 @@ This is why you choose the algorithm from what a cluster means in the domain, no
 600 points uniform on the unit square have no clusters.
 k-means still returns them, and the usual checks look reassuring:
 
-- The best silhouette is 0.41 at $k = 4$, a value many tutorials would call "reasonable structure".
-- Stability at $k = 4$ is 0.94: the square is cut into the same four quadrants almost every time, by symmetry.
+- The best silhouette is about 0.41 at $k = 4$, a value many tutorials would call "reasonable structure".
+- Stability at $k = 4$ is about 0.94: the square is cut into the same four quadrants almost every time, by symmetry.
 - The gap statistic picks $k = 1$: the within-cluster scatter is no smaller than for uniform reference data.
 
-On the four-blob data, by contrast, stability is 1.00 at both $k = 3$ and $k = 4$ and drops to 0.85 at $k = 5$, where an arbitrary split appears.
+On the four-blob data, by contrast, stability is above 0.99 at both $k = 3$ and $k = 4$ and drops to about 0.85 at $k = 5$, where an arbitrary split appears.
 
 ![Silhouette and gap statistic against k for blobs and for uniform noise](assets/choosing-k-blobs-vs-uniform.png)
 
@@ -256,7 +257,7 @@ On the four-blob data, by contrast, stability is 1.00 at both $k = 3$ and $k = 4
 - **Comparing algorithms with an internal index.**
   Silhouette favors convex clusters, so it will crown k-means over a correct density-based answer; compare on usefulness or on planted structure instead.
 - **Reading silhouette thresholds as universal.**
-  Rules like "above 0.5 is strong" come from low-dimensional examples; uniform noise reached 0.41 here, and in high dimensions all values shrink.
+  Rules like "above 0.5 is strong" come from low-dimensional examples; uniform noise reached about 0.41 here, and in high dimensions all values shrink.
 - **Using NMI or purity to choose $k$.**
   Both grow with the number of clusters; use ARI or AMI.
 - **Treating cluster labels as stable ids.**
@@ -278,7 +279,7 @@ Near 1 is well placed, near 0 is on a boundary, negative is probably misassigned
 Why can an internal index rate a wrong clustering above the true one?
 ?
 Silhouette, Calinski-Harabasz and Davies-Bouldin reward compact, convex, well-separated clusters.
-On non-convex truth such as two moons, k-means scores 0.49 against 0.33 for the true labels.
+On non-convex truth such as two moons, k-means scores about 0.49 against about 0.33 for the true labels.
 
 Why is NMI a poor choice for comparing clusterings with different numbers of clusters?
 ?
@@ -293,7 +294,7 @@ It can choose $k = 1$, meaning no cluster structure.
 Is high resampling stability proof of real clusters?
 ?
 No.
-Uniform noise on a square gave stability 0.94 at $k = 4$, because the symmetric quadrant split is reproducible.
+Uniform noise on a square gave stability about 0.94 at $k = 4$, because the symmetric quadrant split is reproducible.
 Stability is necessary, not sufficient.
 
 Which index is lower-is-better: Davies-Bouldin or Calinski-Harabasz?

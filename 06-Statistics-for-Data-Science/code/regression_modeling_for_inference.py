@@ -43,11 +43,12 @@ def example_1_reading_the_table() -> None:
     print(f"ex1 R2={m.rsquared:.3f} n={int(m.nobs)} cond={m.condition_number:.0f}")
     print(f"ex1 +1 year experience: {pct_exp:.2%}; MS vs HS: {pct_ms:.1%} ")
     print(f"ex1 MS vs HS 95% CI on percent scale: [{np.exp(lo) - 1:.1%}, {np.exp(hi) - 1:.1%}]")
-    assert round(pct_exp, 4) == 0.0322 and round(pct_ms, 3) == 0.487
-    assert round(np.exp(lo) - 1, 3) == 0.449 and round(np.exp(hi) - 1, 3) == 0.526
-    assert round(m.rsquared, 3) == 0.576 and round(m.condition_number) == 44
+    assert abs(pct_exp - 0.0322) < 0.0001
+    fitted = [pct_ms, np.exp(lo) - 1, np.exp(hi) - 1, m.rsquared]
+    assert np.allclose(fitted, [0.487, 0.449, 0.526, 0.576], rtol=0, atol=0.001)
+    assert abs(m.condition_number - 44) < 1
     assert round(np.exp(0.40) - 1, 2) == 0.49 and round(np.exp(0.03) - 1, 3) == 0.030
-    assert round(b["remote"], 4) == -0.0310 and round(m.tvalues["remote"], 2) == -3.44
+    assert abs(b["remote"] - -0.0310) < 0.0001 and abs(m.tvalues["remote"] - -3.44) < 0.01
 
 
 def example_2_interaction_and_centering() -> None:
@@ -62,8 +63,8 @@ def example_2_interaction_and_centering() -> None:
     print(f"ex2 remote effect at mean experience={np.exp(r_mean) - 1:.1%}")
     print(f"ex2 interaction per year={inter:.4f} (p={raw.pvalues['experience:remote']:.1e})")
     print(f"ex2 experience mean={df['experience'].mean():.2f}")
-    assert round(np.exp(r0) - 1, 3) == -0.086 and round(np.exp(r_mean) - 1, 3) == -0.031
-    assert round(inter, 4) == 0.0059 and round(df["experience"].mean(), 2) == 9.98
+    assert abs(np.exp(r0) - 1 - -0.086) < 0.001 and abs(np.exp(r_mean) - 1 - -0.031) < 0.001
+    assert abs(inter - 0.0059) < 0.0001 and round(df["experience"].mean(), 2) == 9.98
     assert np.isclose(raw.rsquared, cen.rsquared)
 
 
@@ -97,8 +98,8 @@ def example_4_confounding(seed: int = 1, n: int = 500) -> None:
     print(f"ex4 OVB check: 2 + 50 * delta = {2 + 50 * delta:.2f}")
     lo, hi = adj.conf_int().loc["spend"]
     print(f"ex4 adjusted 95% CI [{lo:.2f}, {hi:.2f}]")
-    assert round(naive.params["spend"], 2) == 6.41 and round(adj.params["spend"], 2) == 2.44
-    assert lo < 2.0 < hi and round(hi, 2) == 2.87 and round(2 + 50 * delta, 2) == 6.33
+    assert abs(naive.params["spend"] - 6.41) < 0.01 and abs(adj.params["spend"] - 2.44) < 0.01
+    assert lo < 2.0 < hi and abs(hi - 2.87) < 0.01 and abs(2 + 50 * delta - 6.33) < 0.01
     assert abs(naive.params["spend"] - (adj.params["spend"] + adj.params["size"] * delta)) < 1e-8
 
 
@@ -133,8 +134,9 @@ def example_5_robust_and_clustered(seed: int = 2, reps: int = 2_000) -> None:
     se_c, se_cl = classic.bse["treated"], clus.bse["treated"]
     print(f"ex5 treated SE classic={se_c:.3f} cluster={se_cl:.3f} ratio={se_cl / se_c:.2f}")
     print(f"ex5 p classic={classic.pvalues['treated']:.1e} cluster={clus.pvalues['treated']:.3f}")
-    assert round(se_c, 3) == 0.090 and round(se_cl, 3) == 0.338 and round(se_cl / se_c, 2) == 3.75
-    assert classic.pvalues["treated"] < 1e-10 and round(clus.pvalues["treated"], 3) == 0.078
+    assert abs(se_c - 0.090) < 0.001 and abs(se_cl - 0.338) < 0.001
+    assert abs(se_cl / se_c - 3.75) < 0.01
+    assert classic.pvalues["treated"] < 1e-10 and abs(clus.pvalues["treated"] - 0.078) < 0.001
 
 
 def example_6_bad_control(seed: int = 3, n: int = 5_000) -> None:
@@ -147,7 +149,7 @@ def example_6_bad_control(seed: int = 3, n: int = 5_000) -> None:
     total = smf.ols("revenue ~ discount", data=df).fit().params["discount"]
     direct = smf.ols("revenue ~ discount + visits", data=df).fit().params["discount"]
     print(f"ex6 total effect={total:.2f}; 'controlling' for visits={direct:.2f}")
-    assert round(total, 2) == 19.52 and round(direct, 2) == -0.29
+    assert abs(total - 19.52) < 0.01 and abs(direct - -0.29) < 0.01
 
 
 def example_7_retransformation(seed: int = 4) -> None:
@@ -159,9 +161,8 @@ def example_7_retransformation(seed: int = 4) -> None:
     actual = df["salary"].mean()
     print(f"ex7 mean salary={actual:,.0f} naive exp(fit)={naive:,.0f} smeared={naive * smear:,.0f}")
     print(f"ex7 smearing factor={smear:.4f}")
-    assert round(smear, 3) == 1.020
-    assert round(1 - naive / actual, 3) == 0.019
-    assert round(actual) == 76_624 and round(naive) == 75_133 and round(naive * smear) == 76_666
+    assert abs(smear - 1.020) < 0.001 and abs(1 - naive / actual - 0.019) < 0.001
+    assert round(actual) == 76_624 and abs(naive - 75_133) < 1 and abs(naive * smear - 76_666) < 1
 
 
 if __name__ == "__main__":

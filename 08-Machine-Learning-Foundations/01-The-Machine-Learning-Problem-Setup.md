@@ -211,12 +211,12 @@ On a 25 percent test split:
 | :--- | :--- | :--- | :--- |
 | Most frequent class | 0.629 | 13.359 | 0.500 |
 | Class prior | 0.629 | 0.659 | 0.500 |
-| Scaled logistic regression | 0.958 | 0.086 | 0.995 |
+| Scaled logistic regression | about 0.96 | about 0.09 | about 0.99 |
 
-- The majority-class baseline already scores 62.9 percent accuracy, so "95.8 percent accurate" must be read against 62.9, not against 50.
+- The majority-class baseline already scores 62.9 percent accuracy, so "96 percent accurate" must be read against 62.9, not against 50.
 - Majority-class predictions are hard 0 or 1 probabilities, so every minority case costs a clipped $-\log(\epsilon)$ and the log loss explodes to 13.4.
   The prior baseline predicts the base rate for everyone and scores 0.659, close to the training label entropy of 0.661 nats.
-- The logistic model drives log loss to 0.086, so the features remove about 87 percent of the prior uncertainty.
+- The logistic model drives log loss to about 0.09, so the features remove about 87 percent of the prior uncertainty.
 
 ### Example 4: a ranking metric by hand
 

@@ -32,7 +32,7 @@ def example_1_max_margin() -> None:
     print(f"ex1 w={np.round(w, 3)} b={b:.3f} margin width={width:.3f}")
     print(f"ex1 support vectors={svm.support_vectors_.tolist()} y*f(x)={np.round(margins, 2)}")
     assert np.allclose(w, [0.5, 0.5], atol=1e-3) and abs(b) < 1e-3
-    assert round(width, 3) == 2.828
+    assert abs(width - 2.828) < 0.001
     assert sorted(map(tuple, svm.support_vectors_.tolist())) == [(-1.0, -1.0), (1.0, 1.0)]
     assert np.all(margins >= 1 - 1e-3)
 
@@ -75,11 +75,12 @@ def example_4_scaling_and_c() -> None:
         n_sv = int(model.fit(X, y)[-1].n_support_.sum())
         rows.append((C, acc, n_sv))
         print(f"ex4 linear C={C:>6} cv accuracy={acc:.3f} support vectors={n_sv}")
-    assert round(raw, 3) == 0.921 and round(scaled, 3) == 0.977
-    accs = [round(r[1], 3) for r in rows]
+    assert abs(raw - 0.921) < 0.01 and abs(scaled - 0.977) < 0.01 and scaled > raw + 0.03
+    accs = [r[1] for r in rows]
     svs = [r[2] for r in rows]
-    assert accs == [0.970, 0.977, 0.975, 0.963, 0.961, 0.953]
-    assert svs == [118, 60, 40, 37, 31, 32]
+    assert np.allclose(accs, [0.970, 0.977, 0.975, 0.963, 0.961, 0.953], rtol=0, atol=0.01)
+    assert max(accs[:3]) > accs[-1] + 0.015
+    assert np.allclose(svs, [118, 60, 40, 37, 31, 32], rtol=0, atol=3)
 
 
 def example_5_gamma() -> None:
@@ -91,9 +92,10 @@ def example_5_gamma() -> None:
         m = SVC(gamma=g, C=1).fit(X_tr, y_tr)
         out[g] = (m.score(X_tr, y_tr), m.score(X_te, y_te), int(m.n_support_.sum()))
         print(f"ex5 gamma={g:>6} train={out[g][0]:.3f} test={out[g][1]:.3f} sv={out[g][2]}")
-    assert [round(out[g][1], 3) for g in out] == [0.827, 0.850, 0.880, 0.883, 0.857]
-    assert round(out[100][0], 3) == 0.990
-    assert [out[g][2] for g in out] == [198, 125, 79, 126, 256]
+    train, test, svs = np.array(list(out.values())).T
+    assert np.allclose(train, [0.843, 0.883, 0.937, 0.940, 0.990], rtol=0, atol=0.01)
+    assert np.allclose(test, [0.827, 0.850, 0.880, 0.883, 0.857], rtol=0, atol=0.01)
+    assert np.allclose(svs, [198, 125, 79, 126, 256], rtol=0, atol=3)
 
 
 def example_6_svr_epsilon() -> None:
@@ -109,8 +111,9 @@ def example_6_svr_epsilon() -> None:
         print(
             f"ex6 epsilon={eps} support vectors={out[eps][0]} share inside tube={out[eps][1]:.2f}"
         )
-    assert [out[e][0] for e in out] == [192, 132, 27, 9]
-    assert [round(out[e][1], 2) for e in out] == [0.05, 0.36, 0.88, 0.97]
+    svs, inside = np.array(list(out.values())).T
+    assert np.allclose(svs, [192, 132, 27, 9], rtol=0, atol=3)
+    assert np.allclose(inside, [0.05, 0.36, 0.88, 0.97], rtol=0, atol=0.02)
 
 
 def figure(out: Path) -> None:

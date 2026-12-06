@@ -17,9 +17,9 @@ Tracking turns every training run into a record you can query, compare and repro
 
 - Log five things per run: parameters (the resolved config), metrics (with the split they came from), artifacts (model, plots, predictions), the data version and the code version; anything missing makes the run unreproducible.
 - Identify data and artifacts by content hash, not by file name: a one-cell change in the training table must change the data id.
-- The best validation score of a sweep is selected, so it is biased upward; report the untouched test score of the selected run (0.938 here, not its validation 0.944).
+- The best validation score of a sweep is selected, so it is biased upward; report the untouched test score of the selected run (here about 0.006 below its validation score).
 - A registry stores immutable model versions and movable pointers (aliases such as `champion`, or the older stages Staging and Production); promotion and rollback are pointer moves, not retraining.
-- Promote a challenger only through a gate: a paired comparison on the same test rows whose confidence interval excludes zero (here $+0.016$ AUC, 95 percent CI $[0.010, 0.023]$), plus guardrail checks.
+- Promote a challenger only through a gate: a paired comparison on the same test rows whose confidence interval excludes zero (here about $+0.016$ AUC, 95 percent CI about $[0.010, 0.023]$), plus guardrail checks.
 - Lineage is the chain model version to run to data version and code version; it answers "what exactly is serving, and what trained it?".
 
 ## Learning objectives
@@ -95,7 +95,7 @@ flowchart LR
     R2[Run 02] --> V2[Version 2]
     V1 -. alias champion before .-> S[Serving]
     V2 -- alias champion after promotion --> S
-    V2 --> L[Lineage: run 02, data f85f893b, code 56ea8317]
+    V2 --> L[Lineage: run 02, data fingerprint, code hash]
 ```
 
 - A **registered model** is a name, such as `churn-classifier`.
@@ -168,19 +168,19 @@ A histogram gradient boosting classifier is swept over 3 learning rates and 4 le
 
 ### Example 2: the winner's score
 
-- The best validation run is learning rate 0.03 with 31 leaves: validation AUC 0.944.
-- The same model scores 0.938 on the untouched test set.
-- The worst run (learning rate 0.03, 4 leaves) scores 0.9295 on validation.
+- Two runs are within 0.001 of each other at the top, validation AUC about 0.94: learning rate 0.03 with 31 leaves, and 0.1 with 63 leaves; which one is selected comes down to the fourth decimal.
+- The selected model scores about 0.006 lower on the untouched test set.
+- The worst run (learning rate 0.03, 4 leaves) scores about 0.93 on validation.
 
-Report 0.938.
+Report the test score.
 The validation figure was used to pick the winner, so it is no longer an unbiased estimate of anything.
 
 ### Example 3: promotion and rollback
 
-The registry starts with run 00 (4 leaves, test AUC 0.922) as version 1 under the alias `champion`.
+The registry starts with run 00 (4 leaves, test AUC about 0.92) as version 1 under the alias `champion`.
 The sweep winner is registered as version 2 under `challenger`.
 
-- Paired bootstrap over the same test rows, 1,000 resamples: mean AUC gain $+0.016$, 95 percent interval $[0.010, 0.023]$.
+- Paired bootstrap over the same test rows, 1,000 resamples: mean AUC gain about $+0.016$, 95 percent interval about $[0.010, 0.023]$.
 - The interval excludes zero, so the gate moves `champion` to version 2; the alias history is champion to 1, challenger to 2, champion to 2.
 - Rollback is a single alias move back to version 1; nothing is retrained, and version 2 still exists for the post-mortem.
 

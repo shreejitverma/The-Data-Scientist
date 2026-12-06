@@ -181,8 +181,8 @@ At threshold 0.2 the boundary moves to $(\operatorname{logit}(0.2) + 2)/0.7 = (-
 ### Example 2: maximum likelihood from scratch
 
 Simulate 2,000 rows from a logistic model with coefficients $(-1, 1.5, -2, 0.5)$.
-Newton's method on the cross-entropy, written in ten lines of NumPy, converges in 7 iterations to $(-0.955, 1.460, -2.116, 0.483)$.
-`LogisticRegression(C=np.inf)` agrees to within $10^{-8}$, and the mean cross-entropy at the optimum is 0.3775.
+Newton's method on the cross-entropy, written in ten lines of NumPy, converges in 7 iterations to about $(-0.955, 1.460, -2.116, 0.483)$.
+`LogisticRegression(C=np.inf)` agrees to within $10^{-4}$, and the mean cross-entropy at the optimum is about 0.3775.
 The fitted values differ from the truth only by sampling noise.
 
 ### Example 3: separation makes coefficients explode
@@ -191,10 +191,10 @@ One feature perfectly separates 100 labels (all negatives below -0.2, all positi
 
 | C | Fitted slope | Training log loss |
 | ---: | ---: | ---: |
-| 1 | 3.00 | 0.062 |
-| 100 | 11.29 | 0.0041 |
-| 10,000 | 25.56 | 0.0001 |
-| 1,000,000 | 42.03 | 0.0000017 |
+| 1 | about 3.0 | about 0.062 |
+| 100 | about 11.3 | about 0.0041 |
+| 10,000 | about 25.6 | about 0.0001 |
+| 1,000,000 | about 42.0 | about 0.0000017 |
 
 Weakening the penalty never reaches a finite optimum: the slope keeps growing and the training loss heads to zero.
 The predictions become 0 and 1, which is overconfident for any new point near the boundary.
@@ -205,9 +205,9 @@ Five features carry signal and 95 are noise; the test set has 20,000 rows.
 
 | Model | Test log loss | Test ROC AUC | Nonzero coefficients |
 | :--- | ---: | ---: | ---: |
-| Unpenalized (`C=np.inf`) | 2.901 | 0.674 | 100 |
-| L2, `C` by 5-fold CV | 0.607 | 0.732 | 100 |
-| L1, `C` by 5-fold CV | 0.514 | 0.839 | 21 |
+| Unpenalized (`C=np.inf`) | about 2.9 | about 0.67 | 100 |
+| L2, `C` by 5-fold CV | about 0.61 | about 0.73 | 100 |
+| L1, `C` by 5-fold CV | about 0.51 | about 0.84 | 21 |
 
 The unpenalized model's log loss is worse than the 0.684 of always predicting the training base rate: it fits noise and is confidently wrong.
 L2 fixes the confidence but still spreads weight over 95 useless features.
@@ -216,7 +216,7 @@ L1 drops 79 of them and gets both the best ranking and the best probabilities.
 ### Example 5: softmax on the wine data
 
 Three cultivars, 13 chemical measurements, a stratified 70/30 split.
-Standardize plus multinomial `LogisticRegression` reaches test accuracy 1.000 with log loss 0.042.
+Standardize plus multinomial `LogisticRegression` reaches test accuracy 1.000 with log loss about 0.042.
 The coefficient matrix is $3 \times 13$; subtracting class 0's scores from every class leaves every predicted probability unchanged, confirming that only differences between class scores matter.
 
 ## Pitfalls
@@ -281,7 +281,7 @@ Changing the class ratio shifts the fitted intercept, so predicted probabilities
 
 When is L1-penalized logistic regression the better choice?
 ?
-When many features are noise relative to the number of rows; in the example it cut test log loss from 0.607 (L2) to 0.514 and kept 21 of 100 features.
+When many features are noise relative to the number of rows; in the example it cut test log loss from about 0.61 (L2) to about 0.51 and kept 21 of 100 features.
 
 ## Connections
 

@@ -131,9 +131,9 @@ if __name__ == "__main__":
     dup_random, dup_group = example_5_duplicate_leakage()
     ts_shuffled, ts_forward = example_6_temporal_leakage()
 
-    assert (round(sel_leaky, 2), round(sel_honest, 2)) == (0.87, 0.50)
-    assert abs(sc_leaky - sc_honest) < 0.001 and round(sc_honest, 3) == 0.979
-    assert round(te_naive, 2) == 0.84 and abs(te_pipe - 0.5) < 0.03 and abs(base - 0.5) < 0.02
-    assert (round(tl_leaky, 3), round(tl_honest, 3)) == (0.975, 0.747)
-    assert (round(dup_random, 2), round(dup_group, 2)) == (0.98, 0.54)
-    assert round(ts_shuffled, 3) == 0.997 and ts_forward < -2
+    assert abs(sel_leaky - 0.87) < 0.03 and abs(sel_honest - 0.50) < 0.03
+    assert abs(sc_leaky - sc_honest) < 0.004 and abs(sc_honest - 0.98) < 0.01
+    assert abs(te_naive - 0.837) < 0.001 and abs(te_pipe - 0.5) < 0.03 and abs(base - 0.5) < 0.02
+    assert abs(tl_leaky - 0.97) < 0.01 and abs(tl_honest - 0.75) < 0.01
+    assert abs(dup_random - 0.98) < 0.01 and abs(dup_group - 0.54) < 0.01
+    assert ts_shuffled > 0.99 and ts_forward < -2

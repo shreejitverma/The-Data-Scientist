@@ -164,17 +164,17 @@ No pretrained encoder is available offline, so the dense retriever is LSA: TF-ID
 
 | Retriever | Recall@1 | Recall@10 | MRR | nDCG@10 |
 | :--- | ---: | ---: | ---: | ---: |
-| TF-IDF cosine | 0.783 | 0.893 | 0.826 | 0.840 |
-| BM25 | 0.761 | 0.886 | 0.807 | 0.824 |
-| LSA dense, 256-d | 0.778 | 0.890 | 0.819 | 0.834 |
-| RRF of BM25 and LSA | 0.798 | 0.898 | 0.832 | 0.846 |
+| TF-IDF cosine | 0.78 | 0.89 | 0.83 | 0.84 |
+| BM25 | 0.76 | 0.89 | 0.81 | 0.82 |
+| LSA dense, 256-d | 0.78 | 0.89 | 0.82 | 0.83 |
+| RRF of BM25 and LSA | 0.80 | 0.90 | 0.83 | 0.85 |
 
 - This task is lexical: a held-out sentence shares character names and rare words with its plot, so sparse methods are strong and the 256-dimensional dense model only matches them.
-- The two retrievers fail on different queries: LSA ranks the right plot first where BM25 does not for 5.7 percent of queries, and the reverse holds for 4.1 percent.
-  That complementarity is why fusion beats both.
+- The two retrievers fail on different queries: LSA ranks the right plot first where BM25 does not for about 6 percent of queries, and the reverse holds for about 4 percent.
+  That complementarity is why fusion beats both on recall@1 and MRR.
 - With a proper pretrained bi-encoder the dense row would be stronger on paraphrased queries; it would not change the lesson that a hybrid is a safe default.
 
-A pairwise reranker (logistic regression on BM25, dense and TF-IDF scores, shared-word counts, rare-word overlap and name overlap, trained on half the queries) reranks the hybrid top 50 for the other half: MRR moves from 0.801 to 0.806 and recall@1 from 0.757 to 0.764.
+A pairwise reranker (logistic regression on BM25, dense and TF-IDF scores, shared-word counts, rare-word overlap and name overlap, trained on half the queries) reranks the hybrid top 50 for the other half: MRR stays at about 0.80 and recall@1 at about 0.76, each moving by less than 0.02.
 A reranker helps only as much as the new information it brings; a real cross-encoder brings a pretrained model reading both texts together, which is why cross-encoder reranking is a standard stage while this feature-based reranker, built mostly from the first stage's own signals, adds little.
 
 ### Example 3: IVF recall versus work
@@ -183,11 +183,11 @@ The 863 dense vectors are partitioned into 32 k-means lists, and each vector is 
 
 | `nprobe` | Recall@10 vs exact | Share of corpus scanned |
 | ---: | ---: | ---: |
-| 1 | 0.220 | 0.033 |
-| 2 | 0.331 | 0.067 |
-| 4 | 0.480 | 0.137 |
-| 8 | 0.661 | 0.275 |
-| 32 | 1.000 | 1.000 |
+| 1 | 0.22 | 0.03 |
+| 2 | 0.33 | 0.07 |
+| 4 | 0.48 | 0.14 |
+| 8 | 0.66 | 0.28 |
+| 32 | 1.00 | 1.00 |
 
 These plot embeddings are not strongly clustered, so true neighbors spread across partitions and IVF needs to scan a large share of the data for good recall.
 On a corpus this small, exact search is the right answer; on large corpora, the same measurement tells you which `nprobe` buys the recall you need.

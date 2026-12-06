@@ -144,10 +144,10 @@ All numbers below are computed in [code/train_validation_test_splits_and_cross_v
 
 A scaled logistic regression on the 569-row breast-cancer data, scored 100 ways:
 
-- 100 random 80/20 holdouts: mean accuracy 0.976, standard deviation 0.013, range 0.921 to 1.000.
-- 100 reshuffled 5-fold CV runs: mean 0.975, standard deviation 0.0025.
+- 100 random 80/20 holdouts: mean accuracy about 0.98, standard deviation about 0.013, range about 0.92 to 1.00.
+- 100 reshuffled 5-fold CV runs: mean about 0.98, standard deviation about 0.0025.
 
-The same model "scores" anywhere from 92 to 100 percent depending on the split seed; the CV mean is more than five times as stable.
+The same model "scores" anywhere from 92 to 100 percent depending on the split seed; the CV mean is about five times as stable.
 Two models within a point of each other on one holdout are statistically indistinguishable.
 
 ### Example 2: stratification with rare positives
@@ -160,8 +160,8 @@ Two models within a point of each other on one holdout are statistically indisti
 ### Example 3: group leakage with repeated measurements
 
 100 patients with 10 visits each; each patient's visits share a stable signature, and the label is a patient trait unrelated to the features.
-An RBF support vector machine scores 0.883 accuracy with random `KFold`, because it recognizes patients it has seen.
-`GroupKFold` by patient gives 0.454, consistent with no signal: on new patients the model knows nothing.
+An RBF support vector machine scores about 0.88 accuracy with random `KFold`, because it recognizes patients it has seen.
+`GroupKFold` by patient gives about 0.45, consistent with no signal: on new patients the model knows nothing.
 
 ### Example 4: time-series folds
 
@@ -180,9 +180,9 @@ The training window expands, the test block always follows it, and one row is sk
 
 120 rows of pure noise (20 features, coin-flip labels), an RBF SVM tuned over a 5-by-5 grid of $C$ and $\gamma$.
 
-- Best inner 5-fold CV score: 0.525.
-- Nested CV score of the same procedure: 0.475.
-- Averaged over 10 fresh noise datasets, the non-nested score exceeds the nested one by 4.3 accuracy points.
+- Best inner 5-fold CV score: about 0.53.
+- Nested CV score of the same procedure: about 0.47.
+- Averaged over 10 fresh noise datasets, the non-nested score exceeds the nested one by about 4 accuracy points.
 
 On noise any score above 0.5 is luck, and choosing the best of 25 lucky draws reports that luck as skill.
 
@@ -250,7 +250,7 @@ Test points have nearby training neighbors with correlated values, so the model 
 
 How did one model's accuracy vary across 100 random 80/20 holdouts in the worked example?
 ?
-From 0.921 to 1.000, with standard deviation 0.013, versus 0.0025 for repeated 5-fold CV.
+From about 0.92 to 1.00, with standard deviation about 0.013, versus about 0.0025 for repeated 5-fold CV.
 
 ## Connections
 

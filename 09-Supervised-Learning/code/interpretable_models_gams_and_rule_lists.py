@@ -84,7 +84,8 @@ def example_1_gam_vs_black_box() -> None:
     for k, v in r2.items():
         print(f"ex1 {k:30s} test r2={v:.3f}")
     assert round(noise_ceiling, 3) == 0.899
-    assert [round(v, 3) for v in r2.values()] == [0.360, 0.774, 0.750, 0.849, 0.844, 0.751]
+    ref = [0.360, 0.774, 0.750, 0.849, 0.844, 0.751]
+    assert np.allclose(list(r2.values()), ref, rtol=0, atol=0.01)
 
 
 def example_2_shape_recovery() -> None:
@@ -105,8 +106,10 @@ def example_2_shape_recovery() -> None:
         rmse_e = np.sqrt(np.mean((e - e.mean() - truth) ** 2))
         rmse_g = np.sqrt(np.mean((g - g.mean() - truth) ** 2))
         print(f"ex2 x{j}: shape rmse vs truth mini-EBM={rmse_e:.3f} spline GAM={rmse_g:.3f}")
-        out[j] = (round(rmse_e, 3), round(rmse_g, 3))
-    assert out == {0: (0.128, 0.053), 1: (0.165, 0.067), 2: (0.121, 0.223), 3: (0.126, 0.034)}
+        out[j] = (rmse_e, rmse_g)
+    ebm, spline = np.array(list(out.values())).T
+    assert np.allclose(ebm, [0.128, 0.165, 0.121, 0.126], rtol=0, atol=0.005)
+    assert np.allclose(spline, [0.053, 0.067, 0.223, 0.034], rtol=0, atol=0.001)
 
 
 def example_3_scorecard() -> None:
@@ -155,15 +158,16 @@ def example_3_scorecard() -> None:
         HistGradientBoostingClassifier(random_state=0), X, bad, cv=cv, scoring="roc_auc"
     ).mean()
     print(f"ex3 cv auc scorecard={auc_card:.4f} boosting={auc_gbm:.4f}")
-    assert round(base_points, 1) == 536.6
+    assert abs(base_points - 536.6) < 0.1
     assert points.tolist() == [27, 20, 15, -12, -4, 6, 18, 29]
-    assert round(score, 1) == 520.0 and round(p_bad, 4) == 0.2421 and np.isclose(implied, p_bad)
+    assert abs(score - 520.0) < 0.1 and abs(p_bad - 0.2421) < 1e-4 and np.isclose(implied, p_bad)
     # The printed card uses whole points: rounded base plus the points of the applicant's bins.
     card = int(round(base_points)) + int(points[np.flatnonzero(za)].sum())
     card_p = 1 / (1 + np.exp((card - offset) / factor))
     print(f"ex3 integer card score={card} implied p_bad={card_p:.4f}")
     assert card == 521 and round(card_p, 3) == 0.236
-    assert round(auc_card, 4) == 0.6865 and round(auc_gbm, 4) == 0.6840
+    assert abs(auc_card - 0.687) < 0.01 and abs(auc_gbm - 0.684) < 0.01
+    assert abs(auc_card - auc_gbm) < 0.01
 
 
 def example_4_small_rules() -> None:
@@ -187,8 +191,8 @@ def example_4_small_rules() -> None:
         if "sparse" in k:
             extra = f" nonzero={int(np.sum(m.fit(X, y)[-1].coef_ != 0))}"
         print(f"ex4 {k:24s} cv accuracy={acc:.3f}{extra}")
-        accs.append(round(acc, 3))
-    assert accs == [0.896, 0.917, 0.930, 0.965, 0.970]
+        accs.append(acc)
+    assert np.allclose(accs, [0.896, 0.917, 0.930, 0.965, 0.970], rtol=0, atol=0.01)
     assert int(np.sum(models["sparse logistic (L1)"][-1].coef_ != 0)) == 7
 
 

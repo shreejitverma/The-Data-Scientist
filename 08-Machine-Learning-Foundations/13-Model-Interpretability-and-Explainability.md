@@ -174,12 +174,12 @@ All numbers below are computed in [code/model_interpretability_and_explainabilit
 
 | Feature | MDI (training) | Permutation importance (test) |
 | :--- | :--- | :--- |
-| $x_0$ | 0.709 | 1.295 |
-| $x_1$ | 0.213 | 0.316 |
-| $x_2$ (noise) | 0.038 | 0.003 |
-| `row_id` (noise) | 0.040 | -0.000 |
+| $x_0$ | about 0.71 | about 1.30 |
+| $x_1$ | about 0.21 | about 0.32 |
+| $x_2$ (noise) | about 0.04 | about 0.00 |
+| `row_id` (noise) | about 0.04 | about 0.00 |
 
-- MDI hands the two noise columns 7.8 percent of the total importance, because a deep forest finds lucky splits on any continuous column in training data.
+- MDI hands the two noise columns about 8 percent of the total importance, because a deep forest finds lucky splits on any continuous column in training data.
 - Permutation importance on test data gives them essentially zero.
 - A permutation importance above 1 is possible: shuffling $x_0$ makes predictions worse than predicting the mean, so test $R^2$ drops below zero.
 
@@ -187,8 +187,8 @@ All numbers below are computed in [code/model_interpretability_and_explainabilit
 
 $y = 3x_1\,\operatorname{sign}(x_2) + \varepsilon$ with $x_1, x_2, x_3$ uniform on $[-1, 1]$, fit with histogram gradient boosting.
 
-- The partial dependence of the prediction on $x_1$ varies by only 0.118 across its whole range: the PDP says $x_1$ barely matters.
-- The ICE curves say the opposite: 50 percent slope up with median slope 2.94 (rows with $x_2 > 0$) and the rest slope down with median slope -3.08, matching the true $\pm 3$.
+- The partial dependence of the prediction on $x_1$ varies by only about 0.12 across its whole range: the PDP says $x_1$ barely matters.
+- The ICE curves say the opposite: about 50 percent slope up with median slope about 2.9 (rows with $x_2 > 0$) and the rest slope down with median slope about -3.1, matching the true $\pm 3$.
 
 The figure above shows exactly this: the two bundles of ICE curves cancel in the average.
 
@@ -199,21 +199,21 @@ A linear model on 4 features with nonzero means, explained at $x = (1, 0, 0, 3)$
 - Shapley values: 1.519, 1.884, 0.495, 0.005.
 - Closed form $w_i(x_i - \bar x_i)$: identical to machine precision.
 
-For a boosted model with an interaction term, the four Shapley values sum to 3.9477, exactly the prediction at $x$ minus the background's average prediction: efficiency holds for any model.
+For a boosted model with an interaction term, the four Shapley values sum to about 3.95, exactly the prediction at $x$ minus the background's average prediction: efficiency holds for any model.
 
 ### Example 4: TreeSHAP in XGBoost
 
 An XGBoost model (200 trees of depth 3) on the data of Example 2, with `pred_contribs=True`:
 
-- Contributions plus the bias term reproduce each prediction to within $7 \times 10^{-7}$ (float32 rounding).
-- Mean absolute SHAP: 0.744 for $x_1$, 0.727 for $x_2$, 0.038 for the noise feature $x_3$.
+- Contributions plus the bias term reproduce each prediction to within $10^{-5}$ (float32 rounding).
+- Mean absolute SHAP: about 0.74 for $x_1$, about 0.73 for $x_2$, about 0.04 for the noise feature $x_3$.
 
 $x_2$ gets almost as much credit as $x_1$ even though, holding $x_1$ at zero, it does nothing: Shapley values split the interaction's credit between the two features that create it.
 
 ### Example 5: a LIME-style local surrogate
 
 Around the point $(0.2, 0.6, 0.0)$ of Example 2's model, where $x_2 > 0$ so the true local slope in $x_1$ is $+3$: 2,000 Gaussian perturbations with scale 0.15, weighted by a Gaussian kernel, and a weighted ridge regression on the model's predictions.
-The surrogate's coefficients are 2.99, 0.04 and 0.06 against the truth of 3, 0 and 0.
+The surrogate's coefficients are about 2.99, 0.04 and 0.06 against the truth of 3, 0 and 0.
 Locally the explanation is right, where the global PDP slope was near zero.
 
 ### Example 6: a counterfactual for a declined applicant

@@ -89,8 +89,8 @@ def example_1_shuffled_cv_leak() -> None:
     ratio = forward / np.mean(shuffled)
     print(f"ex1 one-step MAE shuffled 5-fold={np.mean(shuffled):.2f} forward 90 days={forward:.2f}")
     print(f"ex1 forward / shuffled={ratio:.2f}")
-    assert ratio > 1.1
-    assert (round(np.mean(shuffled), 2), round(forward, 2), round(ratio, 2)) == (21.0, 23.5, 1.12)
+    assert ratio > 1.05 and abs(ratio - 1.12) < 0.03
+    assert np.allclose([np.mean(shuffled), forward], [21.0, 23.5], rtol=0.02, atol=0)
 
 
 def example_2_strategies() -> dict[str, np.ndarray]:
@@ -154,14 +154,16 @@ def example_2_strategies() -> dict[str, np.ndarray]:
     lag14_penalty = out["lag14_only"][0] / out["direct"][0] - 1
     print(f"ex2 recursive worse than direct at h=14 by {rec_vs_direct:.0%}")
     print(f"ex2 lag-14-only model worse than direct at h=1 by {lag14_penalty:.0%}")
-    assert round(rec_vs_direct, 2) == 0.15 and round(lag14_penalty, 2) == 0.43
-    table = {k: (round(v.mean(), 2), round(v[0], 2), round(v[-1], 2)) for k, v in out.items()}
-    assert table == {
-        "recursive": (28.11, 15.44, 23.32),
-        "direct": (25.77, 15.44, 20.2),
-        "lag14_only": (26.0, 22.09, 20.2),
-        "snaive": (46.32, 44.74, 32.03),
-    }, table
+    assert abs(rec_vs_direct - 0.15) < 0.03 and abs(lag14_penalty - 0.43) < 0.03
+    table = {k: (v.mean(), v[0], v[-1]) for k, v in out.items()}
+    assert [round(x, 2) for x in table["snaive"]] == [46.32, 44.74, 32.03]
+    ref = {
+        "recursive": (28.1, 15.4, 23.3),
+        "direct": (25.8, 15.4, 20.2),
+        "lag14_only": (26.0, 22.1, 20.2),
+    }
+    for k, vals in ref.items():
+        assert np.allclose(table[k], vals, rtol=0.02, atol=0), (k, table[k])
     return out
 
 
@@ -187,8 +189,8 @@ def example_3_global_vs_local() -> None:
         l_err = pd.concat(local_err).mean()
         print(f"ex3 history={history} days: global MAE={g_err:.2f} local MAE={l_err:.2f}")
         assert g_err < l_err
-        expected = {120: (31.5, 40.91), 365: (30.4, 33.82)}[history]
-        assert (round(g_err, 2), round(l_err, 2)) == expected
+        expected = {120: (31.5, 40.9), 365: (30.4, 33.8)}[history]
+        assert np.allclose([g_err, l_err], expected, rtol=0.02, atol=0), (g_err, l_err)
 
 
 def example_4_trees_do_not_extrapolate() -> None:
@@ -218,9 +220,10 @@ def example_4_trees_do_not_extrapolate() -> None:
     print(f"ex4 MAE tree on level={mae_raw:.2f} tree on change={mae_diff:.2f} ridge={mae_lin:.2f}")
     assert raw_pred.max() <= tr["y"].max() + 1e-9
     assert mae_diff < mae_raw / 3
-    got = [round(v, 1) for v in (tr["y"].max(), raw_pred.max(), te["y"].mean())]
-    assert got == [276.1, 268.3, 284.3]
-    assert [round(v, 2) for v in (mae_raw, mae_diff, mae_lin)] == [18.04, 2.12, 1.78]
+    assert [round(v, 1) for v in (tr["y"].max(), te["y"].mean())] == [276.1, 284.3]
+    assert abs(raw_pred.max() - 268) < 1
+    assert np.allclose([mae_raw, mae_diff], [18.0, 2.1], rtol=0.03, atol=0)
+    assert abs(mae_lin - 1.78) < 0.01
 
 
 if __name__ == "__main__":

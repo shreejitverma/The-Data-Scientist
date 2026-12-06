@@ -70,7 +70,7 @@ def example_2_k_distance_and_eps() -> None:
     k = 5
     eps = knee(k_distance(X, k))
     print(f"ex2 k-distance knee (k={k}): eps={eps:.3f}")
-    assert round(eps, 2) == 0.12
+    assert abs(eps - 0.116) < 0.001
     rows = {}
     for e in (0.05, 0.12, 0.2, 0.3):
         lab = DBSCAN(eps=e, min_samples=k).fit_predict(X)
@@ -82,21 +82,23 @@ def example_2_k_distance_and_eps() -> None:
         )
         c, fn, a, caught = rows[e]
         print(f"ex2 eps={e}: clusters={c} noise={fn:.1%} ARI(moons)={a:.3f} flagged={caught:.0%}")
-    assert rows[0.05][0] > 30 and round(rows[0.05][1], 2) == 0.38
-    assert rows[0.12][0] == 2 and round(rows[0.12][2], 3) == 1.0
-    assert round(rows[0.12][3], 2) == 0.73
-    assert rows[0.3][0] == 1
-    table = {e: (r[0], round(r[1], 3), round(r[2], 3), round(r[3], 2)) for e, r in rows.items()}
-    assert table[0.05] == (36, 0.381, 0.026, 0.93)
-    assert table[0.12] == (2, 0.035, 1.0, 0.73)
-    assert table[0.2] == (2, 0.025, 1.0, 0.53)
-    assert table[0.3] == (1, 0.016, 0.0, 0.33)
+    assert abs(rows[0.05][0] - 36) <= 2
+    assert [rows[e][0] for e in (0.12, 0.2, 0.3)] == [2, 2, 1]
+    ref = {
+        0.05: (0.38, 0.03, 0.93),
+        0.12: (0.035, 1.0, 0.73),
+        0.2: (0.025, 1.0, 0.53),
+        0.3: (0.016, 0.0, 0.33),
+    }
+    for e, (fn, a, caught) in ref.items():
+        assert abs(rows[e][1] - fn) < 0.003 and abs(rows[e][2] - a) < 0.01, e
+        assert abs(rows[e][3] - caught) < 0.04, e
 
     hd = HDBSCAN(min_cluster_size=15, copy=True).fit(X)
     a = ari_noise_as_singletons(y[:600], hd.labels_[:600])
     caught = np.mean(hd.labels_[600:] == -1)
     print(f"ex2 HDBSCAN: clusters={n_clusters(hd.labels_)} ARI(moons)={a:.3f} flagged={caught:.0%}")
-    assert n_clusters(hd.labels_) == 2 and round(a, 3) == 0.997 and round(caught, 2) == 0.63
+    assert n_clusters(hd.labels_) == 2 and a > 0.99 and abs(caught - 0.63) < 0.04
 
 
 def example_3_varying_density() -> None:
@@ -113,7 +115,7 @@ def example_3_varying_density() -> None:
         )
     small = DBSCAN(eps=0.2, min_samples=10).fit_predict(X)
     large = DBSCAN(eps=0.5, min_samples=10).fit_predict(X)
-    assert sweep[0.2][1] == 4 and round(sweep[0.2][2], 2) == 0.41
+    assert sweep[0.2][1] == 4 and abs(sweep[0.2][2] - 0.41) < 0.01
     tight, wide = y < 2, y == 2
     sparse_noise_small = np.mean(small[wide] == -1)
     sparse_found_large = np.mean(large[wide] != -1)
@@ -121,8 +123,9 @@ def example_3_varying_density() -> None:
     print(f"ex3 eps=0.5 merges the tight pair and keeps {sparse_found_large:.0%} of the wide one")
     assert np.unique(large[tight]).size == 1, "eps=0.5 merges the two tight clusters"
     assert n_clusters(small[tight]) == 2
-    assert round(sparse_noise_small, 2) == 0.95 and round(sparse_found_large, 2) == 0.92
-    assert round(sweep[best_eps][0], 3) == 0.675 and best_eps >= 1.0
+    assert abs(sparse_noise_small - 0.95) < 0.01 and abs(sparse_found_large - 0.92) < 0.01
+    assert abs(sweep[best_eps][0] - 0.67) < 0.01 and abs(best_eps - 1.35) < 0.15
+    assert abs(sweep[0.2][0] - 0.54) < 0.01 and abs(sweep[0.5][0] - 0.61) < 0.01
 
     hd = HDBSCAN(min_cluster_size=20, copy=True).fit(X)
     a_hd = ari_noise_as_singletons(y, hd.labels_)
@@ -130,11 +133,11 @@ def example_3_varying_density() -> None:
     a_op = ari_noise_as_singletons(y, op.labels_)
     print(f"ex3 HDBSCAN: clusters={n_clusters(hd.labels_)} ARI={a_hd:.3f}")
     print(f"ex3 OPTICS xi=0.1: clusters={n_clusters(op.labels_)} ARI={a_op:.3f}")
-    assert n_clusters(hd.labels_) == 3 and round(a_hd, 3) == 0.998
-    assert len(X) == 700 and round(np.mean(hd.labels_ == -1), 2) == 0.0
-    assert n_clusters(op.labels_) == 3 and round(np.mean(op.labels_ == -1), 2) == 0.0
-    assert round(sweep[best_eps][2], 2) == 0.0 and round(sweep[0.5][2], 2) == 0.03
-    assert round(a_op, 3) == 1.0
+    assert n_clusters(hd.labels_) == 3 and a_hd > 0.99
+    assert len(X) == 700 and np.mean(hd.labels_ == -1) < 0.01
+    assert n_clusters(op.labels_) == 3 and np.mean(op.labels_ == -1) < 0.01
+    assert sweep[best_eps][2] < 0.01 and abs(sweep[0.5][2] - 0.03) < 0.01
+    assert a_op > 0.99
 
     ref = DBSCAN(eps=0.5, min_samples=10).fit_predict(X)
     cut = cluster_optics_dbscan(

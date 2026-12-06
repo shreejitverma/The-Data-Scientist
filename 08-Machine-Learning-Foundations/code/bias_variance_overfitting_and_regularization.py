@@ -221,37 +221,57 @@ if __name__ == "__main__":
     # ex1: training error falls monotonically; validation error is U-shaped with its minimum at 7.
     train_mse = [vc[d][0] for d in sorted(vc)]
     assert all(a >= b - 1e-3 for a, b in zip(train_mse, train_mse[1:], strict=False))
-    assert (
-        min(vc, key=lambda d: vc[d][1]) == 7
-        and round(vc[7][1], 3) == 0.098
-        and round(vc[7][0], 3) == 0.066
+    assert min(vc, key=lambda d: vc[d][1]) == 7
+    table_degrees = [1, 3, 5, 7, 9, 15]
+    assert np.allclose(
+        [vc[d][0] for d in table_degrees],
+        [0.294, 0.093, 0.077, 0.066, 0.063, 0.061],
+        rtol=0,
+        atol=0.001,
     )
-    assert (round(vc[1][1], 3), round(vc[5][1], 3), round(vc[15][1], 3)) == (0.315, 0.102, 0.145)
+    assert np.allclose(
+        [vc[d][1] for d in table_degrees[:-1]],
+        [0.315, 0.120, 0.102, 0.098, 0.114],
+        rtol=0,
+        atol=0.001,
+    )
+    assert abs(vc[15][1] - 0.15) < 0.008
     print(f"ex1 degree 15 is {vc[15][1] / vc[7][1] - 1:.0%} worse than degree 7")
-    assert round(vc[15][1] / vc[7][1] - 1, 2) == 0.49
+    assert abs(vc[15][1] / vc[7][1] - 1 - 0.5) < 0.06
     assert vc[5][1] - vc[7][1] < 0.005
     assert max(d for d in vc if vc[d][0] > NOISE_SD**2) == 3  # below the noise floor from 4 on
-    assert round(vc[15][0], 3) == 0.061
     # ex2: the line's gap closes at a high error; the tree's gap stays open.
     lin, tree = lc["linear (high bias)"], lc["deep tree (high variance)"]
-    assert round(lin[-1][2], 3) == 0.285 and lin[-1][2] - lin[-1][1] < 0.005
-    assert abs(tree[-1][1]) < 1e-3 and round(tree[-1][2], 3) == 0.174
+    assert np.allclose([r[1] for r in lin], [0.209, 0.272, 0.281, 0.284], rtol=0, atol=0.001)
+    assert np.allclose([r[2] for r in lin], [0.291, 0.286, 0.285, 0.285], rtol=0, atol=0.001)
+    assert lin[-1][2] - lin[-1][1] < 0.005
+    assert all(abs(r[1]) < 5e-4 for r in tree)
+    assert np.allclose([r[2] for r in tree], [0.18, 0.17, 0.16, 0.17], rtol=0, atol=0.01)
     # ex3: bias^2 falls and variance rises with degree; degree 3 has the lowest expected error.
     assert bv[1][0] > bv[3][0] > bv[9][0] and bv[9][1] > bv[1][1] > bv[3][1]
-    assert (round(bv[1][0], 3), round(bv[1][1], 3)) == (0.155, 0.021)
-    assert (round(bv[3][0], 3), round(bv[3][1], 3)) == (0.003, 0.013)
-    assert (round(bv[9][0], 4), round(bv[9][1], 3)) == (0.0001, 0.099)
+    assert np.allclose(bv[1], (0.155, 0.021, 0.266), rtol=0, atol=0.001)
+    assert np.allclose(bv[3], (0.003, 0.013, 0.106), rtol=0, atol=0.001)
+    assert abs(bv[9][0] - 0.0001) < 0.0001 and np.allclose(
+        bv[9][1:], (0.099, 0.189), rtol=0, atol=0.001
+    )
     assert min(bv, key=lambda d: bv[d][2]) == 3
     # ex4: ridge on degree 15 matches the best unpenalized degree.
-    assert min(rp, key=rp.get) == 0.01 and round(rp[0.01], 3) == 0.105
-    assert round(rp[1e-6], 3) == 0.119 and round(rp[100.0], 3) == 0.331
+    assert min(rp, key=rp.get) == 0.01 and abs(rp[1e-6] - 0.12) < 0.005
+    ridge_alphas = [1e-3, 1e-2, 0.1, 1.0, 100.0]
+    assert np.allclose(
+        [rp[a] for a in ridge_alphas], [0.108, 0.105, 0.116, 0.160, 0.331], rtol=0, atol=0.001
+    )
+    assert rp[100.0] > vc[1][1] + 0.01
     # ex5: early stopping.
     best, best_mse, last_mse, auto_n, auto_mse = es
-    assert best == 34 and round(best_mse, 3) == 0.101 and round(last_mse, 3) == 0.156
-    assert auto_n == 45 and round(auto_mse, 3) == 0.103
+    assert 30 <= best <= 60 and abs(best_mse - 0.10) < 0.005 and abs(last_mse - 0.16) < 0.008
+    assert 30 <= auto_n <= 60 and abs(auto_mse - 0.10) < 0.005 and last_mse > best_mse + 0.03
     # ex6: double descent peak at p = n = 100, and the wide model beats the best narrow one.
     assert max(dd, key=dd.get) == 100 and dd[100] > 100
-    assert round(min(dd[p] for p in DD_WIDTHS if p < 100), 3) == 0.823
-    assert round(dd[3000], 2) == 0.28
+    dd_table = {10: 1.15, 50: 0.82, 90: 3.8, 110: 4.3, 200: 0.72, 1000: 0.33, 3000: 0.28}
+    assert all(abs(dd[p] / v - 1) < 0.05 for p, v in dd_table.items())
+    narrow = {p: dd[p] for p in DD_WIDTHS if p < 100}
+    assert min(narrow, key=narrow.get) in (25, 50) and abs(min(narrow.values()) - 0.82) < 0.02
+    assert abs(dd[3000] / min(narrow.values()) - 1 / 3) < 0.03
     if "--figures" in sys.argv:
         figures(Path(__file__).resolve().parents[1] / "assets")

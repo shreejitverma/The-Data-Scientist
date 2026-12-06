@@ -86,8 +86,9 @@ def example_2_which_point_forecast() -> None:
     print(f"ex2 MAPE-optimal theory exp(mu - sigma^2)={theory:.2f}")
     assert abs(best["MAPE"] - theory) < 0.3
     assert best["MAPE"] < 0.6 * median
-    got = [round(v, 2) for v in (mean, median, best["RMSE"], best["MAE"], best["MAPE"], theory)]
-    assert got == [27.68, 20.08, 27.68, 20.08, 10.55, 10.59]
+    assert [round(v, 2) for v in (mean, median, theory)] == [27.68, 20.08, 10.59]
+    fits = [best["RMSE"], best["MAE"], best["MAPE"]]
+    assert np.allclose(fits, [27.68, 20.08, 10.55], rtol=0, atol=0.01), fits
 
 
 def monthly_series(seed: int = 1) -> pd.Series:

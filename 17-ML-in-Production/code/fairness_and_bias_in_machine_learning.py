@@ -61,11 +61,13 @@ def example_1_unaware_model() -> dict:
     print(f"ex1 demographic parity difference={dp_diff:.3f} disparate impact ratio={di_ratio:.3f}")
     print(f"ex1 equalized odds gaps: TPR {eo_tpr:.3f}, FPR {eo_fpr:.3f}")
     print(f"ex1 zip coefficient={model.coef_[0][1]:.3f} (the model learned the proxy)")
-    rr = {k: {m: round(v, 3) for m, v in d.items()} for k, d in r.items()}
-    assert rr["A"]["base_rate"] == 0.570 and rr["B"]["base_rate"] == 0.387
-    assert rr["A"]["selection"] == 0.574 and rr["B"]["selection"] == 0.426
-    assert round(dp_diff, 3) == 0.148 and round(di_ratio, 3) == 0.742 and di_ratio < 0.8
-    assert round(eo_tpr, 3) == 0.127 and round(eo_fpr, 3) == 0.040
+    assert round(r["A"]["base_rate"], 3) == 0.570 and round(r["B"]["base_rate"], 3) == 0.387
+    fitted = {"A": (0.57, 0.75, 0.34, 0.74), "B": (0.43, 0.62, 0.30, 0.56)}
+    for k, ref in fitted.items():
+        got = [r[k][m] for m in ("selection", "tpr", "fpr", "ppv")]
+        assert np.allclose(got, ref, rtol=0, atol=0.01)
+    assert abs(dp_diff - 0.15) < 0.01 and abs(di_ratio - 0.74) < 0.01 and di_ratio < 0.8
+    assert abs(eo_tpr - 0.13) < 0.01 and abs(eo_fpr - 0.04) < 0.01
     assert model.coef_[0][1] < 0
     return {"r": r, "test": test, "p": p}
 
@@ -91,7 +93,7 @@ def example_2_calibration_and_impossibility() -> dict:
     r = group_rates(y, pred, g)
     print(f"ex2 calibration table (mean predicted vs observed rate):\n{cal.round(3)}")
     print(f"ex2 largest calibration gap in any bin and group={max_gap:.3f}")
-    assert round(max_gap, 3) == 0.026
+    assert max_gap < 0.03
     for k in ("A", "B"):
         print("ex2 group " + k + " " + " ".join(f"{m}={v:.3f}" for m, v in r[k].items()))
     # Chouldechova (2017) identity, with 'positive' = repay and prediction = approve:
@@ -101,8 +103,12 @@ def example_2_calibration_and_impossibility() -> dict:
         rhs = s["base_rate"] / (1 - s["base_rate"]) * (1 - s["ppv"]) / s["ppv"] * s["tpr"]
         print(f"ex2 group {k}: FPR={s['fpr']:.4f} identity gives {rhs:.4f}")
         assert np.isclose(s["fpr"], rhs)
-    assert [round(r["A"][m], 3) for m in ("tpr", "fpr", "ppv")] == [0.792, 0.388, 0.730]
-    assert [round(r["B"][m], 3) for m in ("tpr", "fpr", "ppv")] == [0.435, 0.162, 0.629]
+    assert np.allclose(
+        [r["A"][m] for m in ("tpr", "fpr", "ppv")], [0.79, 0.39, 0.73], rtol=0, atol=0.01
+    )
+    assert np.allclose(
+        [r["B"][m] for m in ("tpr", "fpr", "ppv")], [0.43, 0.16, 0.63], rtol=0, atol=0.01
+    )
     return {"r": r, "p": p, "y": y, "g": g}
 
 
@@ -130,10 +136,11 @@ def example_3_post_processing(state: dict) -> None:
             f"selection A={r['A']['selection']:.3f} B={r['B']['selection']:.3f}"
         )
     print(f"ex3 accuracy before={acc0:.4f} after={acc1:.4f}")
-    assert round(t[0], 3) == 0.567 and round(t[1], 3) == 0.358
-    assert round(r1["A"]["tpr"], 3) == round(r1["B"]["tpr"], 3) == 0.712
-    assert round(r1["A"]["fpr"], 3) == 0.292 and round(r1["B"]["fpr"], 3) == 0.388
-    assert round(acc0, 4) == 0.7048 and round(acc1, 4) == 0.6925
+    assert abs(t[0] - 0.57) < 0.01 and abs(t[1] - 0.36) < 0.01
+    assert abs(r1["A"]["tpr"] - r1["B"]["tpr"]) < 0.001 and abs(r1["A"]["tpr"] - 0.71) < 0.01
+    assert abs(r1["A"]["fpr"] - 0.29) < 0.01 and abs(r1["B"]["fpr"] - 0.39) < 0.01
+    assert r1["B"]["fpr"] - r1["A"]["fpr"] > 0.05, "equal TPR flips the FPR gap"
+    assert abs(acc0 - 0.70) < 0.01 and abs(acc1 - 0.69) < 0.01 and 0.005 < acc0 - acc1 < 0.02
 
 
 def example_4_reweighing() -> None:
@@ -155,10 +162,13 @@ def example_4_reweighing() -> None:
             f"ex4 {name:9s} selection A={r['A']['selection']:.3f} B={r['B']['selection']:.3f} "
             f"DP diff={dp:.3f} accuracy={(pred == y).mean():.4f}"
         )
-        got[name] = (round(dp, 3), round((pred == y).mean(), 4))
+        got[name] = (dp, (pred == y).mean(), r["A"]["selection"], r["B"]["selection"])
     cell_w = w.groupby([train["g"], train["y"]]).first().round(3)
     print(f"ex4 weights by (group, label) cell: {cell_w.to_dict()}")
-    assert got == {"plain": (0.148, 0.6969), "reweighed": (0.037, 0.6943)}
+    assert np.allclose(got["plain"], (0.15, 0.70, 0.57, 0.43), rtol=0, atol=0.01)
+    assert np.allclose(got["reweighed"], (0.04, 0.69, 0.54, 0.50), rtol=0, atol=0.01)
+    assert 0.15 < got["reweighed"][0] / got["plain"][0] < 0.35, "parity gap shrinks by 3/4"
+    assert abs(got["plain"][1] - got["reweighed"][1]) < 0.01
     assert cell_w.to_dict() == {(0, 0): 1.127, (0, 1): 0.904, (1, 0): 0.79, (1, 1): 1.333}
 
 

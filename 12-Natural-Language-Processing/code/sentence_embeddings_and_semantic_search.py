@@ -179,16 +179,23 @@ def example_2_retrieval() -> np.ndarray:
     only_lsa = float(((r_lsa == 1) & (r_bm25 > 1)).mean())
     only_bm25 = float(((r_bm25 == 1) & (r_lsa > 1)).mean())
     print(f"ex2 top-1 only by LSA={only_lsa:.3f} only by BM25={only_bm25:.3f}")
-    assert round(only_lsa, 3) == 0.057 and round(only_bm25, 3) == 0.041
+    assert abs(only_lsa - 0.06) < 0.01 and abs(only_bm25 - 0.04) < 0.01
 
     r = {k: {m: round(v, 3) for m, v in d.items()} for k, d in res.items()}
     assert n == 863
     assert r["TF-IDF cosine"] == {"R@1": 0.783, "R@10": 0.893, "MRR": 0.826, "nDCG@10": 0.840}
     assert r["BM25"] == {"R@1": 0.761, "R@10": 0.886, "MRR": 0.807, "nDCG@10": 0.824}
-    assert r["LSA dense (256-d)"] == {"R@1": 0.778, "R@10": 0.890, "MRR": 0.819, "nDCG@10": 0.834}
-    assert r["RRF(BM25, LSA)"] == {"R@1": 0.798, "R@10": 0.898, "MRR": 0.832, "nDCG@10": 0.846}
-    assert r["hybrid, test half"]["MRR"] == 0.801
-    assert r["hybrid + rerank top 50"]["MRR"] == 0.806
+    dense = {
+        "LSA dense (256-d)": [0.78, 0.89, 0.82, 0.83],
+        "RRF(BM25, LSA)": [0.80, 0.90, 0.83, 0.85],
+    }
+    for k, ref in dense.items():
+        assert np.allclose(list(res[k].values()), ref, rtol=0, atol=0.01), (k, res[k])
+    for m in ("R@1", "MRR"):
+        assert res["RRF(BM25, LSA)"][m] > max(res["BM25"][m], res["LSA dense (256-d)"][m]) + 0.005
+    base, rr = res["hybrid, test half"], res["hybrid + rerank top 50"]
+    assert abs(base["MRR"] - 0.80) < 0.01 and abs(base["R@1"] - 0.76) < 0.01
+    assert abs(rr["MRR"] - base["MRR"]) < 0.02 and abs(rr["R@1"] - base["R@1"]) < 0.02
     return Dd
 
 
@@ -210,13 +217,8 @@ def example_3_ivf(Dd: np.ndarray) -> None:
         out[nprobe] = (float(np.mean(rec)), float(np.mean(scanned)))
         r, f = out[nprobe]
         print(f"ex3 IVF nprobe={nprobe:2d} recall@10 vs exact={r:.3f} share scanned={f:.3f}")
-    assert {k: (round(a, 3), round(b, 3)) for k, (a, b) in out.items()} == {
-        1: (0.220, 0.033),
-        2: (0.331, 0.067),
-        4: (0.480, 0.137),
-        8: (0.661, 0.275),
-        32: (1.0, 1.0),
-    }
+    ref = {1: (0.22, 0.03), 2: (0.33, 0.07), 4: (0.48, 0.14), 8: (0.66, 0.28), 32: (1.0, 1.0)}
+    assert np.allclose([out[k] for k in ref], list(ref.values()), rtol=0, atol=0.03), out
 
 
 if __name__ == "__main__":

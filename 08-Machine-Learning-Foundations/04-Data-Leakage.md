@@ -18,7 +18,7 @@ It makes offline scores look excellent and production performance disappoint, an
 - Leakage is any path by which the evaluation sees information the deployed model will not have: the label itself, the future, the test rows, or a twin of a test row.
 - Target leakage puts a consequence of the label into the features; train-test contamination lets the test rows shape preprocessing; temporal leakage trains on the future; duplicate leakage puts near-copies on both sides of the split.
 - Fitting any data-dependent step (feature selection, target encoding, imputation, scaling, resampling) outside the cross-validation loop leaks; how much depends on how much the step learns from the labels.
-- On pure noise, selecting 20 of 5,000 features before CV gives 87 percent accuracy; doing it inside CV gives the true 50 percent.
+- On pure noise, selecting 20 of 5,000 features before CV gives about 87 percent accuracy; doing it inside CV gives about the true 50 percent.
 - Detection: a score that is too good, one feature that dominates importance, a large gap between random and grouped or time-based CV, and a feature whose timestamp is after the prediction time.
 
 ## Learning objectives
@@ -132,15 +132,15 @@ All numbers below are computed in [code/data_leakage.py](code/data_leakage.py).
 100 rows, 5,000 standard-normal features, labels from a coin flip: nothing is predictable.
 
 - Wrong: select the 20 features with the highest ANOVA F-score using all 100 labels, then 5-fold cross-validate a logistic regression on those 20.
-  Accuracy: 0.870.
+  Accuracy: about 0.87.
 - Right: put `SelectKBest` inside the pipeline, so each fold selects on its own training rows.
-  Accuracy: 0.500, which is the truth.
+  Accuracy: about 0.50, which is the truth.
 
 With 5,000 candidates, some features correlate with any 100 labels by chance, and selecting on all labels guarantees the test folds share those chance correlations.
 
 ### Example 2: scaling outside CV
 
-On the breast-cancer data, standardizing all rows before 5-fold CV and standardizing inside the pipeline both give accuracy 0.9789.
+On the breast-cancer data, standardizing all rows before 5-fold CV and standardizing inside the pipeline both give accuracy about 0.98.
 Scaling learns only means and variances, which barely differ between folds of 569 rows, so the leak is negligible here.
 That is not a license: the habit of fitting outside CV is what later leaks through selection or encoding, so put every step in the pipeline.
 
@@ -163,24 +163,24 @@ A "closure ticket opened" flag is set for 90 percent of churners and 1 percent o
 
 | Features | Test ROC AUC |
 | :--- | :--- |
-| Usage, tenure, closure ticket | 0.975 |
-| Usage, tenure | 0.747 |
+| Usage, tenure, closure ticket | about 0.97 |
+| Usage, tenure | about 0.75 |
 
-The 0.975 is unreachable in production, because the ticket does not exist when the retention team needs the score.
-The honest model is the 0.747 one, and that is the number the business case must use.
+The 0.97 is unreachable in production, because the ticket does not exist when the retention team needs the score.
+The honest model is the 0.75 one, and that is the number the business case must use.
 
 ### Example 5: duplicate leakage
 
 600 customers, each appearing three times with tiny jitter, with a weak signal and noisy labels.
-A 1-nearest-neighbor classifier scores 0.983 with random 5-fold CV, because each test row's twin is in the training folds.
-Grouping the folds by customer drops it to 0.541, close to what the weak signal supports.
+A 1-nearest-neighbor classifier scores about 0.98 with random 5-fold CV, because each test row's twin is in the training folds.
+Grouping the folds by customer drops it to about 0.54, close to what the weak signal supports.
 
 ### Example 6: temporal leakage
 
 A random walk of 1,000 steps, predicted from the time index with a random forest.
 
-- Shuffled 5-fold CV: $R^2 = 0.997$, because every test day sits between training days and the forest interpolates.
-- `TimeSeriesSplit` (always train on the past, test on the next block): $R^2 = -2.163$, worse than predicting the test-block mean.
+- Shuffled 5-fold CV: $R^2$ above 0.99, because every test day sits between training days and the forest interpolates.
+- `TimeSeriesSplit` (always train on the past, test on the next block): $R^2$ below -2, worse than predicting the test-block mean.
 
 The model has learned nothing about the future; shuffled CV measured its ability to fill in gaps.
 
@@ -221,7 +221,7 @@ Unsupervised scaling usually leaks only a little.
 
 On 100 rows of pure noise with 5,000 features, what does selecting 20 features before CV do?
 ?
-It produced 87 percent CV accuracy in the worked example, versus the true 50 percent when selection happens inside each fold.
+It produced about 87 percent CV accuracy in the worked example, versus about the true 50 percent when selection happens inside each fold.
 
 How do you prevent target leakage systematically?
 ?

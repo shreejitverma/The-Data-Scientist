@@ -187,17 +187,17 @@ Two gradient-boosting models on 3,000 training days, scored on 3,000 test days:
 
 | Model | Newsvendor cost per day | RMSE |
 | :--- | :--- | :--- |
-| Squared loss (forecasts the mean) | 13.291 | 9.617 |
-| Quantile loss at 0.75 | 12.037 | 10.694 |
+| Squared loss (forecasts the mean) | about 13.3 | about 9.6 |
+| Quantile loss at 0.75 | about 12.0 | about 10.7 |
 
-- The quantile model has a worse RMSE but a 9 percent lower business cost, because RMSE is the wrong yardstick for this decision.
-- Its forecasts cover 72.6 percent of actual demand, close to the 75 percent target.
+- The quantile model has a worse RMSE but about a 9 percent lower business cost, because RMSE is the wrong yardstick for this decision.
+- Its forecasts cover about 73 percent of actual demand, close to the 75 percent target.
 - Its pinball loss times 4 equals its newsvendor cost exactly, as the theory says.
 
 ### Example 6: Huber against outliers
 
 500 points on the line $y = 2x + 5$ with unit noise, plus 25 gross outliers (40 to 80 units too high) at large $x$.
-OLS estimates a slope of 2.281; `HuberRegressor` estimates 1.996, essentially the truth.
+OLS estimates a slope of 2.281; `HuberRegressor` estimates about 2.00, essentially the truth.
 
 ### Example 7: reading residuals
 

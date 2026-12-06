@@ -191,13 +191,13 @@ With 13,259 parameters, a full-covariance mixture in 50 dimensions needs tens of
 
 750 points from three elliptical, differently oriented Gaussians, fit for $K = 1, \dots, 8$ with every covariance type:
 
-- The lowest BIC overall is `full` with $K = 3$; its BIC values for $K = 1, \dots, 4$ are 7,356, 6,487, 5,760 and 5,793.
-- Every restricted type keeps improving up to $K = 8$: they approximate each tilted ellipse with several circles or axis-aligned ellipses.
+- The lowest BIC overall is `full` with $K = 3$; its BIC values for $K = 1, \dots, 4$ are about 7,360, 6,490, 5,760 and 5,790.
+- Every restricted type has its lowest BIC at $K = 6$ or more: they approximate each tilted ellipse with several circles or axis-aligned ellipses.
 
 ![BIC against the number of components for each covariance type](assets/gmm-bic-covariance-types.png)
 
-On 20 random subsamples of 100 points, BIC picks $K = 3$ every time, while AIC picks it 65 percent of the time and overshoots in the other 35 percent (mean $K$ 3.70).
-On the full data, the three-component full GMM recovers the clusters with ARI 0.992 against 0.936 for k-means, which cuts the tilted ellipses with straight boundaries.
+On 20 random subsamples of 100 points, BIC picks $K = 3$ every time, while AIC picks it about 65 percent of the time and overshoots in the other 35 percent or so (mean $K$ about 3.7).
+On the full data, the three-component full GMM recovers the clusters with ARI about 0.99 against about 0.94 for k-means, which cuts the tilted ellipses with straight boundaries.
 
 ### Example 5: the likelihood can run to infinity
 
@@ -257,7 +257,7 @@ Equal weights, shared spherical covariance $\sigma^2 I$, and the limit $\sigma \
 Why prefer BIC over AIC for choosing the number of components?
 ?
 BIC's penalty $p \log n$ grows with sample size and is consistent for the true $K$; AIC's $2p$ tends to add components.
-In the example, BIC chose 3 in 20 of 20 subsamples and AIC in 13.
+In the example, BIC chose 3 in 20 of 20 subsamples and AIC in about 13.
 
 Why can a GMM's likelihood be unbounded?
 ?

@@ -48,12 +48,11 @@ def example_1_logistic() -> None:
     ame = m.get_margeff(at="overall").summary_frame()
     print(f"ex1 average marginal effect of one more ticket={ame.loc['tickets', 'dy/dx']:.4f}")
     assert round(df["churn"].mean(), 3) == 0.204
-    assert round(orr["tenure"], 3) == 0.939 and round(orr["tenure"] ** 12, 3) == 0.469
-    assert round(orr[key], 3) == 0.421
-    assert round(ci.loc[key, 0], 3) == 0.359 and round(ci.loc[key, 1], 3) == 0.493
-    assert round(orr["tickets"], 3) == 1.265
-    assert round(p[0], 3) == 0.278 and round(p[1], 3) == 0.140
-    assert round(ame.loc["tickets", "dy/dx"], 4) == 0.0346
+    fitted = [orr["tenure"], orr["tenure"] ** 12, orr[key], ci.loc[key, 0], ci.loc[key, 1]]
+    assert np.allclose(fitted, [0.939, 0.469, 0.421, 0.359, 0.493], rtol=0, atol=0.001)
+    assert abs(orr["tickets"] - 1.265) < 0.001
+    assert abs(p[0] - 0.278) < 0.001 and abs(p[1] - 0.140) < 0.001
+    assert abs(ame.loc["tickets", "dy/dx"] - 0.0346) < 0.0001
 
 
 def claims_data(n: int = 4_000, seed: int = 1) -> pd.DataFrame:
@@ -97,10 +96,9 @@ def example_2_poisson_offset() -> None:
         f"ex2 mean exposure young={df.loc[df.young == 1, 'exposure'].mean():.3f} "
         f"other={df.loc[df.young == 0, 'exposure'].mean():.3f}"
     )
-    assert round(rr["Intercept"], 3) == 0.731 and round(rr["young"], 3) == 1.661
-    assert round(rr["urban"], 3) == 1.420
-    assert round(np.exp(no_off.params["Intercept"]), 3) == 0.410
-    assert round(np.exp(no_off.params["young"]), 3) == 0.985
+    assert np.allclose(rr, [0.731, 1.661, 1.420], rtol=0, atol=0.001)
+    assert abs(np.exp(no_off.params["Intercept"]) - 0.410) < 0.001
+    assert abs(np.exp(no_off.params["young"]) - 0.985) < 0.001
 
 
 def example_3_overdispersion() -> None:
@@ -121,12 +119,12 @@ def example_3_overdispersion() -> None:
         f"NB={nb.bse['young']:.4f}"
     )
     print(f"ex3 AIC Poisson={pois.aic:.0f} NB={nb.aic:.0f}")
-    assert round(disp, 3) == 1.460 and round(nb.params["alpha"], 3) == 1.042
-    assert round(pois.bse["young"], 4) == 0.0453 and round(quasi.bse["young"], 4) == 0.0548
-    assert round(nb.bse["young"], 4) == 0.0574
+    assert abs(disp - 1.460) < 0.001 and abs(nb.params["alpha"] - 1.042) < 0.001
+    ses = [pois.bse["young"], quasi.bse["young"], nb.bse["young"]]
+    assert np.allclose(ses, [0.0453, 0.0548, 0.0574], rtol=0, atol=0.0001)
     assert np.isclose(quasi.bse["young"], pois.bse["young"] * np.sqrt(disp))
-    assert round(1 - pois.bse["young"] / nb.bse["young"], 2) == 0.21
-    assert round(pois.aic) == 7472 and round(nb.aic) == 7124
+    assert abs(1 - pois.bse["young"] / nb.bse["young"] - 0.21) < 0.01
+    assert abs(pois.aic - 7472) < 1 and abs(nb.aic - 7124) < 1
 
 
 def example_4_gamma_severity() -> None:
@@ -148,9 +146,9 @@ def example_4_gamma_severity() -> None:
     )
     assert np.isclose(np.exp(g.params["Intercept"]), mean_old)
     assert len(df) == 1218 and round(mean_old) == 1854
-    assert round(np.exp(g.params["young"]), 3) == 1.236
-    assert round(np.exp(ols_log.params["Intercept"])) == 1421
-    assert round(np.exp(ols_log.params["young"]), 3) == 1.258
+    assert abs(np.exp(g.params["young"]) - 1.236) < 0.001
+    assert abs(np.exp(ols_log.params["Intercept"]) - 1421) < 1
+    assert abs(np.exp(ols_log.params["young"]) - 1.258) < 0.001
 
 
 def example_5_deviance_lr_test() -> None:
@@ -165,8 +163,8 @@ def example_5_deviance_lr_test() -> None:
     p = stats.chi2.sf(lr, 1)
     print(f"ex5 deviance reduced={red.deviance:.1f} full={full.deviance:.1f} LR={lr:.2f} p={p:.1e}")
     assert np.isclose(lr, 2 * (full.llf - red.llf))
-    assert round(lr, 2) == 58.99 and round(p, 15) == 1.6e-14
-    assert round(red.deviance, 1) == 4726.4 and round(full.deviance, 1) == 4667.4
+    assert abs(lr - 58.99) < 0.01 and abs(p - 1.6e-14) < 0.1e-14
+    assert abs(red.deviance - 4726.4) < 0.1 and abs(full.deviance - 4667.4) < 0.1
 
     disp = full.pearson_chi2 / full.df_resid
     p_quasi = stats.chi2.sf(lr / disp, 1)

@@ -226,8 +226,8 @@ Porter fixes the double consonant case with extra rules; only a lemmatizer with 
 
 ### Example 6: stop-word removal destroys a sentiment signal
 
-On 2,000 short reviews where negation flips the label ("the plot was not good" is negative), a logistic regression on unigrams and bigrams scores 5-fold accuracy 1.000.
-Adding `stop_words="english"` to the same `CountVectorizer` deletes "not" and "never" and the accuracy falls to 0.544, barely above a coin flip.
+On 2,000 short reviews where negation flips the label ("the plot was not good" is negative), a logistic regression on unigrams and bigrams scores 5-fold accuracy 1.00.
+Adding `stop_words="english"` to the same `CountVectorizer` deletes "not" and "never" and the accuracy falls to about 0.54, barely above a coin flip.
 
 ## Pitfalls
 

@@ -150,10 +150,10 @@ The examples use $y = \sin(2\pi x) + \varepsilon$ with $x$ uniform on $[0, 1]$ a
 | 5 | 0.077 | 0.102 |
 | 7 | 0.066 | 0.098 |
 | 9 | 0.063 | 0.114 |
-| 15 | 0.061 | 0.145 |
+| 15 | 0.061 | about 0.15 |
 
 - Training MSE falls with every step, and from degree 4 on it is below the noise floor of 0.09: those models are fitting noise.
-- Validation MSE is minimized at degree 7 (0.098), and degree 15 is 49 percent worse.
+- Validation MSE is minimized at degree 7 (0.098), and degree 15 is about 50 percent worse.
 - Degree 1 has a small gap but a high level: high bias.
 - The bottom of the U is flat: degrees 5 to 7 are within 0.005 of each other, so prefer the simpler model when scores tie within noise.
 
@@ -163,10 +163,10 @@ The examples use $y = \sin(2\pi x) + \varepsilon$ with $x$ uniform on $[0, 1]$ a
 
 | Rows | Line: train | Line: validation | Deep tree: train | Deep tree: validation |
 | :--- | :--- | :--- | :--- | :--- |
-| 50 | 0.209 | 0.291 | 0.000 | 0.179 |
-| 200 | 0.272 | 0.286 | 0.000 | 0.170 |
-| 800 | 0.281 | 0.285 | 0.000 | 0.163 |
-| 1,600 | 0.284 | 0.285 | 0.000 | 0.174 |
+| 50 | 0.209 | 0.291 | 0.000 | 0.18 |
+| 200 | 0.272 | 0.286 | 0.000 | 0.17 |
+| 800 | 0.281 | 0.285 | 0.000 | 0.16 |
+| 1,600 | 0.284 | 0.285 | 0.000 | 0.17 |
 
 - The line's curves meet at about 0.285, far above the noise floor: more data cannot help, it needs more capacity.
 - The unpruned tree memorizes every row, so its training error is zero, and its validation error stays near 0.17 however much data it gets.
@@ -192,14 +192,14 @@ Keep degree 15 but add a ridge penalty after standardizing the polynomial featur
 
 | Ridge alpha | Validation MSE |
 | :--- | :--- |
-| 0.000001 | 0.119 |
+| 0.000001 | about 0.12 |
 | 0.001 | 0.108 |
 | 0.01 | 0.105 |
 | 0.1 | 0.116 |
 | 1 | 0.160 |
 | 100 | 0.331 |
 
-At $\alpha = 0.01$ the degree-15 model scores 0.105, close to the best unpenalized degree (0.098) and far better than unpenalized degree 15 (0.145).
+At $\alpha = 0.01$ the degree-15 model scores 0.105, close to the best unpenalized degree (0.098) and far better than unpenalized degree 15 (about 0.15).
 Regularization lets you choose a rich model family and tune one continuous knob instead of searching over discrete architectures.
 Too much penalty underfits: at $\alpha = 100$ the model is worse than a straight line.
 
@@ -207,20 +207,20 @@ Too much penalty underfits: at $\alpha = 100$ the model is worse than a straight
 
 A gradient-boosted tree ensemble (depth 3, learning rate 0.1) on 400 points, scored on 2,000 fresh validation points after each tree:
 
-- Validation MSE bottoms at 0.101 after 34 trees; after 1,000 trees it has risen to 0.156.
-- scikit-learn's built-in early stopping (`validation_fraction=0.2`, `n_iter_no_change=20`), which never sees the external validation set, stops at 45 trees with validation MSE 0.103.
+- Validation MSE bottoms at about 0.10 after 30 to 60 trees, where the curve is flat; after 1,000 trees it has risen to about 0.16.
+- scikit-learn's built-in early stopping (`validation_fraction=0.2`, `n_iter_no_change=20`), which never sees the external validation set, stops after 30 to 60 trees with validation MSE about 0.10.
 
 ### Example 6: double descent with random features
 
 A different setup to see the effect clearly: 100 training rows with 20 Gaussian inputs, a target that is linear plus a small interaction, noise standard deviation 0.5, and $p$ random ReLU features fitted by minimum-norm least squares (the pseudo-inverse).
-Median test error over 20 repetitions:
+Median test error over 20 repetitions, quoted approximately because least squares near the threshold is numerically fragile:
 
 | Features $p$ | 10 | 50 | 90 | 100 | 110 | 200 | 1,000 | 3,000 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Test MSE | 1.146 | 0.823 | 3.782 | 153.964 | 4.300 | 0.721 | 0.326 | 0.280 |
+| Test MSE | 1.15 | 0.82 | 3.8 | above 100 | 4.3 | 0.72 | 0.33 | 0.28 |
 
-- The classical U bottoms at 0.823 with 50 features, then error explodes to 154 at $p = n = 100$, the interpolation threshold.
-- Past the threshold it falls again, and at 3,000 features it reaches 0.280, a third of the best underparameterized model.
+- The classical U bottoms at about 0.82 with 25 to 50 features, then error explodes to more than 100 at $p = n = 100$, the interpolation threshold.
+- Past the threshold it falls again, and at 3,000 features it reaches about 0.28, a third of the best underparameterized model.
 
 ## Pitfalls
 

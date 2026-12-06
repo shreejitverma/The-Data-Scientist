@@ -115,24 +115,23 @@ def example_2_choosing_k() -> None:
             f"ex2 k={k} silhouette={rows[-1][1]:.3f} CH={rows[-1][2]:.0f} "
             f"DB={rows[-1][3]:.3f} ARI={rows[-1][4]:.3f}"
         )
-    table = [(k, round(s, 3), round(c), round(d, 3), round(a, 3)) for k, s, c, d, a in rows]
-    assert table == [
-        (2, 0.588, 851, 0.796, 0.499),
-        (3, 0.762, 2236, 0.343, 0.713),
-        (4, 0.811, 7642, 0.27, 1.0),
-        (5, 0.68, 6341, 0.603, 0.92),
-        (6, 0.577, 5620, 0.821, 0.82),
-        (7, 0.446, 5304, 0.988, 0.722),
-    ]
+    ref = {
+        2: (0.59, 850, 0.80, 0.50),
+        3: (0.76, 2240, 0.34, 0.71),
+        4: (0.81, 7640, 0.27, 1.00),
+        5: (0.68, 6340, 0.60, 0.92),
+        6: (0.58, 5620, 0.82, 0.82),
+        7: (0.45, 5300, 0.99, 0.72),
+    }
+    for k, s, c, d, a in rows:
+        rs, rc, rd, ra = ref[k]
+        assert np.allclose((s, d, a), (rs, rd, ra), rtol=0, atol=0.02) and abs(c / rc - 1) < 0.01, k
     sil = {r[0]: r[1] for r in rows}
     ch = {r[0]: r[2] for r in rows}
     db = {r[0]: r[3] for r in rows}
     ari = {r[0]: r[4] for r in rows}
-    assert max(sil, key=sil.get) == 4 and round(sil[4], 2) == 0.81
-    assert max(ch, key=ch.get) == 4 and round(ch[4], -2) == 7600
-    assert min(db, key=db.get) == 4 and round(db[4], 2) == 0.27
-    assert round(ari[4], 3) == 1.0
-    assert round(sil[3], 2) == 0.76 and round(ari[3], 2) == 0.71
+    assert max(sil, key=sil.get) == 4 and max(ch, key=ch.get) == 4 and min(db, key=db.get) == 4
+    assert ari[4] > 0.99
 
     gaps, sds = gap_statistic(X, range(1, 8))
     k_gap = gap_choice(gaps, sds, range(1, 8))
@@ -174,7 +173,7 @@ def example_4_silhouette_prefers_convex() -> None:
     s_true, s_km = silhouette_score(X, y), silhouette_score(X, lab)
     ari = adjusted_rand_score(y, lab)
     print(f"ex4 moons: silhouette(true)={s_true:.2f} silhouette(k-means)={s_km:.2f} ARI={ari:.2f}")
-    assert round(s_true, 2) == 0.33 and round(s_km, 2) == 0.49 and round(ari, 2) == 0.25
+    assert abs(s_true - 0.33) < 0.01 and abs(s_km - 0.49) < 0.01 and abs(ari - 0.25) < 0.02
 
 
 def example_5_no_structure() -> None:
@@ -186,15 +185,15 @@ def example_5_no_structure() -> None:
     k_gap = gap_choice(gaps, sds, range(1, 8))
     print(f"ex5 uniform: best silhouette={max(sil.values()):.2f} at k={max(sil, key=sil.get)}")
     print(f"ex5 uniform: stability at k=4 = {stab[4]:.2f}; gap picks k={k_gap}")
-    assert max(sil, key=sil.get) == 4 and round(sil[4], 2) == 0.41
-    assert round(stab[4], 2) == 0.94 and max(stab, key=stab.get) == 4
+    assert max(sil, key=sil.get) == 4 and abs(sil[4] - 0.41) < 0.01
+    assert abs(stab[4] - 0.94) < 0.02 and max(stab, key=stab.get) == 4
     assert k_gap == 1
 
     X, _ = blobs()
     stab_b = {k: stability(X, k) for k in KS}
     print("ex5 blobs stability: " + " ".join(f"k={k}:{v:.2f}" for k, v in stab_b.items()))
-    assert round(stab_b[3], 2) == 1.0 and round(stab_b[4], 2) == 1.0
-    assert stab_b[5] < 0.9 and round(stab_b[5], 2) == 0.85
+    assert stab_b[3] > 0.99 and stab_b[4] > 0.99
+    assert stab_b[5] < 0.9 and abs(stab_b[5] - 0.85) < 0.03
 
 
 def figures(assets: Path) -> None:

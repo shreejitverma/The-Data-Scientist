@@ -18,7 +18,7 @@ Production code is the same logic with its hidden state removed, its knobs named
 - A notebook hides three kinds of state: cell execution order, variables from deleted cells, and mutated DataFrames; production code removes all three by making every stage a function of its explicit inputs.
 - Move knobs (paths, dates, hyperparameters, seeds) into one versioned config, parse it into a frozen object, and let the command line override only what changes between runs.
 - Determinism is a contract: the same code, data and config must give byte-identical predictions, which you check by hashing the outputs, not by eyeballing a metric.
-- Seed noise is large: the same churn model scored test AUC from 0.727 to 0.763 across five seeds, so an unpinned "improvement" of 0.02 can be pure noise.
+- Seed noise is large: the same churn model scored test AUC from about 0.73 to about 0.76 across five seeds, so an unpinned "improvement" of 0.02 can be pure noise.
 - Use `logging` with levels for diagnostics and keep `print` for the program's actual output; ship a `pyproject.toml`, a `src/` package and an entry point so `pip install -e .` gives every teammate the same command.
 - Code review for data science checks the data contract, the leakage boundary and the evaluation, not only the Python style.
 
@@ -138,8 +138,8 @@ Prove determinism by hashing the predictions: two runs with the same config shou
 If they do not, a regression test on outputs is impossible and every metric comparison carries hidden noise.
 
 The seed matters more than people expect.
-The same 4,000-row churn problem, refit with five different seeds (data draw, split and forest all moving), scores anywhere from 0.727 to 0.763 test AUC.
-A spread of 0.036 means a single-seed comparison cannot detect a real 0.02 gain; compare models over several seeds or folds, as in [Train, Validation and Test Splits](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md).
+The same 4,000-row churn problem, refit with five different seeds (data draw, split and forest all moving), scores anywhere from about 0.73 to about 0.76 test AUC.
+A spread of more than 0.03 means a single-seed comparison cannot detect a real 0.02 gain; compare models over several seeds or folds, as in [Train, Validation and Test Splits](../08-Machine-Learning-Foundations/03-Train-Validation-Test-Splits-and-Cross-Validation.md).
 
 ### Logging, not printing
 
@@ -213,8 +213,8 @@ Only the overridden field changed, and the original object cannot be mutated by 
 
 A random forest on a synthetic 4,000-row churn table (tenure, spend, tickets) is trained twice with seed 7.
 
-- Both runs give test AUC 0.760 and the same SHA-256 prefix of the rounded prediction vector.
-- Five runs with seeds 1 to 5 give AUCs between 0.727 and 0.763, a spread of 0.036, and five different fingerprints.
+- Both runs give test AUC about 0.76 and the same SHA-256 prefix of the rounded prediction vector.
+- Five runs with seeds 1 to 5 give AUCs between about 0.73 and about 0.76, a spread of more than 0.03, and five different fingerprints.
 
 The fingerprint is a far stronger check than the metric: two different models can share an AUC, but not a hash of every prediction.
 
@@ -244,7 +244,7 @@ Pointing the same logger at a file or a JSON handler is a one-line change in `ma
   `np.random.seed` sets only NumPy's legacy global stream: it does not touch Python's `random`, torch, or any `np.random.default_rng()` generator, and any extra library call that draws from the global stream shifts every later draw.
   Pass the seed explicitly (`random_state=`, a `Generator`) to each random component.
 - **Comparing single-seed metrics.**
-  A seed spread of 0.036 AUC swamps most feature-engineering gains; compare over seeds or folds with an interval.
+  A seed spread of more than 0.03 AUC swamps most feature-engineering gains; compare over seeds or folds with an interval.
 - **Reading "latest" data.**
   A run that reads the current table cannot be reproduced tomorrow; pin a snapshot, partition or version.
 - **Config sprawl.**
@@ -270,7 +270,7 @@ How do you prove a training run is deterministic?
 ?
 Run it twice with the same code, data and config and compare a hash of the prediction vector; equal digests mean byte-identical outputs.
 
-The same model scores 0.727 to 0.763 AUC across five seeds. What does that imply for comparing two models?
+The same model scores about 0.73 to about 0.76 AUC across five seeds. What does that imply for comparing two models?
 ?
 A single-seed difference of 0.02 is within seed noise; compare over several seeds or folds and report an interval.
 

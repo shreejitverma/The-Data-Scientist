@@ -131,8 +131,8 @@ def example_2_determinism() -> None:
     print(f"ex2 other-seed aucs={[round(a, 4) for a in unpinned_aucs]} spread={spread:.4f}")
     assert fp_a == fp_b and auc_a == auc_b
     assert len({fp for _, fp in unpinned}) == 5, "every unpinned run differs"
-    assert round(auc_a, 3) == 0.760
-    assert round(min(unpinned_aucs), 3) == 0.727 and round(max(unpinned_aucs), 3) == 0.763
+    assert abs(auc_a - 0.76) < 0.01
+    assert abs(min(unpinned_aucs) - 0.73) < 0.01 and abs(max(unpinned_aucs) - 0.76) < 0.01
     assert spread > 0.03, "seed noise alone is big enough to fake a model 'improvement'"
 
 

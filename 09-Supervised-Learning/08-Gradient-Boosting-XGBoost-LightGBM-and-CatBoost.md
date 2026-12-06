@@ -19,8 +19,8 @@ This note is the practitioner's view: what the libraries do differently, which h
 - The modern libraries share histogram-based split finding; they differ in tree growth (LightGBM leaf-wise, XGBoost depth-wise by default, CatBoost symmetric trees), in categorical handling and in defaults.
 - Tune in order: fix a learning rate and let early stopping pick the rounds, then tree size and leaf minimums, then row and column subsampling, then penalties; lower the learning rate last.
 - Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.15 against 0.555 at the early-stopped best round (about 20).
-- Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss 0.561) lost to one-hot (0.522) and cross-fitted target encoding (0.526), and even to dropping the feature (0.558).
-- Monotonic constraints encode domain knowledge for free: the constrained model was monotone on every test row and slightly more accurate.
+- Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss 0.561) lost to one-hot (0.522) and cross-fitted target encoding (0.526), and did no better than dropping the feature (0.558).
+- Monotonic constraints encode domain knowledge for free: the constrained model was monotone on every test row and at least as accurate.
 
 ## Learning objectives
 
@@ -235,7 +235,7 @@ scikit-learn `HistGradientBoostingClassifier` with identical settings and only t
 | Category dropped | 0.558 | 0.786 |
 
 The category carries real signal: one-hot encoding it improves log loss by about 0.04 over dropping it.
-Native splits sort the 200 levels by gradient at each node and can carve out partitions that fit noise when each level has only about 50 rows; here their log loss was even worse than dropping the feature, although their ranking (AUC) was slightly better.
+Native splits sort the 200 levels by gradient at each node and can carve out partitions that fit noise when each level has only about 50 rows; here their log loss was about the same as dropping the feature, although their ranking (AUC) was better.
 One-hot and cross-fitted target encoding (which compresses each level into one smoothed number estimated on other folds) were the best two, within about 0.005 of each other.
 The lesson is not that native handling is bad (LightGBM's smoothed native splits did well in Example 1), but that categorical strategy is a hyperparameter to validate.
 
@@ -249,7 +249,7 @@ For 300 test rows, sweep `x3` from -2.5 to 2.5 with the other features fixed and
 | Unconstrained (300 rounds, 63-leaf trees) | 300 of 300 | 0.573 | 0.775 |
 | `monotonic_cst` increasing in `x3` | 0 of 300 | 0.570 | 0.780 |
 
-Every unconstrained curve has at least one noise-driven dip; the constraint removes them all and slightly improves test performance.
+Every unconstrained curve has at least one noise-driven dip; the constraint removes them all at no cost: test log loss is about the same and AUC slightly higher.
 For a credit or pricing model, the unconstrained version would be impossible to defend to a regulator even if its accuracy were equal.
 
 ## Pitfalls

@@ -71,8 +71,8 @@ def example_2_mle_from_scratch() -> None:
     print(f"ex2 mean cross-entropy at the MLE={ce:.4f}")
     assert iters <= 8
     assert np.allclose(w, w_sk, atol=1e-4)
-    assert np.allclose(np.round(w, 3), [-0.955, 1.46, -2.116, 0.483])
-    assert round(ce, 4) == 0.3775
+    assert np.allclose(w, [-0.955, 1.46, -2.116, 0.483], rtol=0, atol=1e-3)
+    assert abs(ce - 0.3775) < 1e-4
 
 
 def example_3_separation() -> None:
@@ -88,8 +88,8 @@ def example_3_separation() -> None:
         print(f"ex3 C={C:>9,} slope={coef:8.2f} train log loss={ll:.2e}")
     slopes = [r[1] for r in rows]
     assert all(b > a for a, b in zip(slopes, slopes[1:], strict=False))
-    assert np.allclose(np.round(slopes, 1), [3.0, 11.3, 25.6, 42.0])
-    assert round(rows[0][2], 3) == 0.062 and rows[-1][2] < 2e-6
+    assert np.allclose(slopes, [3.0, 11.3, 25.6, 42.0], rtol=0, atol=0.1)
+    assert np.allclose([r[2] for r in rows], [0.062, 0.0041, 0.0001, 0.0000017], rtol=0.05, atol=0)
 
 
 def example_4_regularization() -> None:
@@ -132,9 +132,9 @@ def example_4_regularization() -> None:
     base = log_loss(y_te, np.full(len(y_te), y.mean()))
     print(f"ex4 base-rate forecast test log loss={base:.3f}")
     assert round(base, 3) == 0.684
-    assert round(out["none"][0], 2) == 2.90 and round(out["none"][1], 3) == 0.674
-    assert round(out["l2_cv"][0], 3) == 0.607 and round(out["l2_cv"][1], 3) == 0.732
-    assert round(out["l1_cv"][0], 3) == 0.514 and round(out["l1_cv"][1], 3) == 0.839
+    assert abs(out["none"][0] - 2.90) < 0.1 and abs(out["none"][1] - 0.674) < 0.01
+    assert abs(out["l2_cv"][0] - 0.607) < 0.02 and abs(out["l2_cv"][1] - 0.732) < 0.01
+    assert abs(out["l1_cv"][0] - 0.514) < 0.015 and abs(out["l1_cv"][1] - 0.839) < 0.01
     assert out["l1_cv"][2] == 21
 
 
@@ -155,7 +155,7 @@ def example_5_softmax() -> None:
     print(f"ex5 wine: {clf.coef_.shape[0]} classes x {clf.coef_.shape[1]} features")
     print(f"ex5 test accuracy={acc:.3f} log loss={ll:.3f}; softmax shift-invariant: {same}")
     assert clf.coef_.shape == (3, 13)
-    assert acc == 1.0 and round(ll, 3) == 0.042 and same
+    assert acc == 1.0 and abs(ll - 0.042) < 0.001 and same
     assert np.allclose(proba.sum(1), 1)
 
 

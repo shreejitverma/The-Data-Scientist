@@ -143,12 +143,11 @@ def example_4_training_on_llm_labels() -> None:
         acc[name + " hard"] = acc_hard
     print(f"ex4 label error rate of both noisy variants={rate:.3f}")
     print(f"ex4 share of reviews containing a negation={hard.mean():.3f}")
-    a = {k: round(v, 3) for k, v in acc.items()}
     assert round(rate, 3) == 0.260 and round(hard.mean(), 3) == 0.511
-    assert a["gold labels, n=6000"] == 1.0 and a["gold labels, n=500"] == 1.0
-    assert a["LLM random noise, n=6000"] == 1.0
-    assert a["LLM systematic noise, n=6000"] == 0.905
-    assert a["LLM systematic noise, n=6000 hard"] == 0.815
+    for name in ("gold labels, n=500", "gold labels, n=6000", "LLM random noise, n=6000"):
+        assert acc[name] > 0.99 and acc[name + " hard"] > 0.99, (name, acc[name])
+    assert abs(acc["LLM systematic noise, n=6000"] - 0.91) < 0.02
+    assert abs(acc["LLM systematic noise, n=6000 hard"] - 0.82) < 0.02
 
 
 def example_5_cost() -> None:

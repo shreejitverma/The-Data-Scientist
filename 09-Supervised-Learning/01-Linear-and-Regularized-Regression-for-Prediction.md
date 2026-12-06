@@ -16,11 +16,11 @@ This note is about using it to predict well, not to estimate causal effects or p
 ## TL;DR
 
 - For prediction, "linear" means linear in the parameters: polynomial, spline, interaction and one-hot features all keep the model linear while fitting curves.
-- Splines are the better default basis: a degree-15 polynomial on 20 points had test RMSE 1.50 and predicted 472 just past the data, while a ridge-penalized cubic spline had 0.37.
+- Splines are the better default basis: a degree-15 polynomial on 20 points had test RMSE about 1.50 and predicted about 472 just past the data, while a ridge-penalized cubic spline had about 0.37.
 - Ridge shrinks every coefficient, lasso sets some exactly to zero, elastic net mixes both; pick the penalty by cross-validation, not by eye.
 - Standardize features inside the pipeline before any penalty: the penalty charges by coefficient size, so a feature's units decide whether it survives.
 - Lasso's selected set is unstable when features are correlated; read it as "a good predictive subset", never as "the true causes".
-- With 100 correlated features and 150 rows, test $R^2$ went from 0.18 (OLS) to 0.60 (ridge) to 0.70 (lasso), against a noise ceiling of 0.73.
+- With 100 correlated features and 150 rows, test $R^2$ went from about 0.18 (OLS) to about 0.60 (ridge) to about 0.70 (lasso), against a noise ceiling of 0.73.
 
 ## Learning objectives
 
@@ -88,7 +88,7 @@ $$
 \text{ElasticNet:}\quad \frac{1}{2n}\|y - Xw\|_2^2 + \alpha\,\rho\,\|w\|_1 + \frac{\alpha(1-\rho)}{2}\|w\|_2^2, \qquad \rho = \text{the l1 ratio}.
 $$
 
-Ridge's loss is not divided by $n$ and the lasso's is, so a good ridge $\alpha$ is typically orders of magnitude larger than a good lasso $\alpha$ on the same data (31.6 against 0.225 in Example 2).
+Ridge's loss is not divided by $n$ and the lasso's is, so a good ridge $\alpha$ is typically orders of magnitude larger than a good lasso $\alpha$ on the same data (31.6 against about 0.225 in Example 2).
 Never compare or transfer $\alpha$ values across estimators.
 `LogisticRegression` uses yet another convention, $C = 1/\alpha$ on the loss sum ([Logistic Regression](02-Logistic-Regression.md)).
 
@@ -166,15 +166,15 @@ Twenty training points come from $y = \sin(2\pi x) + \varepsilon$ with $\varepsi
 
 | Model | Test RMSE |
 | :--- | ---: |
-| Straight line | 0.557 |
-| Degree-15 polynomial, unpenalized | 1.503 |
-| Polynomial, degree chosen by 5-fold CV (picked 4) | 0.336 |
-| Cubic spline, 12 knots, ridge penalty chosen by CV | 0.370 |
+| Straight line | about 0.56 |
+| Degree-15 polynomial, unpenalized | about 1.50 |
+| Polynomial, degree chosen by 5-fold CV (picked 4) | about 0.34 |
+| Cubic spline, 12 knots, ridge penalty chosen by CV | about 0.37 |
 
 The noise floor is 0.30.
 The degree-15 polynomial interpolates noise between the sparse points and is worse than a straight line.
 Cross-validation rescues the polynomial by picking a low degree, and the penalized spline needs no degree choice at all.
-Just past the data, at $x = 1.15$ where the truth is 0.81, the degree-15 polynomial predicts 472 while the spline predicts -0.15.
+Just past the data, at $x = 1.15$ where the truth is 0.81, the degree-15 polynomial predicts about 472 while the spline predicts about -0.15.
 Both are wrong outside the data, but only one is catastrophically wrong.
 
 ### Example 2: OLS, ridge, lasso and elastic net on 100 correlated features
@@ -184,27 +184,27 @@ Each model is a `StandardScaler` plus estimator pipeline, evaluated on 5,000 tes
 
 | Model | Chosen penalty | Nonzero coefficients | Test $R^2$ |
 | :--- | :--- | ---: | ---: |
-| OLS | none | 100 | 0.179 |
-| RidgeCV | $\alpha = 31.6$ | 100 | 0.603 |
-| LassoCV | $\alpha = 0.225$ | 28 | 0.697 |
-| ElasticNetCV | picked `l1_ratio = 1.0`, $\alpha = 0.225$ | 28 | 0.697 |
-| Lasso at the 1-SE $\alpha = 0.392$ | | 17 | 0.690 |
+| OLS | none | 100 | about 0.18 |
+| RidgeCV | $\alpha = 31.6$ | 100 | about 0.60 |
+| LassoCV | $\alpha \approx 0.225$ | 28 | about 0.70 |
+| ElasticNetCV | picked `l1_ratio = 1.0`, $\alpha \approx 0.225$ | 28 | about 0.70 |
+| Lasso at the 1-SE $\alpha \approx 0.392$ | | 17 | about 0.69 |
 
 Reasoning through the table:
 
 - OLS has 100 parameters for 150 rows and fits noise; its test $R^2$ is a quarter of the ceiling.
 - Ridge cuts the variance and more than triples $R^2$, but it must still spend weight on 90 useless features.
-- The lasso drops 72 features, keeps 9 of the 10 true ones and gets within 0.03 of the ceiling.
+- The lasso drops 72 features, keeps 9 of the 10 true ones and gets within about 0.03 of the ceiling.
 - `ElasticNetCV` was offered L1 ratios from 0.2 to 1.0 and picked pure lasso: with only moderate correlation, there is no grouping to exploit.
-- The one-standard-error rule keeps 17 features instead of 28 and gives up only 0.007 of $R^2$.
+- The one-standard-error rule keeps 17 features instead of 28 and gives up less than 0.02 of $R^2$.
 
 ### Example 3: units decide what the lasso keeps
 
 Three features, $y = 2x_1 + x_2 + \varepsilon$, 500 rows.
 Record $x_1$ in thousands (divide it by 1000) and fit `Lasso(alpha=0.1)`:
 
-- Without scaling, the coefficients are $(0, 0.88, 0)$ and in-sample $R^2$ is 0.16: the strongest feature is gone, because it would need a coefficient near 2000.
-- With `StandardScaler` in the pipeline, they are $(1.83, 0.92, 0)$ and $R^2$ is 0.81.
+- Without scaling, the coefficients are about $(0, 0.88, 0)$ and in-sample $R^2$ is about 0.16: the strongest feature is gone, because it would need a coefficient near 2000.
+- With `StandardScaler` in the pipeline, they are about $(1.83, 0.92, 0)$ and $R^2$ is about 0.81.
 
 Same data, same $\alpha$, different units, opposite conclusions.
 
@@ -213,8 +213,8 @@ Same data, same $\alpha$, different units, opposite conclusions.
 Two features share a common factor with correlation 0.995, a third is noise, and $y = x_1 + x_2 + \varepsilon$ on 100 rows.
 Over 200 bootstrap resamples with $\alpha = 0.3$ on standardized features:
 
-- The lasso keeps exactly one of the twins and zeros the other in 34 percent of resamples.
-- The lasso coefficient on $x_1$ has a bootstrap standard deviation of 0.65, about the size of the coefficient itself.
+- The lasso keeps exactly one of the twins and zeros the other in about 34 percent of resamples.
+- The lasso coefficient on $x_1$ has a bootstrap standard deviation of about 0.65, about the size of the coefficient itself.
 - Elastic net with `l1_ratio = 0.2` and the same $\alpha$ keeps both twins in 100 percent of resamples.
 
 Predictions are almost identical in every resample; only the story about "which feature matters" changes.
@@ -247,7 +247,7 @@ It is linear in the parameters: the spline basis functions are fixed transformat
 Why prefer splines over high-degree polynomials?
 ?
 B-spline basis functions are local and well conditioned, so the fit bends only near the data that demand it.
-Polynomials are global and explode outside the training range: a degree-15 fit predicted 472 where the truth was 0.81.
+Polynomials are global and explode outside the training range: a degree-15 fit predicted about 472 where the truth was 0.81.
 
 What does the lasso do that ridge cannot?
 ?

@@ -142,12 +142,13 @@ if __name__ == "__main__":
     non_nested, nested, gap = example_5_nested_cv()
     random_r2, spatial_r2 = example_6_spatial_cv()
 
-    assert round(hv["holdout_mean"], 3) == 0.976 and round(hv["holdout_sd"], 3) == 0.013
-    assert (round(hv["holdout_min"], 3), round(hv["holdout_max"], 3)) == (0.921, 1.0)
-    assert round(hv["cv_mean"], 3) == 0.975 and round(hv["cv_sd"], 4) == 0.0025
-    assert hv["holdout_sd"] > 5 * hv["cv_sd"]
+    assert abs(hv["holdout_mean"] - 0.98) < 0.01 and abs(hv["holdout_sd"] - 0.013) < 0.002
+    assert abs(hv["holdout_min"] - 0.92) < 0.01 and hv["holdout_max"] > 0.99
+    assert abs(hv["cv_mean"] - 0.98) < 0.01 and abs(hv["cv_sd"] - 0.0025) < 0.0005
+    assert abs(hv["holdout_sd"] / hv["cv_sd"] - 5) < 1
     assert plain == [4, 4, 1, 4, 2, 3, 5, 3, 1, 3] and strat == [3] * 10
-    assert (round(leaky, 3), round(honest, 3)) == (0.883, 0.454)
+    assert abs(leaky - 0.88) < 0.02 and abs(honest - 0.45) < 0.02
     assert folds == [(0, 6, 8, 10), (0, 9, 11, 13), (0, 12, 14, 16), (0, 15, 17, 19)]
-    assert (round(non_nested, 3), round(nested, 3), round(gap, 3)) == (0.525, 0.475, 0.043)
-    assert (round(random_r2, 3), round(spatial_r2, 3)) == (0.856, 0.146)
+    assert abs(non_nested - 0.53) < 0.02 and abs(nested - 0.47) < 0.02
+    assert non_nested - nested > 0.02 and abs(gap - 0.04) < 0.015
+    assert np.allclose([random_r2, spatial_r2], [0.856, 0.146], rtol=0, atol=0.001)

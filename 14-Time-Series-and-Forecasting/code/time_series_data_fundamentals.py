@@ -102,7 +102,7 @@ def example_3_acf_pacf() -> None:
     assert abs(p[1] - 0.7) < 0.05 and abs(p[2]) < band and abs(p[3]) < band
     assert round(band, 3) == 0.062
     assert np.round(r[1:4], 3).tolist() == [0.687, 0.495, 0.339]
-    assert np.round(p[1:4], 3).tolist() == [0.687, 0.042, -0.03]
+    assert np.allclose(p[1:4], [0.687, 0.042, -0.030], rtol=0, atol=0.001), p[1:4]
 
     s = seasonal_series()
     rs = acf(s.to_numpy(), nlags=14)
@@ -149,8 +149,8 @@ def example_4_stationarity_tests() -> dict[str, tuple[float, float]]:
     assert k < 0.05  # KPSS level-stationarity is rejected by the trend
     a, k = out["trend + AR(1) noise, tested with ct"]
     assert a < 0.01 and k > 0.05  # with a trend term both tests agree: trend-stationary
-    table = {name: (round(v[0], 3), round(v[1], 3)) for name, v in out.items()}
-    assert list(table.values()) == [(0.0, 0.051), (0.383, 0.01), (0.953, 0.01), (0.0, 0.1)]
+    ref = [(0.0, 0.051), (0.383, 0.01), (0.953, 0.01), (0.0, 0.1)]
+    assert np.allclose(list(out.values()), ref, rtol=0, atol=0.001), out
     rw_diff = np.diff(series["random walk"][0])
     a, k = adf_kpss(rw_diff, "c")
     print(f"ex4 differenced random walk               ADF p={a:.3f}  KPSS p={k:.3f}")
@@ -175,7 +175,7 @@ def example_5_power() -> None:
     print(f"ex5 half-life of phi=0.97: {half_life:.1f} days")
     assert round(half_life) == 23
     print(f"ex5 phi=0.97, T=365: ADF rejects the unit root in {rate:.0%} of {reps} paths")
-    assert 0.2 < rate < 0.6 and round(rate, 2) == 0.42
+    assert 0.2 < rate < 0.6 and abs(rate - 0.42) < 0.01
 
 
 def figure(out: Path) -> None:

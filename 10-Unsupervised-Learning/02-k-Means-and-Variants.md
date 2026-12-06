@@ -150,11 +150,11 @@ The same numpy implementation run on 500 points matches scikit-learn's `KMeans` 
 
 | Seeding | Runs within 1 percent of the best inertia | Median inertia / best | Worst |
 | :--- | :--- | :--- | :--- |
-| Random rows | 0 percent | 3.59 | 16.09 |
-| k-means++ | 30 percent | 1.05 | 1.63 |
+| Random rows | about 0 percent | about 3.6 | about 16 |
+| k-means++ | about 30 percent | about 1.05 | about 1.6 |
 
 Random seeding almost always leaves two centroids in one blob and none in another, and Lloyd cannot move a centroid across empty space.
-k-means++ is far better but still finds the best partition in only 30 percent of single runs, which is why `n_init` restarts are part of the algorithm.
+k-means++ is far better but still finds the best partition in only about 30 percent of single runs, which is why `n_init` restarts are part of the algorithm.
 
 ### Example 3: scaling and noise features
 
@@ -162,9 +162,9 @@ k-means++ is far better but still finds the best partition in only 30 percent of
 
 | Features | ARI vs true segments |
 | :--- | :--- |
-| Raw age, visits, income | 0.00 |
-| Standardized, all three | 0.44 |
-| Standardized, age and visits only | 0.97 |
+| Raw age, visits, income | about 0.00 |
+| Standardized, all three | about 0.44 |
+| Standardized, age and visits only | about 0.97 |
 
 Raw, income's variance (in dollars squared) is hundreds of thousands of times larger than the others, so k-means splits on income and finds nothing.
 Standardizing helps, but income still gets one third of the vote and blurs the segments.
@@ -172,10 +172,10 @@ Dropping it recovers them almost perfectly: in clustering, feature choice is the
 
 ### Example 4: the elbow and mini-batch
 
-On the four-blob data from the overview note, inertia for $k = 1, \dots, 8$ is 44,493, 18,363, 5,241, 1,127, 1,020, 921, 814, 725.
+On the four-blob data from the overview note, inertia for $k = 1, \dots, 8$ is about 44,500, 18,400, 5,240, 1,130, 1,020, 920, 810 and 730.
 The drop from 3 to 4 clusters is large and from 4 to 5 tiny, so the elbow is clear at 4; on real data it rarely is.
 
-On 200,000 points in 10 dimensions with 8 clusters, mini-batch k-means (batches of 2,048) ends within 0.005 percent of full k-means inertia with an identical partition (ARI 1.000).
+On 200,000 points in 10 dimensions with 8 clusters, mini-batch k-means (batches of 2,048) ends within 0.01 percent of full k-means inertia with an identical partition (ARI 1.000).
 Each mini-batch step costs $O(bkd)$ for batch size $b$ instead of $O(nkd)$, which is what makes it the tool for data that does not fit comfortably in memory.
 
 ### Example 5: one outlier versus k-medoids
@@ -191,10 +191,10 @@ Squared distance makes one far point as costly as hundreds of near ones; absolut
 
 | Data | k-means ARI | Full-covariance GMM ARI |
 | :--- | :--- | :--- |
-| Two moons | 0.25 | 0.50 |
-| Concentric circles | 0.00 | 0.00 |
-| Anisotropic blobs | 0.58 | 1.00 |
-| Unequal size and spread | 0.26 | 0.94 |
+| Two moons | about 0.25 | about 0.50 |
+| Concentric circles | about 0.00 | about 0.00 |
+| Anisotropic blobs | about 0.58 | about 1.00 |
+| Unequal size and spread | about 0.26 | about 0.94 |
 
 ![k-means on moons, circles, anisotropic and unequal blobs](assets/k-means-failure-modes.png)
 

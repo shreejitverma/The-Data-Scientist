@@ -19,8 +19,8 @@ This note covers why de-identification fails, the mathematical alternative (diff
 - k-anonymity generalizes quasi-identifiers until every record shares them with at least $k-1$ others, but it fails against homogeneity (everyone in a class has the same diagnosis), background knowledge and linkage with other releases.
 - Differential privacy bounds how much any one person's data can change the output: the Laplace mechanism adds noise with scale $\Delta f / \varepsilon$, so a count at $\varepsilon = 0.1$ is off by 10 on average, and at $\varepsilon = 1$ by 1.
 - Privacy loss adds up across queries (sequential composition), so $\varepsilon$ is a budget: ten counts under a total $\varepsilon = 1$ each get $\varepsilon = 0.1$ and ten times the noise.
-- Federated learning moves the model to the data: federated averaging over five clients matched centralized training (AUC 0.9305 versus 0.9309) while the smallest client alone reached 0.8528; it is not private by itself without secure aggregation and differential privacy.
-- Synthetic data is a utility and privacy trade-off, not a free pass: a Gaussian copula kept the model-relevant structure (train-on-synthetic AUC 0.756, equal to training on real) where independent marginals destroyed it, and neither comes with a formal guarantee unless generated with differential privacy.
+- Federated learning moves the model to the data: federated averaging over five clients matched centralized training (both AUC about 0.93) while the smallest client alone reached about 0.85; it is not private by itself without secure aggregation and differential privacy.
+- Synthetic data is a utility and privacy trade-off, not a free pass: a Gaussian copula kept the model-relevant structure (train-on-synthetic AUC about 0.76, matching training on real) where independent marginals destroyed it, and neither comes with a formal guarantee unless generated with differential privacy.
 
 ## Learning objectives
 
@@ -201,11 +201,11 @@ Five clients with 60, 300, 500, 800 and 1,000 rows and shifted feature distribut
 
 | Training | Test AUC |
 | :--- | ---: |
-| Federated averaging | 0.9305 |
-| Centralized (all rows pooled) | 0.9309 |
-| Smallest client alone | 0.8528 |
+| Federated averaging | about 0.93 |
+| Centralized (all rows pooled) | about 0.93 |
+| Smallest client alone | about 0.85 |
 
-Federation recovers almost all the value of pooling; going it alone costs the small client 8 points of AUC.
+Federation recovers almost all the value of pooling; going it alone costs the small client about 8 points of AUC.
 
 ### Example 5: synthetic data utility and risk
 
@@ -213,9 +213,9 @@ A 6,000-row credit table (age, income, debt, default) is split in half; two gene
 
 | Training data | TSTR AUC on real test | Spearman(income, debt) | Median distance to closest real record |
 | :--- | ---: | ---: | ---: |
-| Real (TRTR) | 0.756 | 0.391 | 0 |
-| Independent marginals | 0.293 | 0.024 | 0.119 |
-| Gaussian copula | 0.756 | 0.391 | 0.099 |
+| Real (TRTR) | about 0.76 | 0.391 | 0 |
+| Independent marginals | about 0.29 | 0.024 | 0.119 |
+| Gaussian copula | about 0.76 | about 0.39 | about 0.10 |
 
 Marginals look right column by column but break every relationship: the model trained on them learned noise, and its AUC below 0.5 only means the noise pointed the wrong way.
 The copula keeps the rank correlations and the full predictive value while producing new rows; it is still not formally private, because it releases the empirical marginals and correlation matrix exactly.

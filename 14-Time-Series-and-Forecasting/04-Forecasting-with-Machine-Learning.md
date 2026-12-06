@@ -135,10 +135,10 @@ Every model is LightGBM with 200 trees, trained on the scale-normalized target.
 
 One-step-ahead models with lags 1 to 14, rolling means and calendar features:
 
-- Shuffled 5-fold cross-validation: MAE 21.00.
-- Train on everything before the last 90 days, test on those 90 days: MAE 23.50.
+- Shuffled 5-fold cross-validation: MAE about 21.0.
+- Train on everything before the last 90 days, test on those 90 days: MAE about 23.5.
 
-The forward estimate is 12 percent worse, and it is the one that reflects deployment.
+The forward estimate is about 12 percent worse, and it is the one that reflects deployment.
 Part of the gap is genuine (the last 90 days lie further along the trend); part is that shuffled folds let the model interpolate between neighbors it has seen.
 Either way, only the forward number is an honest forecast error.
 
@@ -148,14 +148,14 @@ Forecast the last 14 days of all 40 stores from a single origin.
 
 | Strategy | MAE overall | MAE at $h = 1$ | MAE at $h = 14$ |
 | :--- | ---: | ---: | ---: |
-| Recursive (one $h = 1$ model, fed back) | 28.11 | 15.44 | 23.32 |
-| Direct (14 models) | 25.77 | 15.44 | 20.20 |
-| One model with lags of at least 14 | 26.00 | 22.09 | 20.20 |
-| Seasonal naive (same weekday two weeks earlier) | 46.32 | 44.74 | 32.03 |
+| Recursive (one $h = 1$ model, fed back) | 28.1 | 15.4 | 23.3 |
+| Direct (14 models) | 25.8 | 15.4 | 20.2 |
+| One model with lags of at least 14 | 26.0 | 22.1 | 20.2 |
+| Seasonal naive (same weekday two weeks earlier) | 46.3 | 44.7 | 32.0 |
 
 - At $h = 1$ recursive and direct are the same model, so they tie; at $h = 14$ direct and the lag-14 model are the same model, so they tie.
-- In between, the recursive model compounds its own errors and ends 15 percent worse than direct at $h = 14$.
-- The single lag-14 model is close to direct overall but gives up 43 percent of accuracy at $h = 1$ by ignoring fresh lags.
+- In between, the recursive model compounds its own errors and ends about 15 percent worse than direct at $h = 14$.
+- The single lag-14 model is close to direct overall but gives up about 43 percent of accuracy at $h = 1$ by ignoring fresh lags.
 - All three beat seasonal naive by a wide margin.
 
 This is one origin and one dataset; rerun the comparison in a rolling-origin backtest on your own data before choosing.
@@ -166,8 +166,8 @@ Train with 120 or 365 days of history before a cutoff and test on the 90 days af
 
 | History | Global MAE | Local MAE (40 separate models) |
 | :--- | ---: | ---: |
-| 120 days | 31.50 | 40.91 |
-| 365 days | 30.40 | 33.82 |
+| 120 days | 31.5 | 40.9 |
+| 365 days | 30.4 | 33.8 |
 
 With 120 days a local model sees 120 rows; the global model sees 40 times as many and learns the shared weekly and promotion effects once.
 The gap narrows as each series gets more history, but the global model still wins.
@@ -176,9 +176,9 @@ The gap narrows as each series gets more history, but the global model still win
 
 A single series rises by 0.5 a day for 400 days with a weekly cycle; after dropping the first 20 days for lags, train on 320 days and test on the last 60.
 
-- The training maximum is 276.1; the tree on the raw level never forecasts above 268.3, while the test mean is 284.3.
-  MAE 18.04.
-- The same tree predicting the change relative to the value 14 days earlier: MAE 2.12.
+- The training maximum is 276.1; the tree on the raw level never forecasts above about 268, while the test mean is 284.3.
+  MAE about 18.0.
+- The same tree predicting the change relative to the value 14 days earlier: MAE about 2.1.
 - Ridge regression on the same lags: MAE 1.78; with a clean linear trend, a linear model is hard to beat.
 
 ## Pitfalls

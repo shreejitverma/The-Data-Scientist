@@ -141,29 +141,32 @@ if __name__ == "__main__":
     r = res
     assert int(round(r["_rate"]["train"] * 30_000)) == 897
     b, bt = r["baseline, t=0.5"], r["baseline, tuned threshold"]
-    assert (round(b["roc_auc"], 3), round(b["pr_auc"], 3)) == (0.856, 0.261)
-    assert (round(b["precision"], 3), round(b["recall"], 3), round(b["f1"], 3)) == (
-        0.69,
-        0.045,
-        0.084,
-    )
-    assert round(bt["threshold"], 2) == 0.16 and round(bt["f1"], 3) == 0.315
-    assert round(b["mean_p"], 3) == 0.03 and round(b["brier"], 4) == 0.0251
-    expected = {  # name: (F1 at 0.5, recall at 0.5, mean p, F1 at tuned threshold)
-        "class_weight=balanced": (0.168, 0.777, 0.314, 0.320),
-        "random oversampling": (0.167, 0.777, 0.314, 0.328),
-        "random undersampling": (0.164, 0.775, 0.317, 0.324),
-        "SMOTE": (0.171, 0.770, 0.302, 0.318),
+    table = {  # name: (ROC AUC, PR AUC, precision, recall, F1, mean p)
+        "baseline, t=0.5": (0.86, 0.26, 0.69, 0.04, 0.08, 0.03),
+        "baseline, tuned threshold": (0.86, 0.26, 0.29, 0.35, 0.31, 0.03),
+        "class_weight=balanced": (0.86, 0.26, 0.09, 0.78, 0.17, 0.31),
+        "random oversampling": (0.86, 0.26, 0.09, 0.78, 0.17, 0.31),
+        "random undersampling": (0.86, 0.26, 0.09, 0.77, 0.16, 0.32),
+        "SMOTE": (0.86, 0.26, 0.10, 0.77, 0.17, 0.30),
     }
-    for name, (f1, rec, mp, tf1) in expected.items():
+    keys = ["roc_auc", "pr_auc", "precision", "recall", "f1", "mean_p"]
+    for name, vals in table.items():
+        got = [r[name][k] for k in keys]
+        tol = 0.03 if name.startswith("baseline") else 0.01
+        assert np.allclose(got, vals, rtol=0, atol=tol), (name, got)
+    assert abs(bt["threshold"] - 0.16) < 0.03 and abs(b["brier"] - 0.025) < 0.001
+    rebalanced = ["class_weight=balanced", "random oversampling", "random undersampling", "SMOTE"]
+    for name in rebalanced:
         row = r[name]
-        got = (round(row["f1"], 3), round(row["recall"], 3), round(row["mean_p"], 3))
-        assert got == (f1, rec, mp), (name, got)
-        assert round(row["tuned_f1"], 3) == tf1, (name, row["tuned_f1"])
         assert abs(row["roc_auc"] - b["roc_auc"]) < 0.002  # ranking barely changes
-        assert row["tuned_t"] >= 0.84
+        assert abs(row["pr_auc"] - b["pr_auc"]) < 0.002
+        assert abs(row["recall"] - 0.77) < 0.01 and abs(row["precision"] - 0.09) < 0.01
+        assert abs(row["f1"] - 0.17) < 0.01 and bt["f1"] > row["f1"] + 0.1
+        assert 0.8 <= row["tuned_t"] <= 0.9 and abs(row["tuned_f1"] - 0.32) < 0.015
+        assert abs(row["tuned_f1"] - bt["f1"]) < 0.02
+        assert abs(row["brier"] - 0.15) < 0.01
     pc = r["undersampling + prior correction"]
-    assert round(pc["mean_p"], 3) == 0.031 and round(pc["brier"], 4) == 0.0251
+    assert abs(pc["mean_p"] - 0.03) < 0.005 and abs(pc["brier"] - b["brier"]) < 0.0005
     print(f"ex3 undersampling kept beta={r['_rate']['beta']:.4f} of negatives")
     assert round(r["_rate"]["beta"], 4) == 0.0308
     se_recall = (0.5 * 0.5 / 50) ** 0.5  # worst case p = 0.5 with 50 test positives

@@ -117,8 +117,9 @@ def example_2_behavioral_tests() -> dict:
         assert inv == 0.0
         assert p_safe < 0.10 and p_risky > 0.50
     print(f"ex2 test default rate={test['default'].mean():.3f}")
-    assert [round(v, 3) for v in out["unconstrained"]] == [0.694, 0.384, 0.111]
-    assert [round(v, 3) for v in out["monotone"]] == [0.748, 0.0, 0.0]
+    assert np.allclose(out["unconstrained"], [0.69, 0.38, 0.11], rtol=0, atol=0.02)
+    assert abs(out["monotone"][0] - 0.75) < 0.02 and out["monotone"][1:] == (0.0, 0.0)
+    assert out["monotone"][0] - out["unconstrained"][0] > 0.03
     return {"out": out, "test": test, "mono": mono}
 
 
@@ -148,11 +149,13 @@ def example_3_metric_regression_test(state: dict) -> None:
         broken_auc[col] = roc_auc_score(test["default"], mono.predict_proba(broken)[:, 1])
         passes = broken_auc[col] >= baseline_auc - tolerance
         print(f"ex3 {col} frozen at its mean: auc={broken_auc[col]:.4f} passes={passes}")
-    assert baseline_auc == 0.748 and round(se, 3) == 0.014 and round(tolerance, 3) == 0.028
-    assert round(broken_auc["utilization"], 3) == 0.709
-    assert broken_auc["utilization"] < baseline_auc - tolerance, "the gate catches a key feature"
-    assert round(broken_auc["account_age_m"], 3) == 0.731
-    assert broken_auc["account_age_m"] >= baseline_auc - tolerance, "a minor break slips through"
+    gate = baseline_auc - tolerance
+    assert abs(baseline_auc - 0.75) < 0.01 and abs(se - 0.014) < 0.001
+    assert abs(tolerance - 0.028) < 0.002 and abs(gate - 0.72) < 0.01
+    assert abs(broken_auc["utilization"] - 0.71) < 0.01
+    assert broken_auc["utilization"] < gate - 0.005, "the gate catches a key feature"
+    assert abs(broken_auc["account_age_m"] - 0.73) < 0.01
+    assert broken_auc["account_age_m"] > gate + 0.005, "a minor break slips through"
 
 
 # ---------------------------------------------------------------- ML test score

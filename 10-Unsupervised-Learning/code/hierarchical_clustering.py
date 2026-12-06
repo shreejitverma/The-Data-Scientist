@@ -67,21 +67,24 @@ def example_2_linkage_comparison() -> None:
             f"ex2 {name}: "
             + " ".join(f"{m} ARI={res[name, m][0]:.2f} c={res[name, m][1]:.2f}" for m in LINKAGES)
         )
-    r = {key: round(v[0], 2) for key, v in res.items()}
-    c = {key: round(v[1], 2) for key, v in res.items()}
-    assert (r["blobs", "single"], r["blobs", "complete"]) == (0.57, 0.92)
-    assert (r["blobs", "average"], r["blobs", "ward"]) == (0.91, 0.91)
+    ari_ref = {
+        "blobs": (0.57, 0.92, 0.91, 0.91),
+        "moons": (1.00, 0.30, 0.43, 0.24),
+        "bridged blobs": (0.00, 0.97, 0.97, 0.95),
+    }
+    coph_ref = {
+        "blobs": (0.91, 0.92, 0.93, 0.93),
+        "moons": (0.47, 0.71, 0.71, 0.71),
+        "bridged blobs": (0.45, 0.91, 0.94, 0.92),
+    }
+    for name in ari_ref:
+        r = [res[name, m][0] for m in LINKAGES]
+        c = [res[name, m][1] for m in LINKAGES]
+        assert np.allclose(r, ari_ref[name], rtol=0, atol=0.01), name
+        assert np.allclose(c, coph_ref[name], rtol=0, atol=0.01), name
     assert res["blobs", "single"][2] == [1, 100, 199]
-    assert r["moons", "single"] == 1.0 and r["moons", "ward"] == 0.24
-    assert (r["moons", "complete"], r["moons", "average"]) == (0.30, 0.43)
-    assert r["bridged blobs", "single"] == 0.0 and res["bridged blobs", "single"][2] == [1, 314]
-    assert r["bridged blobs", "average"] == 0.97 and r["bridged blobs", "ward"] == 0.95
-    assert [c["blobs", m] for m in LINKAGES] == [0.91, 0.92, 0.93, 0.93]
-    assert [c["moons", m] for m in LINKAGES] == [0.47, 0.71, 0.71, 0.71]
-    assert [c["bridged blobs", m] for m in LINKAGES] == [0.45, 0.91, 0.94, 0.92]
-    assert r["bridged blobs", "complete"] == 0.97
-    assert c["blobs", "average"] == 0.93 and max(LINKAGES, key=lambda m: c["blobs", m]) == "average"
-    assert c["moons", "single"] == 0.47 and c["bridged blobs", "average"] == 0.94
+    assert res["bridged blobs", "single"][2] == [1, 314]
+    assert res["moons", "single"][1] < min(res["moons", m][1] for m in LINKAGES[1:]) - 0.1
 
     X, _ = datasets()["blobs"]
     sk = AgglomerativeClustering(3, linkage="ward").fit_predict(X)
@@ -97,7 +100,7 @@ def example_3_cutting() -> None:
     k_first, k_second = (len(X) - (i + 1) for i in order[:2])
     top = h[-4:].round(1).tolist()
     print(f"ex3 last four Ward heights {top}; largest jump k={k_first}, next k={k_second}")
-    assert top == [10.8, 12.0, 36.3, 114.5]
+    assert np.allclose(h[-4:], [10.8, 12.0, 36.3, 114.5], rtol=0, atol=0.1)
     assert (k_first, k_second) == (2, 3)
     threshold = (h[-3] + h[-2]) / 2
     lab3 = fcluster(Z, threshold, "distance")
@@ -106,8 +109,8 @@ def example_3_cutting() -> None:
     ari3 = adjusted_rand_score(y, lab3)
     print(f"ex3 cut at {threshold:.1f}: {len(np.unique(lab3))} clusters, ARI={ari3:.2f}")
     print(f"ex3 the k=2 cut merges true blobs {pair}")
-    assert len(np.unique(lab3)) == 3 and round(adjusted_rand_score(y, lab3), 2) == 0.91
-    assert round(threshold, 1) == 24.2
+    assert len(np.unique(lab3)) == 3 and abs(ari3 - 0.91) < 0.02
+    assert abs(threshold - 24.2) < 0.1
     assert len(pair) == 2
 
 

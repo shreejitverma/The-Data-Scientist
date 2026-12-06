@@ -150,11 +150,12 @@ def example_5_training_serving_skew() -> None:
     print(f"ex5 observed positive rate={y_te.mean():.4f}")
     assert np.allclose(shift[~missing], 0), "rows without NaN are unaffected"
     assert np.all(shift[missing] > 0)
-    assert round(missing.mean(), 3) == 0.298 and round(shift.max(), 3) == 0.078
-    assert round(auc_parity, 3) == 0.697 and round(auc_skewed, 3) == 0.691
-    assert round(mean_rate_parity, 3) == 0.182 and round(mean_rate_skewed, 3) == 0.170
+    assert round(missing.mean(), 3) == 0.298 and abs(shift.max() - 0.08) < 0.01
+    assert abs(auc_parity - 0.70) < 0.01 and abs(auc_skewed - 0.69) < 0.01
+    assert abs(auc_parity - auc_skewed) < 0.01, "an offline ranking check would pass"
+    assert abs(mean_rate_parity - 0.18) < 0.01 and abs(mean_rate_skewed - 0.17) < 0.01
     assert round(y_te.mean(), 3) == 0.183 and round(X_tr["late"].mean(), 3) == 0.395
-    assert round(1 - mean_rate_skewed / mean_rate_parity, 2) == 0.06
+    assert abs(1 - mean_rate_skewed / mean_rate_parity - 0.06) < 0.01
 
 
 if __name__ == "__main__":

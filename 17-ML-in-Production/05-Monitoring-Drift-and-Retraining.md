@@ -16,10 +16,10 @@ Monitoring tells you when the two have drifted apart; a retraining policy decide
 ## TL;DR
 
 - Three kinds of shift: **covariate shift** changes $P(x)$ with $P(y \mid x)$ fixed, **label shift** changes $P(y)$ with $P(x \mid y)$ fixed, and **concept drift** changes $P(y \mid x)$; only concept drift guarantees the model is wrong, and input monitors cannot see it.
-- In one simulation, covariate shift raised a feature's PSI to 0.225 while AUC stayed 0.820; concept drift left PSI at 0.001 while AUC collapsed from 0.822 to 0.505.
+- In one simulation, covariate shift raised a feature's PSI to 0.225 while AUC stayed about 0.82; concept drift left PSI at 0.001 while AUC collapsed from about 0.82 to about 0.50.
 - PSI and KS thresholds must match the window size: a fixed PSI rule of 0.1 cannot see a 0.15 standard-deviation shift (PSI 0.0295 at $n = 5000$) that a threshold calibrated to the window (0.0042) catches easily.
 - Performance monitoring is the only direct check, and it waits for labels: with a 30-day label delay, an accuracy monitor raised its alarm 32 days after an abrupt change instead of 2.
-- Retrain on a schedule when drift is steady, on a trigger when it is episodic, and compare policies by simulation: under gradual drift, monthly retraining kept accuracy at 0.775 against 0.668 for a frozen model; a trigger got 0.762 with 3 retrains instead of 10.
+- Retrain on a schedule when drift is steady, on a trigger when it is episodic, and compare policies by simulation: under gradual drift, monthly retraining kept accuracy at about 0.77 against about 0.67 for a frozen model; a trigger got about 0.76 with 3 retrains instead of 10.
 
 ## Learning objectives
 
@@ -150,20 +150,20 @@ All numbers below are computed in [code/monitoring_drift_and_retraining.py](code
 
 ### Example 1: what each monitor sees for each kind of shift
 
-A logistic regression is trained on 20,000 reference rows where $x \sim N(0, I)$ and $y \sim \text{Bernoulli}(\sigma(1.5 x_1 - 1.8))$, a 21.7 percent base rate; reference AUC 0.822.
+A logistic regression is trained on 20,000 reference rows where $x \sim N(0, I)$ and $y \sim \text{Bernoulli}(\sigma(1.5 x_1 - 1.8))$, a 21.7 percent base rate; reference AUC about 0.82.
 Four windows of 5,000 rows each:
 
 | Window | PSI($x_1$) | KS($x_1$) | AUC | Mean predicted p | Actual rate |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| No shift | 0.002 | 0.013 | 0.822 | 0.214 | 0.217 |
-| Covariate shift ($x_1$ mean $+0.5$) | 0.225 | 0.192 | 0.820 | 0.320 | 0.319 |
-| Label shift (prior to 0.35) | 0.030 | 0.076 | 0.821 | 0.254 | 0.350 |
-| Concept drift ($x_2$ now drives $y$) | 0.001 | 0.017 | 0.505 | 0.212 | 0.212 |
+| No shift | 0.002 | 0.013 | about 0.82 | about 0.21 | 0.217 |
+| Covariate shift ($x_1$ mean $+0.5$) | 0.225 | 0.192 | about 0.82 | about 0.32 | 0.319 |
+| Label shift (prior to 0.35) | 0.030 | 0.076 | about 0.82 | about 0.25 | 0.350 |
+| Concept drift ($x_2$ now drives $y$) | 0.001 | 0.017 | about 0.50 | about 0.21 | 0.212 |
 
 - **Covariate shift** sets off every input alarm (KS $p < 10^{-100}$), yet the model is still right: AUC unchanged, and the predicted rate tracks the real one because $P(y \mid x)$ did not change.
-- **Label shift** barely moves the inputs, keeps AUC, but breaks calibration: the model predicts 25.4 percent positives against a real 35.0 percent.
+- **Label shift** barely moves the inputs, keeps AUC, but breaks calibration: the model predicts about 25 percent positives against a real 35.0 percent.
   The prior correction above would fix it without retraining.
-- **Concept drift** is invisible to input monitors (KS $p > 0.05$) and destroys the model: AUC 0.505 is a coin flip.
+- **Concept drift** is invisible to input monitors (KS $p > 0.05$) and destroys the model: AUC about 0.50 is a coin flip.
 
 ### Example 2: PSI thresholds depend on the window size
 
@@ -186,15 +186,15 @@ Each model trains on the latest 30 days of rows whose labels have arrived.
 
 | Label delay | Policy | Mean daily accuracy | Retrains |
 | ---: | :--- | ---: | ---: |
-| 0 days | Never | 0.6675 | 0 |
-| 0 days | Every 30 days | 0.7747 | 10 |
-| 0 days | Triggered | 0.7624 | 3 |
-| 30 days | Never | 0.6572 | 0 |
-| 30 days | Every 30 days | 0.7638 | 9 |
-| 30 days | Triggered | 0.7497 | 3 |
+| 0 days | Never | about 0.67 | 0 |
+| 0 days | Every 30 days | about 0.77 | 10 |
+| 0 days | Triggered | about 0.76 | 3 |
+| 30 days | Never | about 0.66 | 0 |
+| 30 days | Every 30 days | about 0.76 | 9 |
+| 30 days | Triggered | about 0.75 | 3 |
 
-Under steady drift a schedule wins on accuracy; the trigger gives up about 1.2 points for 70 percent fewer retrains, which is the right trade when each retrain needs a human review.
-Label delay costs every policy, because each model trains on older data.
+Under steady drift a schedule wins on accuracy; the trigger gives up about a point for 70 percent fewer retrains, which is the right trade when each retrain needs a human review.
+Label delay costs every policy about a point, because each model trains on older data.
 
 ### Example 4: label delay sets detection delay
 

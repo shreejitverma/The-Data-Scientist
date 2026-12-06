@@ -76,11 +76,11 @@ def example_1_basis_expansions() -> None:
         f"ex1 cv degree={best_degree} rmse={rmse_poly_cv:.3f} spline+ridge rmse={rmse_spline:.3f}"
     )
     print(f"ex1 x=1.15 truth={truth_out:.2f} poly15={p15_out:.1f} spline={spline_out:.2f}")
-    assert round(rmse_linear, 2) == 0.56 and round(rmse_poly15, 2) == 1.50
-    assert best_degree == 4 and round(rmse_poly_cv, 2) == 0.34
-    assert round(rmse_spline, 2) == 0.37
-    assert round(truth_out, 2) == 0.81 and round(p15_out) == 472
-    assert round(spline_out, 2) == -0.15
+    assert abs(rmse_linear - 0.557) < 0.01 and abs(rmse_poly15 - 1.503) < 0.01
+    assert best_degree == 4 and abs(rmse_poly_cv - 0.336) < 0.01
+    assert abs(rmse_spline - 0.370) < 0.01
+    assert round(truth_out, 2) == 0.81 and abs(p15_out - 472) < 1
+    assert abs(spline_out + 0.15) < 0.01
 
 
 def sparse_problem(seed: int = 0, n: int = 150, p: int = 100):
@@ -139,13 +139,14 @@ def example_2_cv_paths() -> None:
     print(f"ex2 1-SE alpha={alpha_1se:.3f} nonzero={nz_1se} r2={r2_1se:.3f}")
     print(f"ex2 ridge alpha={models['ridge'][-1].alpha_:.1f}")
     assert round(noise_r2, 2) == 0.73
-    assert round(r2["ols"], 2) == 0.18
-    assert round(r2["ridge"], 2) == 0.60
-    assert round(r2["lasso"], 2) == 0.70 and round(r2["enet"], 2) == 0.70
-    assert round(lasso.alpha_, 3) == 0.225 and nz_lasso == 28 and true_found == 9
+    assert abs(r2["ols"] - 0.179) < 0.01
+    assert abs(r2["ridge"] - 0.603) < 0.01
+    assert abs(r2["lasso"] - 0.697) < 0.01 and abs(r2["enet"] - 0.697) < 0.01
+    assert abs(lasso.alpha_ - 0.225) < 0.001 and nz_lasso == 28 and true_found == 9
     assert enet.l1_ratio_ == 1.0 and nz_enet == 28
-    assert round(alpha_1se, 3) == 0.392 and nz_1se == 17 and round(r2_1se, 2) == 0.69
-    assert round(models["ridge"][-1].alpha_, 1) == 31.6
+    assert abs(alpha_1se - 0.392) < 0.001 and nz_1se == 17 and abs(r2_1se - 0.690) < 0.01
+    assert abs(noise_r2 - r2["lasso"] - 0.03) < 0.01 and r2["lasso"] - r2_1se < 0.02
+    assert abs(models["ridge"][-1].alpha_ - 31.6) < 0.1
 
 
 def example_3_standardization() -> None:
@@ -162,9 +163,9 @@ def example_3_standardization() -> None:
     r2_scaled = scaled.score(X_units, y)
     print(f"ex3 unscaled coef={np.round(raw.coef_, 2)} r2={r2_raw:.2f}")
     print(f"ex3 scaled   coef={np.round(scaled[-1].coef_, 2)} r2={r2_scaled:.2f}")
-    assert raw.coef_[0] == 0 and round(raw.coef_[1], 2) == 0.88
-    assert round(r2_raw, 2) == 0.16 and round(r2_scaled, 2) == 0.81
-    assert round(scaled[-1].coef_[0], 2) == 1.83
+    assert raw.coef_[0] == 0 and np.allclose(raw.coef_, [0, 0.88, 0], rtol=0, atol=0.01)
+    assert abs(r2_raw - 0.16) < 0.01 and abs(r2_scaled - 0.81) < 0.01
+    assert np.allclose(scaled[-1].coef_, [1.83, 0.92, 0], rtol=0, atol=0.01)
 
 
 def example_4_lasso_instability(n_boot: int = 200) -> None:
@@ -193,10 +194,10 @@ def example_4_lasso_instability(n_boot: int = 200) -> None:
     sd_c1 = float(np.std(lasso_c1))
     print(f"ex4 corr(x1,x2)={corr:.3f} lasso keeps exactly one in {frac_one:.0%} of bootstraps")
     print(f"ex4 elastic net keeps both in {frac_enet:.0%}; lasso coef on x1 sd={sd_c1:.2f}")
-    assert round(corr, 3) == 0.995
-    assert round(frac_one, 2) == 0.34
+    assert abs(corr - 0.995) < 0.001
+    assert abs(frac_one - 0.34) < 0.03
     assert frac_enet == 1.0
-    assert round(sd_c1, 2) == 0.65
+    assert abs(sd_c1 - 0.65) < 0.02
 
 
 def figure(out: Path) -> None:

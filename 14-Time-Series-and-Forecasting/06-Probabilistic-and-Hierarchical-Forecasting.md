@@ -128,14 +128,14 @@ The data have noise that grows with $x$ and heavy Student-$t$ tails; 4,000 train
 
 | Method | Coverage | Coverage, $x < 2$ | Coverage, $x > 8$ | Mean width |
 | :--- | ---: | ---: | ---: | ---: |
-| Gaussian, $\hat y \pm 1.645\,\hat\sigma$ | 0.918 | 0.997 | 0.813 | 14.45 |
-| Split conformal | 0.899 | 0.995 | 0.777 | 13.02 |
-| Quantile GBM (5th and 95th) | 0.866 | 0.862 | 0.865 | 11.16 |
-| CQR | 0.902 | 0.934 | 0.884 | 12.41 |
+| Gaussian, $\hat y \pm 1.645\,\hat\sigma$ | 0.92 | 1.00 | 0.81 | 14.5 |
+| Split conformal | 0.90 | 0.99 | 0.78 | 13.0 |
+| Quantile GBM (5th and 95th) | 0.87 | 0.86 | 0.86 | 11.2 |
+| CQR | 0.90 | 0.93 | 0.88 | 12.4 |
 
-- Split conformal hits 90 percent overall, as guaranteed, but with a constant width it covers 99.5 percent of the quiet region and only 77.7 percent of the noisy one.
-- The quantile model adapts its width but under-covers everywhere (86.6 percent): quantile models fit on training data are overconfident.
-- CQR keeps the 90 percent guarantee and brings the two regions to 93.4 and 88.4 percent, with intervals narrower than split conformal.
+- Split conformal hits 90 percent overall, as guaranteed, but with a constant width it covers about 99 percent of the quiet region and only about 78 percent of the noisy one.
+- The quantile model adapts its width but under-covers everywhere (about 87 percent): quantile models fit on training data are overconfident.
+- CQR keeps the 90 percent guarantee and brings the two regions to about 93 and 88 percent, with intervals narrower than split conformal.
 
 ![Split conformal has constant width; CQR widens where the noise is larger](assets/conformal-vs-cqr-intervals.png)
 

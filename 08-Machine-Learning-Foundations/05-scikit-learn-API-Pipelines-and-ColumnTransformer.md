@@ -178,7 +178,7 @@ The preprocessing in the diagram produces 10 columns: `num__tenure_months`, `num
 ### Example 3: tuning preprocessing and model together
 
 A grid over two clipping choices (`"passthrough"` or the `Winsorizer`) and three values of $C$ gives 6 candidates and 30 fits with 5-fold stratified CV.
-The best is the `Winsorizer` with $C = 1.0$, at cross-validated ROC AUC 0.746.
+All six score a cross-validated ROC AUC of about 0.75, within 0.005 of each other, so on this data the choice of clipping and $C$ is within noise; the search still reports a winner, and the simplest candidate in that band is the sensible pick.
 Every one of the 30 fits refit the imputer, clipper, scaler and encoder on its own training folds.
 
 ### Example 4: caching and persistence

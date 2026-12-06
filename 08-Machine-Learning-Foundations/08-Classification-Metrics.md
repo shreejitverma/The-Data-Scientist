@@ -172,13 +172,13 @@ $\text{AUC} = 10/12 \approx 0.833$, matching `roc_auc_score`.
 ### Example 3: the cost-optimal threshold
 
 A logistic regression is fit on 20,000 cases with about 5 percent positives, drawn from a true logistic model so the fitted probabilities are calibrated.
-On a held-out half it scores ROC AUC 0.85, PR AUC 0.32 and log loss 0.162.
+On a held-out half it scores ROC AUC about 0.85, PR AUC about 0.32 and log loss about 0.16.
 A missed positive costs 10 and a false alarm costs 1.
 
 - Theory says flag when $p > 1/11 \approx 0.091$.
 - Sweeping thresholds from 0.01 to 0.99 on the test set, the cheapest is 0.10, right next to the theory value.
-- Expected cost at the default 0.5 is 9,899; at 0.09 it is 6,518; at the best threshold it is 6,371.
-- Moving the threshold from 0.5 to the cost-optimal value cuts the cost by 36 percent with the same model.
+- Expected cost at the default 0.5 is about 9,900; at 0.09 it is about 6,500; at the best threshold it is about 6,400.
+- Moving the threshold from 0.5 to the cost-optimal value cuts the cost by about 36 percent with the same model.
 
 The model did not change; the decision rule did.
 

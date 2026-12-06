@@ -123,7 +123,7 @@ The wine dataset has 13 chemical measurements; proline has a standard deviation 
 
 - Without scaling, PC1 explains 99.81 percent of the variance and is almost exactly the proline axis (loading above 0.999): PCA has rediscovered the column with the biggest units.
 - After standardizing, PC1 explains 36.2 percent, the first two 55.4 percent and the first five 80.2 percent: the structure is spread across many correlated chemicals.
-- A logistic regression on 2 components scores 0.697 cross-validated accuracy from raw features and 0.955 from standardized ones.
+- A logistic regression on 2 components scores about 0.70 cross-validated accuracy from raw features and about 0.96 from standardized ones.
 
 ### Example 2: choosing k on handwritten digits
 
@@ -138,9 +138,9 @@ For preprocessing, cross-validate the pipeline (standardize, PCA, logistic regre
 
 | Components | 5 | 10 | 20 | 30 | 40 | 64 (no PCA) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| CV accuracy | 0.771 | 0.840 | 0.899 | 0.907 | 0.914 | 0.920 |
+| CV accuracy | about 0.77 | about 0.84 | about 0.90 | about 0.91 | about 0.91 | about 0.92 |
 
-Accuracy rises steadily and PCA never beats the full feature set here; 20 to 30 components keep almost all of it at a third to a half of the width.
+Accuracy climbs quickly and then flattens, and no number of components beats the full feature set here; 20 to 30 components keep almost all of it at a third to a half of the width.
 Minka's automatic MLE choice returns 61 of 64 dimensions on this data, which is no help: automatic rules answer a different question than the downstream one.
 
 ### Example 3: whitening and noise
@@ -152,8 +152,8 @@ Keeping 40 components and whitening would scale the 40th up by $\sqrt{\lambda_1/
 
 On the digits with 10 components:
 
-- Randomized PCA's explained-variance ratios differ from the exact solver's by at most $1.1 \times 10^{-7}$.
-- `IncrementalPCA` in batches of 200 rows differs by at most $8.2 \times 10^{-4}$, and its axes have absolute cosine at least 0.99 with the exact ones.
+- Randomized PCA's explained-variance ratios differ from the exact solver's by less than $10^{-6}$.
+- `IncrementalPCA` in batches of 200 rows differs by at most $8.2 \times 10^{-4}$, and the smallest absolute cosine between its axes and the exact ones is about 0.99.
 
 Approximate solvers are accurate enough for every practical purpose; use them when the exact SVD is too slow or the data does not fit in memory.
 
@@ -164,15 +164,15 @@ Two features: $x_1$ is noise with standard deviation 5, and $x_2$ is the class l
 ![PCA keeps the high-variance noise direction](assets/pca-discards-signal.png)
 
 - PC1 is essentially $x_1$ and carries 95 percent of the variance.
-- A classifier on PC1 alone scores 0.554 accuracy, barely above a coin flip.
-- Linear discriminant analysis, which uses the labels, finds $x_2$ and scores 0.982 with a single component.
+- A classifier on PC1 alone scores about 0.55 accuracy, barely above a coin flip.
+- Linear discriminant analysis, which uses the labels, finds $x_2$ and scores about 0.98 with a single component.
 
 Variance is not relevance.
 
 ### Example 6: kernel PCA unrolls circles
 
-Two concentric circles cannot be separated by any linear projection: logistic regression on linear PC1 scores 0.476.
-With an RBF kernel, the first kernel principal component separates them perfectly for $\gamma = 2$ and $\gamma = 5$ (accuracy 1.0), but not for $\gamma = 1$ (0.492) or $\gamma = 15$ (0.732).
+Two concentric circles cannot be separated by any linear projection: logistic regression on linear PC1 scores about 0.48.
+With an RBF kernel, the first kernel principal component separates them for $\gamma = 2$ and $\gamma = 5$ (accuracy above 0.99), but not for $\gamma = 1$ (about 0.49) or $\gamma = 15$ (about 0.73).
 The kernel width is a hyperparameter that must be tuned, which is the main practical cost of kernel PCA.
 
 ## Pitfalls

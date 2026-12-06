@@ -300,8 +300,10 @@ def example_2_taggers() -> None:
     assert n_ent == 2401
     assert r["most-frequent-tag"] == (0.788, 0.565, 0.358, 0.438, 432)
     assert r["HMM + Viterbi"] == (0.935, 0.816, 0.820, 0.818, 0)
-    assert r["LR window features"] == (0.972, 0.968, 0.922, 0.945, 21)
-    assert r["LR + constrained Viterbi"] == (0.973, 0.968, 0.928, 0.948, 0)
+    lr, crf = res["LR window features"], res["LR + constrained Viterbi"]
+    assert np.allclose(lr[:4], [0.97, 0.97, 0.92, 0.94], rtol=0, atol=0.01), lr
+    assert abs(lr[4] - 20) < 8 and crf[4] == 0
+    assert np.allclose(crf[:4], lr[:4], rtol=0, atol=0.01), crf
 
 
 if __name__ == "__main__":

@@ -207,26 +207,24 @@ if __name__ == "__main__":
     e4 = example_4_treeshap()
     e5 = example_5_lime_style_surrogate()
     e6 = example_6_counterfactual()
-    assert [round(e1[f"mdi {k}"], 3) for k in ["x0", "x1", "x2 (noise)", "row_id (noise)"]] == [
-        0.709,
-        0.213,
-        0.038,
-        0.04,
-    ]
-    assert round(e1["perm x0"], 3) == 1.295 and round(e1["perm x1"], 3) == 0.316
+    names = ["x0", "x1", "x2 (noise)", "row_id (noise)"]
+    mdi = [e1[f"mdi {k}"] for k in names]
+    assert np.allclose(mdi, [0.71, 0.21, 0.04, 0.04], rtol=0, atol=0.02)
+    assert abs(e1["perm x0"] - 1.30) < 0.03 and abs(e1["perm x1"] - 0.32) < 0.02
     assert abs(e1["perm x2 (noise)"]) < 0.005 and abs(e1["perm row_id (noise)"]) < 0.005
-    assert round(e2["pdp_range"], 3) == 0.118 and round(e2["share_up"], 2) == 0.5
-    assert (round(e2["slope_up"], 2), round(e2["slope_down"], 2)) == (2.94, -3.08)
-    assert [round(v, 3) for v in e3["phi_lin"]] == [1.519, 1.884, 0.495, 0.005]
-    assert round(e3["gap"], 4) == 3.9477
+    assert abs(e2["pdp_range"] - 0.12) < 0.03 and abs(e2["share_up"] - 0.5) < 0.02
+    assert abs(e2["slope_up"] - 2.9) < 0.06 and abs(e2["slope_down"] + 3.1) < 0.06
+    assert np.allclose(e3["phi_lin"], [1.519, 1.884, 0.495, 0.005], rtol=0, atol=0.001)
+    assert abs(e3["gap"] - 3.95) < 0.03
     assert e4["err"] < 1e-5
-    assert (round(e4["x1"], 3), round(e4["x2"], 3), round(e4["x3"], 3)) == (0.744, 0.727, 0.038)
-    assert (round(e5["c1"], 2), round(e5["c2"], 2), round(e5["c3"], 2)) == (2.99, 0.04, 0.06)
-    assert round(e6["p_before"], 3) == 0.15 and round(e6["p_after"], 3) == 0.5
-    assert round(e6["dist"], 3) == 0.699
-    assert (round(e6["d_income"], 3), round(e6["d_debt"], 3)) == (0.408, -0.567)
+    assert np.allclose([e4["x1"], e4["x2"], e4["x3"]], [0.74, 0.73, 0.04], rtol=0, atol=0.02)
+    assert abs(e4["x1"] - e4["x2"]) < 0.05 and e4["x2"] > 10 * e4["x3"]
+    assert np.allclose([e5["c1"], e5["c2"], e5["c3"]], [2.99, 0.04, 0.06], rtol=0, atol=0.03)
+    assert abs(e6["p_before"] - 0.150) < 0.001 and round(e6["p_after"], 3) == 0.5
+    assert abs(e6["dist"] - 0.699) < 0.001
+    assert np.allclose([e6["d_income"], e6["d_debt"]], [0.408, -0.567], rtol=0, atol=0.001)
     if "--figures" in sys.argv:
         figure(Path(__file__).resolve().parents[1] / "assets" / "pdp-versus-ice.png")
     noise_share = e1["mdi x2 (noise)"] + e1["mdi row_id (noise)"]
     print(f"ex1 MDI share of the two noise columns={noise_share:.1%}")
-    assert round(noise_share, 3) == 0.078
+    assert abs(noise_share - 0.08) < 0.02

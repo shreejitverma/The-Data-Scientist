@@ -126,7 +126,7 @@ The same merge order but different heights is typical: linkages disagree most ab
 
 ### Example 2: linkage versus cluster shape
 
-Each dataset is cut at its true number of clusters; ARI is against the truth and $c$ is the cophenetic correlation.
+Each dataset is cut at its true number of clusters; ARI is against the truth and $c$ is the cophenetic correlation, both quoted to about two decimals.
 
 | Data | Single | Complete | Average | Ward |
 | :--- | :--- | :--- | :--- | :--- |
@@ -139,7 +139,7 @@ Each dataset is cut at its true number of clusters; ARI is against the truth and
 - On blobs, single linkage peels off one outlying point and merges two real blobs (cluster sizes 1, 100, 199).
 - On moons, only single linkage follows the curved shapes, because each moon is a connected chain of short hops.
 - On bridged blobs, the same property is fatal: the chain of 15 points links both blobs, and single linkage returns one cluster of 314 points plus a lone outlier.
-- Cophenetic correlation is highest for average linkage on the blobs (0.93) and lowest for single linkage on moons (0.47), where single linkage nevertheless gives the right answer: a faithful tree and a useful partition are different goals.
+- Cophenetic correlation is about 0.93 for average and Ward linkage on the blobs, but only about 0.47 for single linkage on moons, where single linkage nevertheless gives the right answer: a faithful tree and a useful partition are different goals.
 
 scikit-learn's `AgglomerativeClustering(linkage="ward")` gives exactly the same partition as scipy's tree cut (ARI 1.0).
 
@@ -148,7 +148,7 @@ scikit-learn's `AgglomerativeClustering(linkage="ward")` gives exactly the same 
 On the three-blob data with Ward linkage, the last four merge heights are 10.8, 12.0, 36.3 and 114.5.
 
 - The largest jump (36.3 to 114.5) suggests $k = 2$: two of the three blobs are close and merge first.
-- The next jump (12.0 to 36.3) suggests $k = 3$; cutting at height 24.2 gives three clusters with ARI 0.91 against the truth.
+- The next jump (12.0 to 36.3) suggests $k = 3$; cutting at height 24.2 gives three clusters with ARI about 0.91 against the truth.
 
 ![Ward dendrogram with a three-cluster cut](assets/ward-dendrogram-cut.png)
 

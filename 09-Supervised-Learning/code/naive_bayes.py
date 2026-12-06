@@ -72,9 +72,10 @@ def example_2_double_counting(n: int = 4000) -> None:
     for m, acc, auc, ll in rows:
         print(f"ex2 copies={m:2d} NB accuracy={acc:.3f} auc={auc:.3f} log loss={ll:.3f}")
     print(f"ex2 logistic regression on 10 copies: log loss={ll_lr:.3f}")
-    assert {round(r[1], 2) for r in rows} == {0.78} and {round(r[2], 3) for r in rows} == {0.863}
-    assert [round(r[3], 3) for r in rows] == [0.464, 0.666, 1.873]
-    assert round(ll_lr, 3) == 0.463
+    acc, auc, ll = np.array([r[1:] for r in rows]).T
+    assert np.allclose(acc, 0.775, rtol=0, atol=0.01) and np.allclose(auc, 0.863, rtol=0, atol=0.01)
+    assert np.allclose(ll, [0.464, 0.666, 1.873], rtol=0, atol=0.001) and 3.8 < ll[2] / ll[0] < 4.2
+    assert abs(ll_lr - 0.463) < 0.001
 
 
 def corpus(n: int, seed: int, priors=(0.7, 0.15, 0.1, 0.05), V: int = 2000):
@@ -108,8 +109,10 @@ def example_3_text_variants() -> None:
         pred = m.fit(X_tr, y_tr).predict(X_te)
         res[name] = (accuracy_score(y_te, pred), f1_score(y_te, pred, average="macro"))
         print(f"ex3 {name:11s} accuracy={res[name][0]:.3f} macro-F1={res[name][1]:.3f}")
-    assert [round(res[k][1], 3) for k in models] == [0.656, 0.774, 0.553, 0.764]
-    assert [round(res[k][0], 3) for k in models] == [0.843, 0.878, 0.816, 0.876]
+    acc, f1 = np.array([res[k] for k in models]).T
+    assert np.allclose(f1, [0.656, 0.774, 0.553, 0.764], rtol=0, atol=0.01)
+    assert np.allclose(acc, [0.843, 0.878, 0.816, 0.876], rtol=0, atol=0.01)
+    assert abs(res["complement"][1] - res["multinomial"][1] - 0.12) < 0.02
 
 
 def gaussian_data(n: int, seed: int, rho: float, p: int = 20):
@@ -132,12 +135,21 @@ def example_4_learning_curves(reps: int = 20) -> None:
                 acc[0] += accuracy_score(y_te, GaussianNB().fit(X, y).predict(X_te))
                 lr = LogisticRegression(C=np.inf, max_iter=5000).fit(X, y)
                 acc[1] += accuracy_score(y_te, lr.predict(X_te))
-            table[(rho, n)] = np.round(acc / reps, 3)
+            table[(rho, n)] = acc / reps
             print(f"ex4 rho={rho} n={n:5d} NB={table[(rho, n)][0]:.3f} LR={table[(rho, n)][1]:.3f}")
-    assert list(table[(0.0, 50)]) == [0.782, 0.747]
-    assert list(table[(0.0, 5000)]) == [0.868, 0.868]
-    assert list(table[(0.5, 50)]) == [0.644, 0.648]
-    assert list(table[(0.5, 5000)]) == [0.647, 0.772]
+    ref = {
+        (0.0, 50): [0.782, 0.747],
+        (0.0, 200): [0.848, 0.841],
+        (0.0, 1000): [0.865, 0.863],
+        (0.0, 5000): [0.868, 0.868],
+        (0.5, 50): [0.644, 0.648],
+        (0.5, 200): [0.645, 0.744],
+        (0.5, 1000): [0.646, 0.767],
+        (0.5, 5000): [0.647, 0.772],
+    }
+    assert all(np.allclose(table[k], v, rtol=0, atol=0.01) for k, v in ref.items())
+    assert table[(0.0, 50)][0] > table[(0.0, 50)][1] + 0.02
+    assert abs(table[(0.0, 5000)][0] - table[(0.0, 5000)][1]) < 0.005
 
 
 if __name__ == "__main__":

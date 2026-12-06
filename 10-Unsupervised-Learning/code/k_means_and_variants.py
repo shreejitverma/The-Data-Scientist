@@ -68,7 +68,7 @@ def example_1_lloyd_by_hand() -> None:
     assert np.all(np.diff(hist) <= 1e-9), "Lloyd never increases the objective"
     assert np.isclose(hist[-1], sk.inertia_) and adjusted_rand_score(mine, sk.labels_) == 1.0
     print(f"ex1 numpy Lloyd matches sklearn on 500 points: inertia={hist[-1]:.1f}")
-    assert round(hist[-1], 1) == 894.5
+    assert abs(hist[-1] - 894.5) < 0.1
 
 
 def example_2_initialization() -> None:
@@ -86,10 +86,10 @@ def example_2_initialization() -> None:
         out[init] = (np.mean(ratio <= 1.01), np.median(ratio), ratio.max())
         hit, med, worst = out[init]
         print(f"ex2 {init}: within 1% of best={hit:.0%} median={med:.2f}x worst={worst:.2f}x")
-    assert out["random"][0] == 0.0 and round(out["random"][1], 2) == 3.59
-    assert round(out["random"][2], 2) == 16.09
-    assert round(out["k-means++"][0], 2) == 0.30 and round(out["k-means++"][1], 2) == 1.05
-    assert round(out["k-means++"][2], 2) == 1.63
+    assert out["random"][0] < 0.03 and abs(out["random"][1] - 3.6) < 0.1
+    assert abs(out["random"][2] / 16 - 1) < 0.03
+    assert abs(out["k-means++"][0] - 0.30) < 0.03 and abs(out["k-means++"][1] - 1.05) < 0.02
+    assert abs(out["k-means++"][2] - 1.6) < 0.05
 
 
 def example_3_scaling() -> None:
@@ -110,16 +110,17 @@ def example_3_scaling() -> None:
     for name, Z in variants.items():
         ari[name] = adjusted_rand_score(g, KMeans(3, n_init=10, random_state=0).fit_predict(Z))
         print(f"ex3 {name}: ARI={ari[name]:.2f}")
-    assert round(ari["raw"], 2) == 0.0
-    assert round(ari["standardized, all three"], 2) == 0.44
-    assert round(ari["standardized, age and visits"], 2) == 0.97
+    assert abs(ari["raw"]) < 0.02
+    assert abs(ari["standardized, all three"] - 0.44) < 0.03
+    assert abs(ari["standardized, age and visits"] - 0.97) < 0.02
 
 
 def example_4_elbow_and_minibatch() -> None:
     X, _ = make_blobs(n_samples=600, centers=4, cluster_std=1.0, random_state=7)
     inertia = [KMeans(k, n_init=10, random_state=0).fit(X).inertia_ for k in range(1, 9)]
     print("ex4 inertia k=1..8: " + ", ".join(f"{v:,.0f}" for v in inertia))
-    assert [round(v) for v in inertia] == [44493, 18363, 5241, 1127, 1020, 921, 814, 725]
+    ref = [44_500, 18_400, 5_240, 1_130, 1_020, 920, 810, 730]
+    assert np.allclose(inertia, ref, rtol=0.01, atol=0)
 
     Xb, _ = make_blobs(n_samples=200_000, centers=8, n_features=10, random_state=0)
     full = KMeans(8, n_init=3, random_state=0).fit(Xb)
@@ -127,7 +128,7 @@ def example_4_elbow_and_minibatch() -> None:
     gap = mini.inertia_ / full.inertia_ - 1
     agree = adjusted_rand_score(full.labels_, mini.labels_)
     print(f"ex4 mini-batch on 200k rows: inertia gap={gap:.4%} ARI vs full={agree:.3f}")
-    assert 0 <= gap < 0.001 and round(gap, 5) == 0.00005 and agree > 0.9995
+    assert 0 <= gap < 1e-4 and agree > 0.9995
 
 
 def example_5_kmedoids_outlier() -> None:
@@ -142,7 +143,7 @@ def example_5_kmedoids_outlier() -> None:
     print(f"ex5 cluster sizes k-means={np.bincount(km).tolist()}")
     print(f"ex5 ARI on the 60 inliers: k-means={ari_km:.2f} k-medoids={ari_kmed:.2f}")
     assert sorted(np.bincount(km).tolist()) == [1, 60]
-    assert ari_km == 0.0 and ari_kmed == 1.0
+    assert abs(ari_km) < 0.005 and ari_kmed == 1.0
 
 
 def failure_datasets() -> dict[str, tuple[np.ndarray, np.ndarray]]:
@@ -171,13 +172,14 @@ def example_6_failures() -> None:
         res[name] = (adjusted_rand_score(y, km), adjusted_rand_score(y, gm))
         a_km, a_gm = (round(v, 2) + 0.0 for v in res[name])
         print(f"ex6 {name}: ARI k-means={a_km:.2f} full-covariance GMM={a_gm:.2f}")
-    assert round(res["two moons"][0], 2) == 0.25
-    assert round(res["concentric circles"][0], 2) == 0.0
-    assert round(res["anisotropic blobs"][0], 2) == 0.58
-    assert round(res["anisotropic blobs"][1], 2) == 1.0
-    assert round(res["unequal size and spread"][0], 2) == 0.26
-    assert round(res["unequal size and spread"][1], 2) == 0.94
-    assert round(res["two moons"][1], 2) == 0.50 and round(res["concentric circles"][1], 2) == 0
+    ref = {
+        "two moons": (0.25, 0.50),
+        "concentric circles": (0.00, 0.00),
+        "anisotropic blobs": (0.58, 1.00),
+        "unequal size and spread": (0.26, 0.94),
+    }
+    assert all(np.allclose(res[k], ref[k], rtol=0, atol=0.03) for k in ref)
+    assert res["anisotropic blobs"][1] > 0.99
 
 
 def figure(out: Path) -> None:

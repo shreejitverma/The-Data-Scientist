@@ -198,14 +198,12 @@ if __name__ == "__main__":
     e6 = example_6_interaction()
     e7 = example_7_point_in_time_aggregate()
 
-    assert (round(e1["raw"], 3), round(e1["log"], 3)) == (0.644, 0.851)
+    assert np.allclose([e1["raw"], e1["log"]], [0.644, 0.851], rtol=0, atol=0.001)
     assert abs(e1["lambda"]) < 0.01  # Box-Cox picks lambda ~ 0, which is the log
     assert round(e1["skew_raw"], 2) == 2.61 and abs(e1["skew_log"]) < 0.01
-    assert {k: round(v, 3) for k, v in e2.items()} == {
-        "linear": 0.091,
-        "bins10": 0.778,
-        "spline8": 0.849,
-    }
+    assert np.allclose(
+        [e2["linear"], e2["bins10"], e2["spline8"]], [0.091, 0.778, 0.849], rtol=0, atol=0.001
+    )
     assert (e3["levels"], e3["singletons"]) == (962, 132)
     expected = {
         "numeric only": 0.128,
@@ -215,10 +213,12 @@ if __name__ == "__main__":
         "one-hot": 0.478,
         "target (cross-fit)": 0.466,
     }
-    assert {k: round(e3[k], 3) for k in expected} == expected
+    assert np.allclose([e3[k] for k in expected], list(expected.values()), rtol=0, atol=0.001)
     assert (round(e4[0], 3), round(e4[1], 3)) == (0.2, 0.581)
-    assert (round(e5["integer hour"], 3), round(e5["sin and cos (2 columns)"], 3)) == (0.483, 0.811)
-    assert round(e5["one-hot hour (24 columns)"], 3) == 0.81
+    hour_r2 = [
+        e5[k] for k in ["integer hour", "one-hot hour (24 columns)", "sin and cos (2 columns)"]
+    ]
+    assert np.allclose(hour_r2, [0.483, 0.810, 0.811], rtol=0, atol=0.001)
     assert (round(e5["gap"], 3), round(e5["far"], 3)) == (0.261, 2.0)
-    assert (round(e6[0], 3), round(e6[1], 3)) == (-0.004, 0.797)
+    assert np.allclose(e6, [-0.004, 0.797], rtol=0, atol=0.001)
     assert e7 == [-1.0, 10.0, 20.0, 20.0, -1.0, 100.0]

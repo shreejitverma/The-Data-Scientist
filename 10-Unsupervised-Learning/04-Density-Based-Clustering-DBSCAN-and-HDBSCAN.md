@@ -150,16 +150,16 @@ The knee of the sorted 5-distance curve is at $\varepsilon \approx 0.116$.
 
 | $\varepsilon$ | Clusters | Noise | ARI on moon points | Background points flagged |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.05 | 36 | 38.1 percent | 0.026 | 93 percent |
-| **0.12 (knee)** | **2** | **3.5 percent** | **1.000** | **73 percent** |
-| 0.2 | 2 | 2.5 percent | 1.000 | 53 percent |
-| 0.3 | 1 | 1.6 percent | 0.000 | 33 percent |
+| 0.05 | about 36 | about 38 percent | about 0.03 | about 93 percent |
+| **0.12 (knee)** | **2** | **about 3.5 percent** | **about 1.00** | **about 73 percent** |
+| 0.2 | 2 | about 2.5 percent | about 1.00 | about 53 percent |
+| 0.3 | 1 | about 1.6 percent | about 0.00 | about 33 percent |
 
 ![k-distance plot and the resulting DBSCAN clustering of noisy moons](assets/dbscan-k-distance.png)
 
-At the knee both moons are recovered perfectly and most background points are noise.
-Below it the moons shatter into 36 fragments; above it the moons fuse and more background is absorbed.
-HDBSCAN with `min_cluster_size=15` and no $\varepsilon$ also finds 2 clusters (ARI 0.997) and flags 63 percent of the background.
+At the knee both moons are recovered essentially perfectly and most background points are noise.
+Below it the moons shatter into about 36 fragments; above it the moons fuse and more background is absorbed.
+HDBSCAN with `min_cluster_size=15` and no $\varepsilon$ also finds 2 clusters (ARI above 0.99) and flags about 63 percent of the background.
 
 ### Example 3: varying density defeats a single radius
 
@@ -167,19 +167,19 @@ Two tight clusters (standard deviation 0.15, centers 1 apart) beside a wide one 
 
 | Method | Clusters | Noise | ARI (noise as singletons) |
 | :--- | :--- | :--- | :--- |
-| DBSCAN, $\varepsilon = 0.2$ | 4 | 41 percent | 0.536 |
-| DBSCAN, $\varepsilon = 0.5$ | 2 | 3 percent | 0.615 |
-| DBSCAN, best $\varepsilon$ on a grid (1.35) | 2 | 0 percent | 0.675 |
-| HDBSCAN, `min_cluster_size=20` | 3 | 0 percent | 0.998 |
-| OPTICS, $\xi = 0.1$, `min_cluster_size=50` | 3 | 0 percent | 1.000 |
+| DBSCAN, $\varepsilon = 0.2$ | 4 | about 41 percent | about 0.54 |
+| DBSCAN, $\varepsilon = 0.5$ | 2 | about 3 percent | about 0.61 |
+| DBSCAN, best $\varepsilon$ on a grid (about 1.35) | 2 | under 1 percent | about 0.67 |
+| HDBSCAN, `min_cluster_size=20` | 3 | under 1 percent | above 0.99 |
+| OPTICS, $\xi = 0.1$, `min_cluster_size=50` | 3 | under 1 percent | above 0.99 |
 
-- At $\varepsilon = 0.2$ the tight pair is separated, but 95 percent of the wide cluster is noise.
-- At $\varepsilon = 0.5$ the wide cluster is found (92 percent of it) but the tight pair merges into one.
-- No $\varepsilon$ between 0.05 and 1.95 does better than ARI 0.675; HDBSCAN gets 0.998 with its default-style setting.
+- At $\varepsilon = 0.2$ the tight pair is separated, but about 95 percent of the wide cluster is noise.
+- At $\varepsilon = 0.5$ the wide cluster is found (about 92 percent of it) but the tight pair merges into one.
+- No $\varepsilon$ between 0.05 and 1.95 does better than ARI about 0.67; HDBSCAN gets above 0.99 with its default-style setting.
 
 ![DBSCAN at two radii versus HDBSCAN on clusters of different density](assets/dbscan-vs-hdbscan-densities.png)
 
-OPTICS also succeeds here once `xi` and `min_cluster_size` are tuned; cutting its reachability plot at 0.5 reproduces DBSCAN at $\varepsilon = 0.5$ exactly (ARI 1.000 between the two).
+OPTICS also succeeds here once `xi` and `min_cluster_size` are tuned; cutting its reachability plot at 0.5 reproduces DBSCAN at $\varepsilon = 0.5$ (ARI above 0.99 between the two).
 
 > [!warning] Score noise honestly
 > `adjusted_rand_score` treats the label $-1$ as one more cluster.

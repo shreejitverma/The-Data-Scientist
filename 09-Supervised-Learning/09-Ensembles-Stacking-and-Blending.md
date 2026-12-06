@@ -166,7 +166,7 @@ Five diverse base models, each evaluated on the same test set:
 | Blending (80/20 holdout) | 0.194 | 0.971 |
 
 Soft voting is worse than the best single model: equal weights let the weak logistic and kNN models dilute the strong ones.
-Stacking learns weights (about logistic -1.7, kNN 1.5, SVM 3.3, forest 2.4, boosting 2.0 on the probabilities) and beats every base model, cutting log loss by about 9 percent relative to boosting alone.
+Stacking learns weights (about logistic -1.7, kNN 1.5, SVM 3.3, forest 2.4, boosting 2.0 on the probabilities) and beats every base model on log loss, cutting it by about 9 percent relative to boosting alone, while matching the best base AUC.
 Blending captures most of that gain with a single holdout.
 The negative weight on logistic regression is the meta-learner subtracting a component the other models share; it worked here, but with less data a non-negative constraint is the safer choice.
 
@@ -194,7 +194,7 @@ Equal averages of pairs:
 The threshold column uses $k = \sqrt{\text{MSE}_b/\text{MSE}_a}$ in $\rho < (3 - k^2)/(2k)$, and every MSE of an average matches the formula above, plus the small squared mean error, exactly.
 Forest and extra trees are almost equally good but so correlated (0.93, just under the 0.96 threshold) that averaging gains only about 0.06.
 kNN's errors are much less correlated with boosting's (0.57), but kNN is so much worse that averaging would need negative correlation to help.
-A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, below boosting's 2.15, with weights of about boosting 0.87, extra trees 0.13, kNN 0.11, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
+A non-negative linear stack of all five models (5-fold out-of-fold predictions) reaches test MSE about 2.12, on par with boosting's 2.15, with weights of about boosting 0.87, extra trees 0.13, kNN 0.11, and forest and ridge 0: it leans on the strong model, adds small slices of diverse ones, and drops the redundant and the weak.
 
 ## Pitfalls
 

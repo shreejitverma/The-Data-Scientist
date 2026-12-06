@@ -126,7 +126,7 @@ def example_4_cox() -> None:
     hr = float(np.exp(fit.params[0]))
     lo, hi = np.exp(fit.conf_int()[0])
     print(f"ex4 Cox HR annual={hr:.3f} 95% CI [{lo:.3f}, {hi:.3f}] (truth {HR_ANNUAL})")
-    assert round(hr, 3) == 0.593 and round(lo, 3) == 0.533 and round(hi, 3) == 0.660
+    assert np.allclose([hr, lo, hi], [0.593, 0.533, 0.660], rtol=0, atol=0.001)
 
     # Same model through the array API, to show the two are identical.
     alt = cox_hr(df["duration"].to_numpy(), df["churned"].to_numpy(), df["annual"].to_numpy())
@@ -154,7 +154,7 @@ def example_5_non_proportional(seed: int = 5, n: int = 4_000) -> None:
     print(
         f"ex5 overall HR={hr_all:.2f}; months 0-6 HR={hr_early:.2f}; after month 6 HR={hr_late:.2f}"
     )
-    assert round(hr_all, 2) == 1.22 and round(hr_early, 2) == 0.51 and round(hr_late, 2) == 1.88
+    assert np.allclose([hr_all, hr_early, hr_late], [1.22, 0.51, 1.88], rtol=0, atol=0.01)
 
 
 def figure(out: Path) -> None:

@@ -17,9 +17,9 @@ Fairness work makes those differences visible with numbers, decides which differ
 
 - Bias enters at every stage: historical bias in the world, representation and measurement bias in the data, aggregation and evaluation bias in modeling, and deployment bias in how outputs are used (Suresh and Guttag, 2021).
 - Group fairness criteria compare rates across groups: **demographic parity** (equal selection rates), **equalized odds** (equal true and false positive rates), **equal opportunity** (equal true positive rates), and **calibration within groups** (a score of 0.7 means 70 percent in every group).
-- Dropping the protected attribute does not help when proxies remain: an "unaware" lending model learned a negative weight on a neighborhood proxy and approved group B at 0.742 times group A's rate, below the four-fifths line.
-- When base rates differ, calibration within groups and equal error rates cannot both hold (Kleinberg et al., 2017; Chouldechova, 2017): a calibrated model here had true positive rates of 0.792 and 0.435 for the two groups.
-- Mitigation happens before training (reweighing cut the parity gap from 0.148 to 0.037), during training (fairness constraints), or after (group thresholds equalized TPR at 0.712 for 1.2 points of accuracy); each choice encodes a value judgment that stakeholders, not the data scientist alone, must own.
+- Dropping the protected attribute does not help when proxies remain: an "unaware" lending model learned a negative weight on a neighborhood proxy and approved group B at about 0.74 times group A's rate, below the four-fifths line.
+- When base rates differ, calibration within groups and equal error rates cannot both hold (Kleinberg et al., 2017; Chouldechova, 2017): a calibrated model here had true positive rates of about 0.79 and 0.43 for the two groups.
+- Mitigation happens before training (reweighing cut the parity gap from about 0.15 to about 0.04), during training (fairness constraints), or after (group thresholds equalized TPR at about 0.71 for about a point of accuracy); each choice encodes a value judgment that stakeholders, not the data scientist alone, must own.
 
 ## Learning objectives
 
@@ -153,25 +153,25 @@ A logistic regression on credit score and neighborhood, without the group attrib
 
 | Group | Base rate | Selection rate | TPR | FPR | PPV |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| A | 0.570 | 0.574 | 0.748 | 0.342 | 0.744 |
-| B | 0.387 | 0.426 | 0.621 | 0.303 | 0.564 |
+| A | 0.570 | about 0.57 | about 0.75 | about 0.34 | about 0.74 |
+| B | 0.387 | about 0.43 | about 0.62 | about 0.30 | about 0.56 |
 
-- Demographic parity difference $0.574 - 0.426 = 0.148$; disparate impact ratio $0.426/0.574 = 0.742$, below the 0.8 line.
-- Equalized odds gaps: TPR 0.127, FPR 0.040.
+- Demographic parity difference about 0.15; disparate impact ratio about 0.74, below the 0.8 line.
+- Equalized odds gaps: TPR about 0.13, FPR about 0.04.
 - The neighborhood feature has a negative coefficient: the model uses it partly as a stand-in for group.
 
 ### Example 2: calibrated, yet unequal error rates
 
-A group-aware model (score, group and their interaction) is calibrated within each group: in every score bin, mean predicted probability and observed repayment rate differ by at most 0.026 in either group.
+A group-aware model (score, group and their interaction) is calibrated within each group: in every score bin, mean predicted probability and observed repayment rate differ by less than 0.03 in either group.
 
 | Group | TPR | FPR | PPV |
 | :--- | ---: | ---: | ---: |
-| A | 0.792 | 0.388 | 0.730 |
-| B | 0.435 | 0.162 | 0.629 |
+| A | about 0.79 | about 0.39 | about 0.73 |
+| B | about 0.43 | about 0.16 | about 0.63 |
 
-Qualified applicants in group B are approved 43.5 percent of the time against 79.2 percent in group A.
+Qualified applicants in group B are approved about 43 percent of the time against about 79 percent in group A.
 Two causes stack: the lower base rate, and the noisier score, which squeezes group B's calibrated probabilities toward the middle so fewer clear the 0.5 bar.
-Chouldechova's identity reproduces each group's FPR exactly from its prevalence, PPV and TPR (0.3877 and 0.1622).
+Chouldechova's identity reproduces each group's FPR exactly from its prevalence, PPV and TPR (about 0.39 and 0.16).
 
 ### Example 3: post-processing for equal opportunity
 
@@ -179,10 +179,10 @@ Keep the same scores, and choose a threshold per group so both groups reach the 
 
 | | Threshold A | Threshold B | TPR A | TPR B | FPR A | FPR B | Accuracy |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Single threshold | 0.500 | 0.500 | 0.792 | 0.435 | 0.388 | 0.162 | 0.7048 |
-| Equal opportunity | 0.567 | 0.358 | 0.712 | 0.712 | 0.292 | 0.388 | 0.6925 |
+| Single threshold | 0.500 | 0.500 | about 0.79 | about 0.43 | about 0.39 | about 0.16 | about 0.70 |
+| Equal opportunity | about 0.57 | about 0.36 | about 0.71 | about 0.71 | about 0.29 | about 0.39 | about 0.69 |
 
-Equal TPR costs 1.2 points of accuracy and flips the FPR gap: group B now has the higher false positive rate.
+Equal TPR costs about a point of accuracy and flips the FPR gap: group B now has the higher false positive rate.
 Equalized odds would need randomized thresholds to equalize both rates (Hardt et al., 2016).
 Whether this is the right trade is a policy decision, and in some jurisdictions group-specific thresholds are not lawful at all.
 
@@ -192,10 +192,10 @@ Reweighing assigns each (group, label) cell the weight $P(A)P(Y)/P(A,Y)$: 1.127 
 
 | Model | Selection A | Selection B | Parity difference | Accuracy |
 | :--- | ---: | ---: | ---: | ---: |
-| Plain (score and neighborhood) | 0.574 | 0.426 | 0.148 | 0.6969 |
-| Reweighed | 0.539 | 0.502 | 0.037 | 0.6943 |
+| Plain (score and neighborhood) | about 0.57 | about 0.43 | about 0.15 | about 0.70 |
+| Reweighed | about 0.54 | about 0.50 | about 0.04 | about 0.69 |
 
-The parity gap shrinks by three quarters for a quarter of a point of accuracy, without using the group at decision time.
+The parity gap shrinks by about three quarters for less than a point of accuracy, without using the group at decision time.
 
 ## Pitfalls
 

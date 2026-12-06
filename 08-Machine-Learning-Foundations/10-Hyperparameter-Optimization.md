@@ -171,20 +171,20 @@ An RBF SVM on the 1,797-image digits data (70 percent training), 3-fold stratifi
 
 | Search | Candidates | Rows used summed over candidates | Best CV accuracy | Test accuracy |
 | :--- | :--- | :--- | :--- | :--- |
-| Grid, $6 \times 6$ | 36 | 45,252 | 0.9817 | 0.9926 |
-| Random, log-uniform | 36 | 45,252 | 0.9841 | 0.9963 |
-| Successive halving, factor 3 | 108 | 17,280 | 0.9796 | 0.9944 |
+| Grid, $6 \times 6$ | 36 | 45,252 | about 0.98 | about 0.99 |
+| Random, log-uniform | 36 | 45,252 | about 0.98 | about 0.99 |
+| Successive halving, factor 3 | 108 | 17,280 | about 0.98 | about 0.99 |
 
 - Halving evaluates three times as many candidates with 38 percent of the row budget.
   Its schedule is 108 candidates on 40 rows, 36 on 120, 12 on 360, and 4 on 1,080.
-- Its best CV score is not comparable to the others' (it is measured on the last round's 1,080 rows), but on the test set it lands between grid and random.
+- Its best CV score is not comparable to the others' (it is measured on the last round's 1,080 rows), so compare the searches on the test set.
 - All three are within a few test errors of each other on 540 test images: once the space contains good regions, the search method matters less than the space.
 
 ### Example 4: Bayesian optimization versus random search
 
 A bumpy one-dimensional objective with several local maxima, 15 evaluations per run, 20 runs each:
 
-- Gaussian-process Bayesian optimization with expected improvement: median regret (distance from the true maximum) 0.0000; within 0.01 of the maximum in 95 percent of runs.
+- Gaussian-process Bayesian optimization with expected improvement: median regret (distance from the true maximum) below 0.001; within 0.01 of the maximum in about 95 percent of runs.
 - Random search: median regret 0.0209; within 0.01 in 40 percent of runs.
 
 With an expensive objective and a smooth landscape, a surrogate that learns where the good region is pays for itself quickly.

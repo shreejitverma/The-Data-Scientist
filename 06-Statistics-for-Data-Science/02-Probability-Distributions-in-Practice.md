@@ -162,7 +162,7 @@ Five hundred gaps between sessions, simulated from a Weibull with shape 0.7 (bur
 - The exponential fit has mean 2.45 days; the Weibull fit has shape 0.69 and scale 1.91.
 - AIC is 1,900 for the exponential and 1,766 for the Weibull.
 - The QQ plots below show the exponential's failure where it matters: it puts the long gaps much too early.
-- The naive KS p-value is $5.8 \times 10^{-12}$ for the exponential and 0.94 for the Weibull; the parametric-bootstrap Anderson-Darling test (`goodness_of_fit`, 499 simulations) gives the Weibull a p-value of 0.53.
+- The naive KS p-value is $5.8 \times 10^{-12}$ for the exponential and 0.94 for the Weibull; the parametric-bootstrap Anderson-Darling test (`goodness_of_fit`, 499 simulations) gives the Weibull a p-value of about 0.53.
 - For a "dormant for more than 14 days" alert, the empirical rate is 0.018, the Weibull says 0.019 and the exponential says 0.0033, under-counting dormancy more than fivefold.
 
 ![QQ plots of session gaps against fitted exponential and Weibull distributions](assets/qq-exponential-vs-weibull.png)

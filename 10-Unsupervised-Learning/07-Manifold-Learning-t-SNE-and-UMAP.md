@@ -149,7 +149,7 @@ Trustworthiness (Venna and Kaski 2001) measures how many of each point's 10 near
 | Isomap | 0.84 | 0.70 |
 | t-SNE (perplexity 30) | **0.99** | **0.98** |
 
-A 5-NN classifier on all 64 pixels scores 0.963, so t-SNE's 2-D neighborhoods keep essentially all of the local class structure.
+A 5-NN classifier on all 64 pixels scores about 0.96, so t-SNE's 2-D neighborhoods keep essentially all of the local class structure.
 PCA's two components explain about 28.5 percent of the variance (see [PCA in Practice](06-PCA-in-Practice.md)) and blur the classes together.
 
 ### Example 3: what t-SNE distorts

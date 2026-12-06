@@ -17,8 +17,8 @@ It has no training step and almost no assumptions, which makes it the clearest w
 
 - Classification: majority vote of the $k$ nearest training points; regression: their average.
 - $k$ is the complexity knob: $k = 1$ memorizes the training set (training accuracy 1.0), large $k$ smooths toward the global majority.
-- Scaling is part of the model: on the wine data 5-NN scored 0.663 unscaled and 0.961 standardized, because one feature held 99.8 percent of the variance.
-- In high dimensions every point is about equally far away, so neighborhoods stop being local; irrelevant features are poison (15-NN accuracy fell from 0.970 to 0.620 as 100 noise features were added).
+- Scaling is part of the model: on the wine data 5-NN scored about 0.66 unscaled and about 0.96 standardized, because one feature held 99.8 percent of the variance.
+- In high dimensions every point is about equally far away, so neighborhoods stop being local; irrelevant features are poison (15-NN accuracy fell from about 0.97 to about 0.62 as 100 noise features were added).
 - KD-trees and ball trees speed up exact search in low dimensions; beyond a few dozen dimensions use brute force or approximate nearest-neighbor indexes.
 
 ## Learning objectives
@@ -147,7 +147,7 @@ All numbers below are computed in [code/k_nearest_neighbors.py](code/k_nearest_n
 
 On the wine data (178 rows, 13 chemical features), proline ranges into the thousands while hue sits near 1.
 Proline alone accounts for 99.8 percent of the total feature variance, so raw Euclidean distance is essentially distance in proline.
-5-fold cross-validated accuracy of 5-NN is 0.663 on raw features and 0.961 after `StandardScaler` in a pipeline.
+5-fold cross-validated accuracy of 5-NN is about 0.66 on raw features and about 0.96 after `StandardScaler` in a pipeline.
 
 ### Example 2: a validation curve over k
 
@@ -155,11 +155,11 @@ A noisy 8-feature problem with 600 rows (10 percent of labels flipped), standard
 
 | $k$ | 1 | 3 | 5 | 15 | 25 | 61 | 101 | 201 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Training accuracy | 1.000 | 0.916 | 0.905 | 0.871 | 0.859 | 0.820 | 0.785 | 0.671 |
-| CV accuracy | 0.828 | 0.868 | 0.865 | 0.850 | 0.850 | 0.805 | 0.773 | 0.640 |
+| Training accuracy | 1.000 | about 0.92 | about 0.90 | about 0.87 | about 0.86 | about 0.82 | about 0.79 | about 0.67 |
+| CV accuracy | about 0.83 | about 0.87 | about 0.86 | about 0.85 | about 0.85 | about 0.80 | about 0.77 | about 0.64 |
 
 $k = 1$ is perfect on training data and clearly worse in CV: memorization.
-CV accuracy peaks at $k = 3$ but is within 0.02 from 3 to 25, a plateau; picking anywhere on it is defensible, and a slightly larger $k$ gives smoother probabilities.
+CV accuracy peaks at $k = 3$ to 5 but is within about 0.02 from 3 to 25, a plateau; picking anywhere on it is defensible, and a slightly larger $k$ gives smoother probabilities.
 By $k = 201$ (40 percent of each training fold) the model has underfit badly.
 The $\sqrt{n} \approx 22$ rule of thumb lands on the plateau but not at the peak.
 
@@ -167,7 +167,7 @@ The $\sqrt{n} \approx 22$ rule of thumb lands on the plateau but not at the peak
 
 - Edge of a cube holding 1 percent of uniform data: 0.01, 0.1, 0.631 and 0.955 in 1, 2, 10 and 100 dimensions.
 - Relative contrast of distances from a random query to 1,000 uniform points: about 135, 3.48, 0.39 and 0.11 in 2, 10, 100 and 1,000 dimensions.
-- A 2-feature problem with a linear boundary, 500 rows, 15-NN with scaling: CV accuracy 0.970 with no extra features, 0.858 with 10 pure-noise features and 0.620 with 100.
+- A 2-feature problem with a linear boundary, 500 rows, 15-NN with scaling: CV accuracy about 0.97 with no extra features, about 0.86 with 10 pure-noise features and about 0.62 with 100.
 
 The signal never changed; only the distances got diluted.
 
@@ -177,10 +177,10 @@ The signal never changed; only the distances got diluted.
 
 | $k$ | Uniform weights RMSE | Distance weights RMSE |
 | ---: | ---: | ---: |
-| 1 | 0.450 | 0.450 |
-| 10 | 0.322 | 0.352 |
-| 50 | 0.357 | 0.339 |
-| 150 | 0.622 | 0.349 |
+| 1 | about 0.45 | about 0.45 |
+| 10 | about 0.32 | about 0.35 |
+| 50 | about 0.36 | about 0.34 |
+| 150 | about 0.62 | about 0.35 |
 
 The noise floor is 0.30.
 At $k = 1$ the model copies noise; at $k = 10$ it is close to the floor; at $k = 150$ uniform averaging spans most of a sine period and flattens the curve, while distance weighting rescues it.
@@ -227,7 +227,7 @@ Each training point is its own nearest neighbor, so the model just looks up its 
 Why must features be scaled for kNN?
 ?
 Distances add squared differences across features, so the feature with the largest range dominates.
-On the wine data, unscaled 5-NN scored 0.663 against 0.961 standardized.
+On the wine data, unscaled 5-NN scored about 0.66 against about 0.96 standardized.
 
 How large must a sub-cube be to hold 1 percent of uniform data in 100 dimensions?
 ?

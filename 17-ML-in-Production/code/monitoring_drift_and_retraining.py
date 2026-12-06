@@ -74,15 +74,25 @@ def example_1_three_kinds_of_drift() -> None:
         )
     print(f"ex1 reference AUC={roc_auc_score(y_ref, p_ref):.3f} base rate={y_ref.mean():.3f}")
     assert round(y_ref.mean(), 3) == 0.217
+    assert abs(roc_auc_score(y_ref, p_ref) - 0.82) < 0.01
     r = {k: {m: round(v, 3) for m, v in d.items() if m != "ks_p"} for k, d in rows.items()}
-    assert r["none"]["psi_x1"] == 0.002 and r["none"]["auc"] == 0.822
-    assert r["covariate shift"]["psi_x1"] == 0.225 and r["covariate shift"]["auc"] == 0.820
-    assert r["covariate shift"]["mean_p"] == 0.320 and r["covariate shift"]["rate"] == 0.319
-    assert r["label shift"]["psi_x1"] == 0.030 and r["label shift"]["auc"] == 0.821
-    assert r["label shift"]["mean_p"] == 0.254 and r["label shift"]["rate"] == 0.350
-    assert r["concept drift"]["psi_x1"] == 0.001 and r["concept drift"]["auc"] == 0.505
+    exact = {
+        "none": (0.002, 0.013, 0.217),
+        "covariate shift": (0.225, 0.192, 0.319),
+        "label shift": (0.030, 0.076, 0.350),
+        "concept drift": (0.001, 0.017, 0.212),
+    }
+    fitted = {
+        "none": (0.82, 0.21),
+        "covariate shift": (0.82, 0.32),
+        "label shift": (0.82, 0.25),
+        "concept drift": (0.50, 0.21),
+    }
+    for name in rows:
+        assert (r[name]["psi_x1"], r[name]["ks_x1"], r[name]["rate"]) == exact[name]
+        auc, mean_p = fitted[name]
+        assert abs(rows[name]["auc"] - auc) < 0.01 and abs(rows[name]["mean_p"] - mean_p) < 0.01
     assert rows["concept drift"]["ks_p"] > 0.05 and rows["covariate shift"]["ks_p"] < 1e-100
-    assert r["covariate shift"]["ks_x1"] == 0.192
 
 
 def example_2_psi_thresholds() -> None:
@@ -100,7 +110,7 @@ def example_2_psi_thresholds() -> None:
             f"PSI for 0.15 sd shift={psi(reference, shifted):.4f}"
         )
         got = (np.mean(null), p99, psi(reference, shifted))
-        assert all(round(g, 4) == e for g, e in zip(got, expected[n], strict=True))
+        assert np.allclose(got, expected[n], rtol=0, atol=1e-4)
         theory = 9 * (1 / n + 1 / len(reference))
         assert abs(np.mean(null) - theory) / theory < 0.1, "null mean ~ (B-1)(1/n + 1/m)"
 
@@ -158,10 +168,23 @@ def example_3_retraining_policies() -> None:
             mean_acc, retrains = simulate_policy(policy, X, y, day, delay, days)
             got[(delay, policy)] = (round(mean_acc, 4), retrains)
             print(f"ex3 delay={delay:2d} {policy:9s} mean acc={mean_acc:.4f} retrains={retrains}")
-    assert got[(0, "never")] == (0.6675, 0) and got[(0, "periodic")] == (0.7747, 10)
-    assert got[(0, "triggered")] == (0.7624, 3)
-    assert got[(30, "never")] == (0.6572, 0) and got[(30, "periodic")] == (0.7638, 9)
-    assert got[(30, "triggered")] == (0.7497, 3)
+    expected = {
+        (0, "never"): (0.67, 0),
+        (0, "periodic"): (0.77, 10),
+        (0, "triggered"): (0.76, 3),
+        (30, "never"): (0.66, 0),
+        (30, "periodic"): (0.76, 9),
+        (30, "triggered"): (0.75, 3),
+    }
+    for key, (acc, retrains) in expected.items():
+        assert abs(got[key][0] - acc) < 0.01 and got[key][1] == retrains
+    for delay in (0, 30):
+        gap = got[(delay, "periodic")][0] - got[(delay, "triggered")][0]
+        assert 0.005 < gap < 0.02, "the trigger gives up about a point of accuracy"
+        assert got[(delay, "triggered")][0] - got[(delay, "never")][0] > 0.05
+    for policy in ("never", "periodic", "triggered"):
+        cost = got[(0, policy)][0] - got[(30, policy)][0]
+        assert 0.005 < cost < 0.02, "label delay costs every policy about a point"
 
 
 def example_4_detection_delay() -> None:

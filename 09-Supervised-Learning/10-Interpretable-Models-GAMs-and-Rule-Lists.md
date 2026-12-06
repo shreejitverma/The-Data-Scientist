@@ -17,7 +17,7 @@ In credit, insurance, medicine and anything audited, that is often a requirement
 
 - A generalized additive model (GAM) predicts $g(\mathbb{E}[y]) = \beta_0 + \sum_j f_j(x_j)$: one learned curve per feature, which is the explanation.
 - Fit the curves with penalized splines or with boosting restricted to one feature per tree (the explainable boosting machine, EBM, idea); adding a few pairwise terms gives a GA2M.
-- On data with one real interaction, an additive model reached test $R^2$ 0.77, a GA2M with that one pair 0.849, and unrestricted boosting 0.844: the glass box matched the black box.
+- On data with one real interaction, an additive model reached test $R^2$ about 0.77, a GA2M with that one pair about 0.85, and unrestricted boosting about 0.84: the glass box matched the black box.
 - Rule lists and small trees are readable if-then logic; scorecards turn a binned logistic regression into integer points that sum to a score.
 - Prefer a glass-box model when stakes are high and it performs close to the black box; post-hoc explanations of a black box are approximations that can mislead (Rudin 2019).
 
@@ -149,12 +149,12 @@ The noise caps test $R^2$ at 0.899.
 
 | Model | Test $R^2$ |
 | :--- | ---: |
-| Linear regression | 0.360 |
-| Spline GAM (10 knots per feature, ridge) | 0.774 |
-| Boosted GAM (`interaction_cst="no_interactions"`) | 0.750 |
-| Mini-EBM written from scratch (cyclic one-feature trees) | 0.751 |
-| GA2M: boosting with only the $(x_4, x_5)$ pair allowed | 0.849 |
-| Gradient boosting with all interactions | 0.844 |
+| Linear regression | about 0.36 |
+| Spline GAM (10 knots per feature, ridge) | about 0.77 |
+| Boosted GAM (`interaction_cst="no_interactions"`) | about 0.75 |
+| Mini-EBM written from scratch (cyclic one-feature trees) | about 0.75 |
+| GA2M: boosting with only the $(x_4, x_5)$ pair allowed | about 0.85 |
+| Gradient boosting with all interactions | about 0.84 |
 
 The additive models capture all four main effects but not the $x_4x_5$ interaction, which explains the gap to 0.899.
 Allowing that single pair closes the gap entirely: the GA2M matches unrestricted boosting while remaining fully inspectable.
@@ -166,10 +166,10 @@ Compare each fitted curve (centered) with the true one at the test points:
 
 | Feature | True shape | RMSE, mini-EBM | RMSE, spline GAM |
 | :--- | :--- | ---: | ---: |
-| $x_0$ | $\sin(2x)$ | 0.128 | 0.053 |
-| $x_1$ | $0.5x^2$ | 0.165 | 0.067 |
-| $x_2$ | step at 0.5 | 0.121 | 0.223 |
-| $x_3$ | $0.8x$ | 0.126 | 0.034 |
+| $x_0$ | $\sin(2x)$ | about 0.13 | 0.053 |
+| $x_1$ | $0.5x^2$ | about 0.16 | 0.067 |
+| $x_2$ | step at 0.5 | about 0.12 | 0.223 |
+| $x_3$ | $0.8x$ | about 0.13 | 0.034 |
 
 Splines recover smooth shapes better; trees recover the jump better.
 Real EBMs bag many runs and use a much smaller learning rate, which smooths their step-shaped curves.
@@ -188,9 +188,9 @@ On 20,000 simulated applicants, where the risk of default rises with credit util
 | Utilization | 0.01, 0.24, 0.39, 0.55, 0.96 | 27, 20, 15, -12 |
 | Age | 21, 33.3, 45.7, 57.8, 70 | -4, 6, 18, 29 |
 
-Base points are 536.6, rounded to 537 on the printed card.
-An applicant with utilization 0.75 and age 30 scores $537 - 12 - 4 = 521$, which maps back to a default probability of 0.236; without rounding the score is 520.0 and the model's probability 0.2421.
-The scorecard's 5-fold CV AUC is 0.6865 against 0.6840 for gradient boosting on the raw features: with two features and monotone effects, nothing is lost.
+Base points are about 536.6, rounded to 537 on the printed card.
+An applicant with utilization 0.75 and age 30 scores $537 - 12 - 4 = 521$, which maps back to a default probability of 0.236; without rounding the score is about 520.0 and the model's probability about 0.2421.
+The scorecard's 5-fold CV AUC (about 0.69) and gradient boosting's on the raw features (about 0.68) agree to within 0.01: with two features and monotone effects, nothing is lost.
 
 ### Example 4: how small can a rule model be?
 
@@ -198,13 +198,13 @@ The scorecard's 5-fold CV AUC is 0.6865 against 0.6840 for gradient boosting on 
 
 | Model | CV accuracy |
 | :--- | ---: |
-| One rule (depth-1 tree) | 0.896 |
-| Three rules (depth-2 tree) | 0.917 |
-| Depth-3 tree | 0.930 |
-| Sparse logistic regression (L1, 7 nonzero features) | 0.965 |
-| Gradient boosting | 0.970 |
+| One rule (depth-1 tree) | about 0.90 |
+| Three rules (depth-2 tree) | about 0.92 |
+| Depth-3 tree | about 0.93 |
+| Sparse logistic regression (L1, 7 nonzero features) | about 0.96 |
+| Gradient boosting | about 0.97 |
 
-A single threshold already gets 0.896, and a 7-feature sparse linear model is within a fraction of a point of gradient boosting.
+A single threshold already gets about 0.90, and a 7-feature sparse linear model is about as accurate as gradient boosting.
 Rules are the most readable but pay a few points here, because malignancy depends smoothly on several measurements.
 
 ## Pitfalls

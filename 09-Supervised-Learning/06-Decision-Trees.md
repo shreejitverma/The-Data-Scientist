@@ -154,11 +154,11 @@ A stratified 70/30 split of the 569 tumors:
 
 | Tree | Leaves | Depth | Train accuracy | 5-fold CV accuracy (train part) | Test accuracy |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Fully grown | 16 | 6 | 1.000 | 0.917 | 0.906 |
-| Pruned, $\alpha = 0.0196$ chosen by CV | 4 | 3 | 0.962 | 0.925 | 0.901 |
+| Fully grown | 16 | 6 | 1.000 | about 0.92 | about 0.91 |
+| Pruned, $\alpha \approx 0.0196$ chosen by CV | 4 | 3 | about 0.96 | about 0.92 | about 0.90 |
 
 The pruning path has 12 candidate $\alpha$ values; CV picks one that leaves 4 leaves.
-The pruned tree gives up perfect training accuracy, matches the full tree within one test case (0.901 against 0.906 on 171 rows), and is a quarter of the size:
+The pruned tree gives up perfect training accuracy, keeps about the same test accuracy (about 0.90 against about 0.91 on 171 rows), and is a quarter of the size:
 
 ```text
 worst perimeter <= 106.10                                -> benign
@@ -174,9 +174,9 @@ That is a rule set a clinician can check, which the 16-leaf tree is not.
 Refit a depth-3 tree on 200 bootstrap resamples of the breast-cancer data and record the root split:
 
 - 5 different features appear at the root.
-- The most common, worst perimeter, is chosen only 79 times; worst concave points 36 times and worst radius 33 times.
+- The most common, worst perimeter, is chosen only about 79 times; worst concave points about 36 times and worst radius about 33 times.
 
-Two fully grown trees trained on disjoint halves of the data disagree on 5.8 percent of all 569 predictions.
+Two fully grown trees trained on disjoint halves of the data disagree on about 6 percent of all 569 predictions.
 Most of that disagreement is variance, which averaging removes ([Bagging and Random Forests](07-Bagging-and-Random-Forests.md)).
 
 ### Example 5: missing values that carry signal
@@ -186,11 +186,11 @@ Most of that disagreement is variance, which averaging removes ([Bagging and Ran
 
 | Handling | CV accuracy |
 | :--- | ---: |
-| Native NaN support (missing values routed to the better side) | 0.863 |
-| Mean imputation | 0.854 |
-| Mean imputation plus a missing-indicator column | 0.854 |
+| Native NaN support (missing values routed to the better side) | about 0.86 |
+| Mean imputation | about 0.85 |
+| Mean imputation plus a missing-indicator column | about 0.85 |
 
-Native handling treats "missing" as information and wins; imputing the mean blurs missing rows into the middle of the distribution.
+Native handling treats "missing" as information and wins by about a point; imputing the mean blurs missing rows into the middle of the distribution.
 The indicator did not help this depth-5 tree, which suggests it could already isolate the imputed value; with deeper trees or other models the indicator is the usual fix.
 
 ### Example 6: no extrapolation

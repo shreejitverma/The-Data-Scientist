@@ -102,7 +102,7 @@ def example_2_digits_embeddings() -> None:
     ref = {"PCA": (0.83, 0.60), "Isomap": (0.84, 0.70), "t-SNE": (0.99, 0.98)}
     assert all(abs(res[k][i] - ref[k][i]) < 0.01 for k in ref for i in range(2))
     assert all(res["t-SNE"][i] > res[k][i] + 0.1 for k in ("PCA", "Isomap") for i in range(2))
-    assert round(raw, 3) == 0.963 and res["t-SNE"][1] > raw - 0.01
+    assert abs(raw - 0.96) < 0.01 and res["t-SNE"][1] > raw - 0.01
     evr2 = PCA(2).fit(D).explained_variance_ratio_.sum()
     print(f"ex2 the two PCA components explain {evr2:.1%} of the variance")
     assert abs(evr2 - 0.285) < 0.001 and len(D) == 1797

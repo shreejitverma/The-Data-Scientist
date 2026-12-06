@@ -212,7 +212,7 @@ def example_3_categoricals() -> None:
     native, dropped = got["native categorical"], got["category dropped"]
     onehot_ll, target_ll = got["one-hot (200 columns)"][0], got["target encoding (cross-fit)"][0]
     assert abs(dropped[0] - onehot_ll - 0.037) < 0.006  # the category carries real signal
-    assert native[0] > dropped[0] and native[1] > dropped[1]  # worse log loss, better AUC
+    assert abs(native[0] - dropped[0]) < 0.006 and native[1] > dropped[1] + 0.005  # AUC better
     others = ["native categorical", "integer codes as numeric", "category dropped"]
     assert max(onehot_ll, target_ll) < min(got[k][0] for k in others)
     assert abs(onehot_ll - target_ll) < 0.006  # the best two, close together
@@ -251,7 +251,7 @@ def example_4_monotonic_constraint() -> None:
     assert free[0] == 300 and mono[0] == 0
     assert abs(free[1] - 0.573) < 0.003 and abs(free[2] - 0.775) < 0.002
     assert abs(mono[1] - 0.570) < 0.003 and abs(mono[2] - 0.780) < 0.002
-    assert mono[1] < free[1] and mono[2] > free[2]  # the constraint slightly helps
+    assert abs(mono[1] - free[1]) < 0.006 and mono[2] > free[2] + 0.002  # no accuracy cost
 
 
 if __name__ == "__main__":

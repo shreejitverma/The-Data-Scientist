@@ -177,7 +177,7 @@ def example_4_exogenous() -> None:
     assert with_x.aic < without_x.aic - 50
     assert abs(with_x.params["ar.L1"] - 0.70) < 0.01
     assert abs(beta - 24.71) < 0.01 and abs(se - 0.60) < 0.005 and abs(gain - 0.41) < 0.01
-    assert (round(ols.params.iloc[1], 2), round(ols.bse.iloc[1], 2)) == (25.13, 1.0)
+    assert abs(ols.params.iloc[1] - 25.13) < 0.01 and abs(ols.bse.iloc[1] - 1.00) < 0.01
     assert np.allclose([with_x.aic, without_x.aic], [2411.7, 3019.1], atol=0.1)
 
 

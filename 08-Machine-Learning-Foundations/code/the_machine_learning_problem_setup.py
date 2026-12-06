@@ -65,11 +65,11 @@ def example_2_regression_baselines() -> None:
         print(f"ex2 {name:18s} MAE={rows[name][0]:.1f} R2={rows[name][1]:.3f}")
     assert round(rows["dummy mean"][0], 1) == 58.3 and round(rows["dummy mean"][1], 3) == 0.0
     assert round(rows["dummy median"][0], 1) == 58.3 and round(rows["dummy median"][1], 3) == -0.038
-    assert round(rows["linear regression"][0], 1) == 45.1
-    assert round(rows["linear regression"][1], 2) == 0.36
+    assert abs(rows["linear regression"][0] - 45.1) < 0.1
+    assert abs(rows["linear regression"][1] - 0.359) < 0.001
     skill = 1 - rows["linear regression"][0] / rows["dummy median"][0]
     print(f"ex2 MAE skill vs median baseline={skill:.0%}")
-    assert round(skill, 2) == 0.23
+    assert abs(skill - 0.23) < 0.01
 
 
 def example_3_classification_baselines() -> None:
@@ -96,15 +96,15 @@ def example_3_classification_baselines() -> None:
     assert round(out["most_frequent"][1], 1) == 13.4  # hard 0/1 probabilities, clipped
     assert round(out["prior"][1], 3) == 0.659  # close to the entropy of the base rate
     assert out["most_frequent"][2] == 0.5 and out["prior"][2] == 0.5
-    assert round(out["logistic"][0], 3) == 0.958 and round(out["logistic"][2], 3) == 0.995
-    assert round(out["logistic"][1], 3) == 0.086
+    assert abs(out["logistic"][0] - 0.96) < 0.01 and abs(out["logistic"][2] - 0.99) < 0.01
+    assert abs(out["logistic"][1] - 0.09) < 0.006
     pi = y_tr.mean()
     entropy = -(pi * np.log(pi) + (1 - pi) * np.log(1 - pi))
     print(f"ex3 train base rate={pi:.3f} entropy={entropy:.3f}")
     assert round(entropy, 3) == 0.661 and abs(entropy - out["prior"][1]) < 0.005
     removed = 1 - out["logistic"][1] / out["prior"][1]
     print(f"ex3 share of prior log loss removed by the features={removed:.0%}")
-    assert round(removed, 2) == 0.87
+    assert abs(removed - 0.87) < 0.02
 
 
 def example_4_ranking_metric() -> None:

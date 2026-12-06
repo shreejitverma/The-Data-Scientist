@@ -133,9 +133,8 @@ def example_6_partial_correlation(seed: int = 4) -> None:
     prec = np.linalg.inv(np.corrcoef(np.vstack([ice, drown, temp])))
     r_prec = -prec[0, 1] / np.sqrt(prec[0, 0] * prec[1, 1])
     print(f"ex6 raw r={r_raw:.3f} partial r given temperature={r_partial:.3f} ({r_prec:.3f})")
-    assert (
-        round(r_raw, 3) == 0.585 and round(r_partial, 3) == 0.037 and np.isclose(r_partial, r_prec)
-    )
+    assert round(r_raw, 3) == 0.585 and abs(r_partial - 0.037) < 0.001
+    assert np.isclose(r_partial, r_prec)
 
 
 def example_7_restriction_of_range(seed: int = 5) -> None:

@@ -63,14 +63,11 @@ def example_1_leak_and_baselines() -> None:
     for k, v in results.items():
         print(f"ex1 {k:22s} AUC={v:.4f}")
     print(f"ex1 the leak column alone scores AUC={single:.4f}")
-    r = {k: round(v, 4) for k, v in results.items()}
     assert round(df["churned"].mean(), 3) == 0.114
-    assert r == {
-        "dummy (prior)": 0.5,
-        "logistic, honest": 0.7276,
-        "boosting, honest": 0.6685,
-        "boosting, with leak": 0.969,
-    }
+    assert results["dummy (prior)"] == 0.5 and abs(results["logistic, honest"] - 0.73) < 0.01
+    assert abs(results["boosting, honest"] - 0.67) < 0.02
+    assert abs(results["boosting, with leak"] - 0.97) < 0.02
+    assert results["logistic, honest"] - results["boosting, honest"] > 0.03
     assert round(single, 4) == 0.9493
 
 

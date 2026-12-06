@@ -50,12 +50,12 @@ def example_1_counts() -> None:
     print(f"ex1 hours per year with >= {k}: Poisson={8760 * p_pois:.2f} NB={8760 * p_nb:.0f}")
 
     assert round(mean, 2) == 3.98 and round(var / mean, 2) == 3.07
-    assert round(mu, 2) == 3.98 and round(size, 2) == 1.90
-    assert round(aic_pois) == 11517 and round(aic_nb) == 9816
-    assert round(p_emp, 3) == 0.018 and round(p_nb, 4) == 0.0146
+    assert abs(mu - 3.98) < 0.01 and abs(size - 1.90) < 0.01
+    assert round(aic_pois) == 11517 and abs(aic_nb - 9816) < 1
+    assert round(p_emp, 3) == 0.018 and abs(p_nb - 0.0146) < 0.0001
     assert round(p_pois, 7) == 1.91e-5
-    assert round(1 / (8760 * p_pois)) == 6 and round(aic_pois - aic_nb) == 1701
-    assert round(8760 * p_pois, 2) == 0.17 and round(8760 * p_nb) == 128
+    assert round(1 / (8760 * p_pois)) == 6 and abs(aic_pois - aic_nb - 1701) < 1
+    assert round(8760 * p_pois, 2) == 0.17 and abs(8760 * p_nb - 128) < 1
 
 
 def waiting_times(seed: int = 1, n: int = 500) -> np.ndarray:
@@ -78,9 +78,9 @@ def example_2_waiting_times() -> None:
     naive_e = stats.kstest(x, "expon", args=(loc_e, scale_e)).pvalue
     naive_w = stats.kstest(x, "weibull_min", args=(c_w, loc_w, scale_w)).pvalue
     print(f"ex2 naive KS p-value: exponential={naive_e:.2e} Weibull={naive_w:.2f}")
-    assert round(scale_e, 2) == 2.45 and round(c_w, 2) == 0.69 and round(scale_w, 2) == 1.91
-    assert round(aic_e) == 1900 and round(aic_w) == 1766
-    assert naive_e < 1e-10 and round(naive_w, 2) == 0.94
+    assert round(scale_e, 2) == 2.45 and abs(c_w - 0.69) < 0.01 and abs(scale_w - 1.91) < 0.01
+    assert round(aic_e) == 1900 and abs(aic_w - 1766) < 1
+    assert abs(naive_e / 5.8e-12 - 1) < 0.01 and abs(naive_w - 0.94) < 0.01
 
     gof = stats.goodness_of_fit(
         stats.weibull_min,
@@ -91,7 +91,7 @@ def example_2_waiting_times() -> None:
         rng=np.random.default_rng(11),
     )
     print(f"ex2 parametric-bootstrap Anderson-Darling p-value for Weibull={gof.pvalue:.2f}")
-    assert round(gof.pvalue, 2) == 0.53
+    assert abs(gof.pvalue - 0.53) < 0.02
 
     p_tail_e = stats.expon.sf(14, loc_e, scale_e)
     p_tail_w = stats.weibull_min.sf(14, c_w, loc_w, scale_w)
@@ -100,7 +100,7 @@ def example_2_waiting_times() -> None:
         f"ex2 P(gap > 14 days): empirical={p_tail_emp:.3f} exponential={p_tail_e:.4f} "
         f"Weibull={p_tail_w:.3f}"
     )
-    assert round(p_tail_emp, 3) == 0.018 and round(p_tail_w, 3) == 0.019
+    assert round(p_tail_emp, 3) == 0.018 and abs(p_tail_w - 0.019) < 0.001
     assert round(p_tail_e, 4) == 0.0033 and p_tail_w / p_tail_e > 5
 
 
@@ -146,8 +146,8 @@ def example_5_proportions(seed: int = 5) -> None:
     )
     true_lo, true_hi = stats.beta.ppf([0.05, 0.95], 8, 92)
     print(f"ex5 true Beta(8, 92) 90% range [{true_lo:.3f}, {true_hi:.3f}]")
-    assert round(a, 1) == 8.3 and round(b, 1) == 93.3 and round(a / (a + b), 3) == 0.082
-    assert round(lo, 3) == 0.042 and round(hi, 3) == 0.131
+    assert abs(a - 8.3) < 0.1 and abs(b - 93.3) < 0.1 and abs(a / (a + b) - 0.082) < 0.001
+    assert abs(lo - 0.042) < 0.001 and abs(hi - 0.131) < 0.001
 
 
 def example_6_heavy_tail(seed: int = 6) -> None:

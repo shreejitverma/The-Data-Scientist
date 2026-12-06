@@ -92,14 +92,12 @@ def example_3_threshold_choice() -> None:
     print(f"ex3 cost at 0.5={cost_at_half:.0f} cost at 0.09={cost_at_theory:.0f}")
     print(f"ex3 cost at best={min(costs):.0f} saving vs 0.5={1 - min(costs) / cost_at_half:.0%}")
     assert 0.04 < y_te.mean() < 0.07
-    assert round(roc_auc_score(y_te, p), 2) == 0.85
-    assert round(average_precision_score(y_te, p), 2) == 0.32
-    assert round(1 - min(costs) / cost_at_half, 2) == 0.36
-    assert round(log_loss(y_te, p), 3) == 0.162
+    assert abs(roc_auc_score(y_te, p) - 0.85) < 0.01
+    assert abs(average_precision_score(y_te, p) - 0.32) < 0.01
+    assert abs(1 - min(costs) / cost_at_half - 0.36) < 0.02
+    assert abs(log_loss(y_te, p) - 0.16) < 0.005
     assert round(best, 2) == 0.10
-    assert round(cost_at_half) == 9899
-    assert round(cost_at_theory) == 6518
-    assert round(min(costs)) == 6371
+    assert np.allclose([cost_at_half, cost_at_theory, min(costs)], [9_900, 6_500, 6_400], rtol=0.01)
     assert abs(best - theory) <= 0.03, "calibrated model: optimal cutoff near c_fp/(c_fp+c_fn)"
     assert cost_at_theory <= 1.03 * min(costs)
     assert min(costs) < 0.8 * cost_at_half

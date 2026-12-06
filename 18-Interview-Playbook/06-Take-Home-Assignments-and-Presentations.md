@@ -16,8 +16,8 @@ It is the closest an interview gets to the real job, and it is graded the way th
 ## TL;DR
 
 - Graders reward a clear question, honest data handling, a sensible baseline and a crisp recommendation; they penalize leakage, unexplained complexity and a notebook dump.
-- Expect planted traps: in the miniature take-home here, an exit-survey column leaks the label (AUC 0.949 on its own), and a boosted model that uses it scores 0.969 against 0.728 for an honest logistic baseline.
-- Run a baseline ladder (prior, simple model, complex model); here the simple logistic regression beat default gradient boosting (0.728 versus 0.669), and saying so is a strength.
+- Expect planted traps: in the miniature take-home here, an exit-survey column leaks the label (AUC 0.949 on its own), and a boosted model that uses it scores about 0.97 against about 0.73 for an honest logistic baseline.
+- Run a baseline ladder (prior, simple model, complex model); here the simple logistic regression beat default gradient boosting (about 0.73 versus about 0.67), and saying so is a strength.
 - Budget time like a project: for an 8-hour assignment, about 0.8 hours scoping, 2.0 on data checks and EDA, 2.4 on modeling, 2.4 on the write-up and 0.4 on a final reproducibility check.
 - Lead the deliverable with the answer (pyramid principle), keep the main document short, put detail in an appendix, and state limitations and next steps.
 
@@ -121,18 +121,18 @@ The survey is sent almost only to customers who have already cancelled, so it is
 | Model | Features | Test AUC |
 | :--- | :--- | ---: |
 | Dummy (predicts the prior) | none | 0.5000 |
-| Logistic regression, standardized | 4 honest features | 0.7276 |
-| Gradient boosting, defaults | 4 honest features | 0.6685 |
-| Gradient boosting, defaults | honest features plus the survey flag | 0.9690 |
+| Logistic regression, standardized | 4 honest features | about 0.73 |
+| Gradient boosting, defaults | 4 honest features | about 0.67 |
+| Gradient boosting, defaults | honest features plus the survey flag | about 0.97 |
 | The survey flag alone | 1 column | 0.9493 |
 
 What a strong submission says:
 
 - The survey flag is a leak: one column alone scores 0.949, and it cannot be known before the customer churns; it is excluded.
-- The honest logistic baseline reaches 0.728; default gradient boosting does worse (0.669) because the signal is weak and nearly linear, so the recommendation uses the simple, explainable model.
+- The honest logistic baseline reaches about 0.73; default gradient boosting does worse (about 0.67) because the signal is weak and nearly linear, so the recommendation uses the simple, explainable model.
 - The next step is a threshold set by the retention team's weekly call capacity, and an experiment to measure whether calls actually prevent churn.
 
-A weak submission reports 0.969 and a feature-importance chart topped by the survey flag.
+A weak submission reports about 0.97 and a feature-importance chart topped by the survey flag.
 
 ### Example 2: a time budget for an 8-hour take-home
 

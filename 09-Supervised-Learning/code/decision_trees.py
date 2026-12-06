@@ -91,12 +91,12 @@ def example_3_cost_complexity_pruning() -> None:
     print(f"ex3 5-fold cv accuracy full={cv_full:.3f} pruned={grid.best_score_:.3f}")
     assert len(path.ccp_alphas) == 12 and full.score(X_tr, y_tr) == 1.0
     assert full.get_n_leaves() == 16 and full.get_depth() == 6
-    assert round(full.score(X_te, y_te), 3) == 0.906
-    assert round(grid.best_params_["ccp_alpha"], 4) == 0.0196
+    assert abs(full.score(X_te, y_te) - 0.906) < 0.01
+    assert abs(grid.best_params_["ccp_alpha"] - 0.0196) < 1e-4
     assert pruned.get_n_leaves() == 4 and pruned.get_depth() == 3
-    assert round(pruned.score(X_tr, y_tr), 3) == 0.962
-    assert round(pruned.score(X_te, y_te), 3) == 0.901
-    assert round(cv_full, 3) == 0.917 and round(grid.best_score_, 3) == 0.925
+    assert abs(pruned.score(X_tr, y_tr) - 0.962) < 0.01
+    assert abs(pruned.score(X_te, y_te) - 0.901) < 0.01
+    assert abs(cv_full - 0.917) < 0.01 and abs(grid.best_score_ - 0.925) < 0.01
 
 
 def example_4_instability(n_boot: int = 200) -> None:
@@ -116,13 +116,10 @@ def example_4_instability(n_boot: int = 200) -> None:
     disagree = float(np.mean(t_a.predict(X) != t_b.predict(X)))
     print(f"ex4 root feature over {n_boot} bootstraps: {top}, distinct={len(roots)}")
     print(f"ex4 two full trees on disjoint halves disagree on {disagree:.1%} of all rows")
-    assert len(roots) == 5
-    assert [(str(k), v) for k, v in top] == [
-        ("worst perimeter", 79),
-        ("worst concave points", 36),
-        ("worst radius", 33),
-    ]
-    assert round(disagree, 3) == 0.058
+    assert len(roots) == 5 and top[0][0] == "worst perimeter"
+    ref = {"worst perimeter": 79, "worst concave points": 36, "worst radius": 33}
+    assert all(abs(roots[k] - v) <= 5 for k, v in ref.items())
+    assert abs(disagree - 0.058) < 0.01
 
 
 def example_5_missing_values(n: int = 4000) -> None:
@@ -144,8 +141,9 @@ def example_5_missing_values(n: int = 4000) -> None:
     print(f"ex5 cv accuracy native NaN={native:.3f} mean-impute={mean_imp:.3f}")
     print(f"ex5 cv accuracy mean-impute + indicator={indicator:.3f}")
     assert round(miss.mean(), 3) == 0.245
-    assert round(native, 3) == 0.863 and round(mean_imp, 3) == 0.854
-    assert round(indicator, 3) == 0.854
+    assert abs(native - 0.863) < 0.01 and abs(mean_imp - 0.854) < 0.01
+    assert abs(indicator - 0.854) < 0.01
+    assert native > mean_imp + 0.005 and abs(indicator - mean_imp) < 0.005
 
 
 def example_6_extrapolation() -> None:
@@ -154,7 +152,7 @@ def example_6_extrapolation() -> None:
     tree = DecisionTreeRegressor(max_depth=4).fit(x, 2 * x[:, 0])
     pred = tree.predict([[10.0], [20.0], [100.0]])
     print(f"ex6 predictions at x=10, 20, 100: {np.round(pred, 2)} (truth 20, 40, 200)")
-    assert np.allclose(pred, pred[0]) and round(pred[0], 2) == 19.4
+    assert np.allclose(pred, pred[0]) and abs(pred[0] - 19.4) < 0.01
 
 
 if __name__ == "__main__":

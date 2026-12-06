@@ -155,15 +155,15 @@ Training uses 4,000 reviews and testing 2,000 (positive rate 0.500).
 
 | Model | Test accuracy | Macro F1 |
 | :--- | ---: | ---: |
-| Naive Bayes, counts, unigrams | 0.581 | 0.580 |
-| Logistic regression, counts, unigrams | 0.615 | 0.615 |
-| Logistic regression, TF-IDF, unigrams | 0.597 | 0.597 |
-| Logistic regression, TF-IDF, unigrams and bigrams | 0.931 | 0.931 |
-| Linear SVM, TF-IDF, unigrams and bigrams | 0.926 | 0.926 |
+| Naive Bayes, counts, unigrams | 0.58 | 0.58 |
+| Logistic regression, counts, unigrams | 0.62 | 0.61 |
+| Logistic regression, TF-IDF, unigrams | 0.60 | 0.60 |
+| Logistic regression, TF-IDF, unigrams and bigrams | 0.93 | 0.93 |
+| Linear SVM, TF-IDF, unigrams and bigrams | 0.93 | 0.93 |
 
 Unigrams cannot tell "was good" from "was not good", so every unigram model sits near 0.6.
-Adding bigrams jumps accuracy above 0.92, close to the 0.95 ceiling set by the 5 percent label noise.
-The coefficients show why: "good" has weight +1.79, "not good" has -10.74, and "not" on its own is nearly neutral (+0.09).
+Adding bigrams jumps accuracy to about 0.93, close to the 0.95 ceiling set by the 5 percent label noise.
+The coefficients show why: "good" has weight about +1.8, "not good" about -10.7, and "not" on its own is nearly neutral (about +0.1).
 The strongest features are "was bad", "was awful", "not good" on one side and "not dull", "not bad", "was good" on the other.
 
 The training matrix has shape 4,000 by 8,641 with 111,827 nonzeros, a density of 0.32 percent.
@@ -175,14 +175,14 @@ Training on the first $n$ reviews of the same split, with unigrams and bigrams:
 
 | $n$ | Naive Bayes accuracy | Logistic regression accuracy |
 | ---: | ---: | ---: |
-| 50 | 0.526 | 0.546 |
-| 200 | 0.697 | 0.777 |
-| 1,000 | 0.788 | 0.897 |
-| 4,000 | 0.810 | 0.932 |
+| 50 | 0.53 | 0.55 |
+| 200 | 0.70 | 0.78 |
+| 1,000 | 0.79 | 0.90 |
+| 4,000 | 0.81 | 0.93 |
 
 Bigram features need data: each negated phrase is a separate feature that must be seen several times.
 Naive Bayes plateaus early and lower here because "not good" and its unigrams "not" and "good" vote independently, which the independence assumption counts twice.
-Ng and Jordan (2002) showed naive Bayes can win at very small $n$ in some tasks; on this one logistic regression is ahead at every size, so measure rather than assume.
+Ng and Jordan (2002) showed naive Bayes can win at very small $n$ in some tasks; on this one both are near chance at 50 reviews and logistic regression is ahead from 200 on, so measure rather than assume.
 
 ### Example 4: hashing collisions
 

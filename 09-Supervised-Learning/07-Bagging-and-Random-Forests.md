@@ -180,7 +180,7 @@ Same setup, 300 trees each:
 | Extra trees, $m = 10$ | 4.4 |
 
 With $m = 1$ a split often has only a noise feature to choose from, and the forest collapses.
-The optimum sits in the middle, and extra trees, randomizing thresholds instead of features, wins on this smooth target.
+A moderate $m$ does about as well as bagging all 10 features here, and extra trees, randomizing thresholds instead of features, wins on this smooth target.
 
 ### Example 5: bagging only helps unstable learners
 

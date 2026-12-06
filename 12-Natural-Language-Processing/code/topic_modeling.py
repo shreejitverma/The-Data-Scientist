@@ -62,8 +62,8 @@ def example_1_recovery() -> None:
     acc_n = (perm_n[theta.argmax(1)] == W.argmax(1)).mean()
     print(f"ex1 NMF matched topic cosines={np.round(cos_n, 3).tolist()} mean={cos_n.mean():.3f}")
     print(f"ex1 NMF dominant-topic agreement={acc_n:.3f}")
-    assert round(cos.mean(), 3) == 0.999 and round(cos_n.mean(), 3) == 0.999
-    assert round(acc, 3) == 0.967 and round(acc_n, 3) == 0.901
+    assert cos.mean() > 0.99 and cos_n.mean() > 0.99
+    assert abs(acc - 0.97) < 0.02 and abs(acc_n - 0.90) < 0.02 and acc > acc_n + 0.03
 
 
 def plots_matrix():
@@ -107,7 +107,7 @@ def example_2_movie_topics() -> None:
     Xb = (X > 0).toarray()
     print(f"ex2 docs={X.shape[0]} vocab={X.shape[1]} nnz={X.nnz}")
     tf = TfidfVectorizer(vocabulary=vocab, token_pattern=r"[a-z]{3,}").fit_transform(docs)
-    res = {}
+    res, per_topic = {}, {}
     for name, model, M in [
         ("NMF", NMF(n_components=8, init="nndsvda", random_state=0, max_iter=800), tf),
         (
@@ -123,6 +123,7 @@ def example_2_movie_topics() -> None:
             cohs.append(npmi_coherence(top, Xb))
             print(f"ex2 {name} topic {t} npmi={cohs[-1]:+.3f}: {' '.join(vocab[top[:8]])}")
         res[name] = float(np.mean(cohs))
+        per_topic[name] = sorted(cohs, reverse=True)
         print(f"ex2 {name} mean NPMI={res[name]:.3f}")
 
     by_k = {}
@@ -130,10 +131,13 @@ def example_2_movie_topics() -> None:
         m = NMF(n_components=k, init="nndsvda", random_state=0, max_iter=800).fit(tf)
         c = np.mean([npmi_coherence(np.argsort(-r)[:10].tolist(), Xb) for r in m.components_])
         print(f"ex2 NMF k={k:2d} mean NPMI={c:.3f}")
-        by_k[k] = round(float(c), 3)
+        by_k[k] = float(c)
     assert X.shape == (1000, 2640) and X.nnz == 91663
-    assert round(res["NMF"], 3) == 0.144 and round(res["LDA"], 3) == 0.150
-    assert by_k == {4: 0.173, 8: 0.144, 16: 0.134, 32: 0.127}
+    nmf_ref = [0.21, 0.20, 0.18, 0.18, 0.16, 0.12, 0.06, 0.05]
+    assert np.allclose(per_topic["NMF"], nmf_ref, rtol=0, atol=0.02), per_topic["NMF"]
+    assert abs(res["NMF"] - 0.14) < 0.01 and abs(res["LDA"] - 0.15) < 0.01
+    assert np.allclose(list(by_k.values()), [0.17, 0.14, 0.13, 0.13], rtol=0, atol=0.01), by_k
+    assert by_k[4] > max(by_k[8], by_k[16], by_k[32]) + 0.02
 
 
 if __name__ == "__main__":

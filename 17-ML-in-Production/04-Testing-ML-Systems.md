@@ -17,8 +17,8 @@ In ML the behavior is learned from data, so you must test the data, the learned 
 
 - Test three layers: **data** (schema, ranges, uniqueness, distributions at every boundary), **model** (behavior on chosen inputs, not just one aggregate metric), and **pipeline and infrastructure** (reproducible training, integration, rollback).
 - Behavioral model tests come in three kinds (Ribeiro et al., 2020): minimum functionality (obvious cases must be right), invariance (irrelevant changes must not move the prediction) and directional expectation (a known-direction change must move it the right way).
-- A directional test found that an unconstrained boosting model lowered predicted default risk for 38 percent of applicants when their credit utilization rose; a monotone-constrained model had zero violations and, here, a higher AUC (0.748 versus 0.694).
-- A metric regression test compares a candidate with a stored baseline using a tolerance set from sampling noise (here $2 \times$ bootstrap SE $= 0.028$ AUC); it catches a broken key feature but missed a broken minor one, so it is necessary, not sufficient.
+- A directional test found that an unconstrained boosting model lowered predicted default risk for about 38 percent of applicants when their credit utilization rose; a monotone-constrained model had zero violations and, here, a higher AUC (about 0.75 versus about 0.69).
+- A metric regression test compares a candidate with a stored baseline using a tolerance set from sampling noise (here $2 \times$ bootstrap SE, about 0.028 AUC); it catches a broken key feature but missed a broken minor one, so it is necessary, not sufficient.
 - Breck et al.'s ML Test Score has 28 tests in four sections; each scores 0.5 if done manually and 1 if automated, and the final score is the minimum section total, so the weakest area (usually monitoring) sets it.
 
 ## Learning objectives
@@ -153,22 +153,22 @@ Two histogram gradient boosting models are trained on the same 70 percent split:
 
 | Test | Unconstrained | Monotone |
 | :--- | ---: | ---: |
-| Test AUC | 0.694 | 0.748 |
-| DIR: share of applicants whose risk falls when utilization rises by 0.05 | 0.384 | 0.000 |
-| DIR: share whose risk falls with one more late payment | 0.111 | 0.000 |
+| Test AUC | about 0.69 | about 0.75 |
+| DIR: share of applicants whose risk falls when utilization rises by 0.05 | about 0.38 | 0.000 |
+| DIR: share whose risk falls with one more late payment | about 0.11 | 0.000 |
 | INV: max change when customer id is shuffled | 0 | 0 |
 | MFT: safe prototype below 0.10 and risky prototype above 0.50 | pass | pass |
 
-The unconstrained model would tell 38 percent of applicants that maxing out their card lowers their risk, a decision no lender could defend.
+The unconstrained model would tell about 38 percent of applicants that maxing out their card lowers their risk, a decision no lender could defend.
 Here the constraint also helped AUC because the unconstrained model overfit noise; constraints do not always raise AUC, but they always make the model's behavior match the domain.
 
 ### Example 3: a metric regression gate and its blind spot
 
-The accepted monotone model's test AUC, 0.748, is stored as the baseline; a 500-resample bootstrap gives SE 0.014, so the tolerance is $2 \times 0.014 = 0.028$ and the gate is $\text{AUC} \ge 0.720$.
+The accepted monotone model's test AUC, about 0.75, is stored as the baseline; a 500-resample bootstrap gives SE about 0.014, so the tolerance is twice that, about 0.028, and the gate is $\text{AUC} \ge$ about 0.72.
 
 - A healthy retrain passes.
-- A candidate whose utilization feature is broken (every value frozen at the mean, as when an upstream join fails) scores 0.709 and fails the gate.
-- A candidate whose account-age feature is broken scores 0.731 and **passes**, although a real feature has died.
+- A candidate whose utilization feature is broken (every value frozen at the mean, as when an upstream join fails) scores about 0.71 and fails the gate.
+- A candidate whose account-age feature is broken scores about 0.73 and **passes**, although a real feature has died.
 
 The aggregate gate caught the catastrophic failure and missed the quiet one; the data test on account age (a sudden zero variance) or a per-feature drift monitor would have caught it.
 

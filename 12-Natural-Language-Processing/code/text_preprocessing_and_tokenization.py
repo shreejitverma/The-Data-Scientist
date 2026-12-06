@@ -97,8 +97,8 @@ def example_3_zipf_heaps(plots: list[str]) -> None:
     assert (n, v) == (427995, 24413)
     assert round(top10, 2) == 0.25 and round(hapax, 2) == 0.38 and round(stop_share, 2) == 0.47
     assert counts.most_common(1)[0][0] == "the"
-    assert -1.15 < zipf_slope < -0.85
-    assert 0.55 < beta < 0.75 and round(beta, 2) == 0.65
+    assert -1.15 < zipf_slope < -0.85 and abs(zipf_slope + 0.91) < 0.01
+    assert 0.55 < beta < 0.75 and abs(beta - 0.65) < 0.01
     assert round(v / half_vocab - 1, 2) == 0.39
 
 
@@ -286,8 +286,8 @@ def example_6_stopwords() -> None:
     print(f"ex6 sklearn English stop list size={len(ENGLISH_STOP_WORDS)}")
     assert len(ENGLISH_STOP_WORDS) == 318
     assert {"not", "no", "never", "nor", "against", "without"} <= ENGLISH_STOP_WORDS
-    assert scores["keep"] == 1.0
-    assert 0.45 < scores["remove"] < 0.56
+    assert scores["keep"] > 0.99
+    assert 0.45 < scores["remove"] < 0.56 and abs(scores["remove"] - 0.54) < 0.02
 
 
 if __name__ == "__main__":

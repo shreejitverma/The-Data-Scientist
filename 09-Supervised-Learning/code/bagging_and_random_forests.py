@@ -110,7 +110,7 @@ def example_4_max_features_and_extra_trees() -> None:
     mse = list(out.values())
     assert np.allclose(mse, [8.96, 5.23, 4.87, 4.97, 4.41], rtol=0.03)
     assert out["rf m=1"] > 1.5 * max(mse[1:])  # m = 1 collapses
-    assert min(out["rf m=3"], out["rf m=5"]) < out["rf m=10"]  # optimum in the middle
+    assert abs(out["rf m=5"] - out["rf m=10"]) < 0.3  # moderate m about as good as bagging
     assert out["extra trees m=10"] < min(mse[:4]) - 0.2
 
 

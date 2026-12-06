@@ -208,9 +208,9 @@ Absolute timings depend on hardware and load, which is why the example asserts o
 A credit-risk-style model is trained on income, utilization and a late-payment count that is missing for 29.8 percent of rows; the pipeline imputes the training mean, 0.395.
 A hand-written serving path reproduces the scaler and the coefficients exactly but fills missing late counts with 0.
 
-- Rows with no missing value score identically; every row with a missing value moves, by up to 0.078 in probability.
-- Test AUC barely moves, from 0.697 to 0.691, so an offline ranking check would pass.
-- The mean predicted default rate falls from 0.182 to 0.170 while the observed rate is 0.183: the skewed service predicts about 6 percent less risk than the parity pipeline, exactly the error that matters for pricing or provisioning.
+- Rows with no missing value score identically; every row with a missing value moves, by up to about 0.08 in probability.
+- Test AUC barely moves, from about 0.70 to about 0.69, so an offline ranking check would pass.
+- The mean predicted default rate falls from about 0.18 to about 0.17 while the observed rate is 0.183: the skewed service predicts about 6 percent less risk than the parity pipeline, exactly the error that matters for pricing or provisioning.
 
 The fix is to serve the fitted pipeline itself, so imputation travels with the model.
 

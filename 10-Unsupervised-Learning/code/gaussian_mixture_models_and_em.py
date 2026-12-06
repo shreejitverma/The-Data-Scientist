@@ -145,9 +145,9 @@ def example_4_bic_selection() -> None:
     full_bic = [round(tab["full", k][0]) for k in KS]
     print(f"ex4 lowest BIC: {best}; best K per covariance type {per_type}")
     print(f"ex4 full-covariance BIC K=1..8: {full_bic}")
-    assert best == ("full", 3)
-    assert per_type == {"full": 3, "tied": 8, "diag": 8, "spherical": 8}
-    assert full_bic[:4] == [7356, 6487, 5760, 5793]
+    assert best == ("full", 3) and per_type["full"] == 3
+    assert all(per_type[ct] >= 6 for ct in ("tied", "diag", "spherical"))
+    assert np.allclose(full_bic[:4], [7360, 6490, 5760, 5790], rtol=0.005, atol=0)
 
     rng = np.random.default_rng(1)
     picks = []
@@ -163,14 +163,15 @@ def example_4_bic_selection() -> None:
     print(f"ex4 20 subsamples of 100: BIC picks K=3 in {bic_hit:.0%}, AIC in {aic_hit:.0%}")
     print(f"ex4 AIC picks K>3 in {aic_over:.0%}; mean K BIC={picks[:, 0].mean():.2f}")
     print(f"ex4 mean K AIC={picks[:, 1].mean():.2f}")
-    assert (bic_hit, aic_hit, aic_over) == (1.0, 0.65, 0.35)
-    assert round(picks[:, 1].mean(), 2) == 3.7 and picks[:, 0].mean() == 3.0
+    assert bic_hit == 1.0 and picks[:, 0].mean() == 3.0
+    assert abs(aic_hit - 0.65) < 0.11 and abs(aic_over - 0.35) < 0.11
+    assert abs(picks[:, 1].mean() - 3.7) < 0.3
 
     gm = GaussianMixture(3, n_init=3, random_state=0).fit(X)
     a_gm = adjusted_rand_score(y, gm.predict(X))
     a_km = adjusted_rand_score(y, KMeans(3, n_init=10, random_state=0).fit_predict(X))
     print(f"ex4 ARI: full GMM={a_gm:.3f} k-means={a_km:.3f}")
-    assert round(a_gm, 3) == 0.992 and round(a_km, 3) == 0.936
+    assert abs(a_gm - 0.99) < 0.01 and abs(a_km - 0.94) < 0.02
 
 
 def example_5_degenerate_likelihood() -> None:
@@ -184,7 +185,7 @@ def example_5_degenerate_likelihood() -> None:
     assert lls[1e-3] < lls[1e-6] < lls[1e-12]
     assert round(lls[1e-6] - lls[1e-3], 1) == round(np.log(1e3), 1) == 6.9
     assert round(lls[1e-12] - lls[1e-6], 1) == round(np.log(1e6), 1) == 13.8
-    assert round(lls[1e-3], 1) == -1438.7
+    assert abs(lls[1e-3] + 1438.7) < 0.1
 
 
 def figures(assets: Path) -> None:

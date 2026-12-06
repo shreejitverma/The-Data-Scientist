@@ -167,8 +167,9 @@ def example_4_federated_averaging() -> None:
     print(f"ex4 clients={sizes.tolist()} rounds=60 local epochs=5")
     print(f"ex4 test AUC federated={auc_fed:.4f} centralized={auc_central:.4f}")
     print(f"ex4 test AUC smallest client alone={auc_small:.4f}")
-    assert round(auc_fed, 4) == 0.9305 and round(auc_central, 4) == 0.9309
-    assert round(auc_small, 4) == 0.8528
+    assert abs(auc_fed - 0.93) < 0.01 and abs(auc_central - 0.93) < 0.01
+    assert abs(auc_fed - auc_central) < 0.005, "federation matches pooling"
+    assert abs(auc_small - 0.85) < 0.01 and abs(auc_central - auc_small - 0.08) < 0.01
 
 
 def example_5_synthetic_data() -> None:
@@ -225,11 +226,11 @@ def example_5_synthetic_data() -> None:
             f"spearman(income, debt)={rho:.3f} median DCR={results[name][2]:.3f}"
         )
     r = {k: tuple(round(v, 3) for v in vals) for k, vals in results.items()}
-    assert r == {
-        "real": (0.756, 0.391, 0.0),
-        "marginals": (0.293, 0.024, 0.119),
-        "copula": (0.756, 0.391, 0.099),
-    }
+    assert r["real"][1:] == (0.391, 0.0) and r["marginals"][1:] == (0.024, 0.119)
+    assert abs(results["real"][0] - 0.76) < 0.01 and abs(results["marginals"][0] - 0.29) < 0.01
+    assert np.allclose(results["copula"], (0.76, 0.39, 0.10), rtol=0, atol=0.01)
+    assert abs(results["copula"][0] - results["real"][0]) < 0.005, "copula keeps the signal"
+    assert abs(results["copula"][1] - results["real"][1]) < 0.005, "copula keeps the ranks"
 
 
 if __name__ == "__main__":

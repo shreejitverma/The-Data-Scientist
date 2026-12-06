@@ -18,8 +18,8 @@ With kernels, the same idea produces flexible nonlinear boundaries while only ev
 - A linear SVM maximizes the margin $2/\|w\|$ between classes; only the points on or inside the margin (the support vectors) determine the boundary.
 - The soft-margin SVM is hinge loss plus an L2 penalty: $\min \frac12\|w\|^2 + C\sum_i \max(0, 1 - y_i f(x_i))$; large $C$ means fewer margin violations and a narrower margin.
 - The dual problem depends on the data only through inner products, so replacing $x^\top x'$ with a kernel $k(x, x')$ fits a linear boundary in a richer feature space without building it.
-- For the RBF kernel, $\gamma$ sets how far each point's influence reaches: too small underfits, too large memorizes (train 0.990, test 0.857 at $\gamma = 100$).
-- Scale features first: RBF SVM on raw breast-cancer data scored 0.921 against 0.977 standardized.
+- For the RBF kernel, $\gamma$ sets how far each point's influence reaches: too small underfits, too large memorizes (train about 0.99, test about 0.86 at $\gamma = 100$).
+- Scale features first: RBF SVM on raw breast-cancer data scored about 0.92 against about 0.98 standardized.
 - SVMs still win on small to medium, high-dimensional data with a clear margin; they scale poorly past about $10^5$ rows and give no native probabilities.
 
 ## Learning objectives
@@ -184,16 +184,16 @@ The kernel did in one multiplication what the explicit map needed six dimensions
 
 569 tumors, 30 features with very different units, 5-fold stratified CV.
 
-- RBF `SVC` with defaults: accuracy 0.921 on raw features and 0.977 with `StandardScaler` in the pipeline.
+- RBF `SVC` with defaults: accuracy about 0.92 on raw features and about 0.98 with `StandardScaler` in the pipeline.
 - Linear SVM on standardized features:
 
 | $C$ | 0.01 | 0.1 | 1 | 10 | 100 | 1000 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CV accuracy | 0.970 | 0.977 | 0.975 | 0.963 | 0.961 | 0.953 |
-| Support vectors | 118 | 60 | 40 | 37 | 31 | 32 |
+| CV accuracy | about 0.97 | about 0.98 | about 0.98 | about 0.96 | about 0.96 | about 0.95 |
+| Support vectors | about 118 | about 60 | about 40 | about 37 | about 31 | about 32 |
 
-Raising $C$ shrinks the margin, so fewer points sit on or inside it and the support-vector count falls from 118 to about 30.
-Accuracy peaks at a moderate $C$ and declines as the model starts chasing individual tumors.
+Raising $C$ shrinks the margin, so fewer points sit on or inside it and the support-vector count falls from about 118 to about 30.
+Accuracy is highest for small and moderate $C$ and declines at large $C$ as the model starts chasing individual tumors.
 
 ### Example 5: gamma on two moons
 
@@ -201,9 +201,9 @@ Accuracy peaks at a moderate $C$ and declines as the model starts chasing indivi
 
 | $\gamma$ | 0.01 | 0.1 | 1 | 10 | 100 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Train accuracy | 0.843 | 0.883 | 0.937 | 0.940 | 0.990 |
-| Test accuracy | 0.827 | 0.850 | 0.880 | 0.883 | 0.857 |
-| Support vectors | 198 | 125 | 79 | 126 | 256 |
+| Train accuracy | about 0.84 | about 0.88 | about 0.94 | about 0.94 | about 0.99 |
+| Test accuracy | about 0.83 | about 0.85 | about 0.88 | about 0.88 | about 0.86 |
+| Support vectors | about 198 | about 125 | about 79 | about 126 | about 256 |
 
 Small $\gamma$ is nearly linear and underfits; $\gamma$ from 1 to 10 follows the moons; $\gamma = 100$ draws islands around individual points.
 The support-vector count is U-shaped: lowest where the model fits best.
@@ -214,8 +214,8 @@ SVR with $C = 10$ and $\gamma = 10$ on 200 noisy points from $\sin(2\pi x)$ with
 
 | $\epsilon$ | 0.01 | 0.1 | 0.3 | 0.5 |
 | :--- | ---: | ---: | ---: | ---: |
-| Support vectors | 192 | 132 | 27 | 9 |
-| Share of points strictly inside the tube | 0.05 | 0.36 | 0.88 | 0.97 |
+| Support vectors | about 192 | about 132 | about 27 | about 9 |
+| Share of points strictly inside the tube | about 0.05 | about 0.36 | about 0.88 | about 0.97 |
 
 A tube narrower than the noise makes almost every point a support vector; a tube wider than the noise leaves only a handful.
 

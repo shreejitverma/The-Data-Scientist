@@ -148,32 +148,33 @@ With 980 negatives and 20 positives, `compute_class_weight("balanced")` gives $1
 
 60,000 rows from a true logistic model with 8 features, split 50/25/25 into training, validation and test; the training set has 897 positives (2.99 percent).
 All models are logistic regressions.
+Metrics of fitted models are quoted to two decimals.
 
 | Method | Threshold | ROC AUC | PR AUC | Precision | Recall | F1 | Mean predicted $p$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Baseline | 0.50 | 0.856 | 0.261 | 0.690 | 0.045 | 0.084 | 0.030 |
-| Baseline | 0.16 (tuned) | 0.856 | 0.261 | 0.287 | 0.348 | 0.315 | 0.030 |
-| Class weight balanced | 0.50 | 0.855 | 0.260 | 0.094 | 0.777 | 0.168 | 0.314 |
-| Random oversampling | 0.50 | 0.855 | 0.260 | 0.094 | 0.777 | 0.167 | 0.314 |
-| Random undersampling | 0.50 | 0.855 | 0.260 | 0.092 | 0.775 | 0.164 | 0.317 |
-| SMOTE | 0.50 | 0.855 | 0.260 | 0.096 | 0.770 | 0.171 | 0.302 |
+| Baseline | 0.50 | 0.86 | 0.26 | 0.69 | 0.04 | 0.08 | 0.03 |
+| Baseline | about 0.16 (tuned) | 0.86 | 0.26 | 0.29 | 0.35 | 0.31 | 0.03 |
+| Class weight balanced | 0.50 | 0.86 | 0.26 | 0.09 | 0.78 | 0.17 | 0.31 |
+| Random oversampling | 0.50 | 0.86 | 0.26 | 0.09 | 0.78 | 0.17 | 0.31 |
+| Random undersampling | 0.50 | 0.86 | 0.26 | 0.09 | 0.77 | 0.16 | 0.32 |
+| SMOTE | 0.50 | 0.86 | 0.26 | 0.10 | 0.77 | 0.17 | 0.30 |
 
 What the table shows:
 
 - **Ranking is unchanged.**
-  ROC AUC and PR AUC move by at most 0.001: every method orders the cases almost identically.
+  ROC AUC and PR AUC move by less than 0.002: every method orders the cases almost identically.
 - **Rebalancing is threshold moving in disguise.**
-  At 0.5 the rebalanced models flag far more cases (recall 0.78, precision 0.09), which looks like an improvement in F1 from 0.084 to about 0.17.
-  But the baseline with a threshold tuned for F1 on the validation set reaches 0.315, beating all of them at 0.5.
+  At 0.5 the rebalanced models flag far more cases (recall about 0.77, precision about 0.09), which looks like an improvement in F1 from about 0.08 to about 0.17.
+  But the baseline with a threshold tuned for F1 on the validation set reaches about 0.31, beating all of them at 0.5.
 - **Tuned thresholds bring everything back together.**
-  With their own validation-tuned thresholds (0.84 to 0.88), the rebalanced models score test F1 between 0.318 and 0.328, within noise of the tuned baseline.
+  With their own validation-tuned thresholds (between 0.8 and 0.9), the rebalanced models score test F1 of about 0.32, within noise of the tuned baseline.
 - **Calibration is destroyed.**
-  The true positive rate is 3 percent, but the rebalanced models predict an average of 30 to 32 percent, and their Brier score is about 0.155 against the baseline's 0.0251.
+  The true positive rate is 3 percent, but the rebalanced models predict an average of 30 to 32 percent, and their Brier score is about 0.15 against the baseline's 0.025.
 
 ### Example 3: repairing undersampled probabilities
 
 Undersampling kept a fraction $\beta = 0.0308$ of the negatives (897 of 29,103).
-Applying $p = \beta p_s / (\beta p_s - p_s + 1)$ to the undersampled model's scores brings the mean prediction from 0.317 back to 0.031 and the Brier score back to 0.0251, the same as the baseline, with ROC AUC unchanged.
+Applying $p = \beta p_s / (\beta p_s - p_s + 1)$ to the undersampled model's scores brings the mean prediction from about 0.32 back to about 0.03 and the Brier score back to about 0.025, the same as the baseline, with ROC AUC unchanged.
 
 ## Pitfalls
 

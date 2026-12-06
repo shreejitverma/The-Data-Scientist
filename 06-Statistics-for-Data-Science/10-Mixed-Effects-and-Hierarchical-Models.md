@@ -18,9 +18,9 @@ A mixed effects model lets every group have its own parameters while learning ho
 - Use a mixed model when observations are clustered and you care about the groups, the population of groups, or both: $y_{ij} = \beta_0 + u_j + \varepsilon_{ij}$ with $u_j \sim N(0, \tau^2)$.
 - Partial pooling: each group's estimate is a precision-weighted blend of its own mean and the overall mean, with weight $\lambda_j = \tau^2/(\tau^2 + \sigma^2/n_j)$ on its own data.
   A 3-customer store keeps 22 percent of its own mean; a 198-customer store keeps 95 percent.
-- Partial pooling beats both extremes on accuracy: RMSE against the true store means is 0.407, versus 0.754 for raw store means and 0.542 for one grand mean.
-- When a treatment varies only between groups, a mixed model gives honest standard errors (0.330 against a naive 0.120), like cluster-robust OLS.
-- Random slopes let effects vary by group; ignoring that variation makes the average effect look three times more precise than it is.
+- Partial pooling beats both extremes on accuracy: RMSE against the true store means is about 0.407, versus 0.754 for raw store means and 0.542 for one grand mean.
+- When a treatment varies only between groups, a mixed model gives honest standard errors (about 0.330 against a naive 0.120), like cluster-robust OLS.
+- Random slopes let effects vary by group; ignoring that variation makes the average effect look about three times more precise than it is.
 
 ## Learning objectives
 
@@ -127,12 +127,12 @@ All numbers below are computed in [code/mixed_effects_and_hierarchical_models.py
 
 40 stores with 3 to 198 surveyed customers each (2,150 in total); true store means vary with SD 0.5 around 7, individual scores have noise SD 2.
 
-The random-intercept model estimates $\hat\tau = 0.605$, $\hat\sigma = 1.997$, $\hat\mu = 7.075$, so $\rho = 0.084$: 8 percent of the variation in a score is between stores.
+The random-intercept model estimates $\hat\tau \approx 0.605$, $\hat\sigma \approx 1.997$, $\hat\mu \approx 7.075$, so $\rho \approx 0.084$: 8 percent of the variation in a score is between stores.
 
 | Store | $n$ | Raw mean | Weight on own mean $\lambda_j$ | Partially pooled | True mean |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Smallest | 3 | 7.40 | 0.22 | 7.15 | 7.39 |
-| Largest | 198 | 8.06 | 0.95 | 8.01 | 7.79 |
+| Smallest | 3 | 7.40 | about 0.22 | about 7.15 | 7.39 |
+| Largest | 198 | 8.06 | about 0.95 | about 8.01 | 7.79 |
 
 The pooled estimates computed by hand from $\lambda_j$ match `MixedLM`'s predicted random effects exactly.
 Accuracy against the true store means over all 40 stores:
@@ -141,7 +141,7 @@ Accuracy against the true store means over all 40 stores:
 | :--- | :--- |
 | No pooling (each store's raw mean) | 0.754 |
 | Complete pooling (one grand mean) | 0.542 |
-| Partial pooling (mixed model) | 0.407 |
+| Partial pooling (mixed model) | about 0.407 |
 
 For the smallest store shrinkage happened to pull a lucky-looking but correct mean toward the center; that is the cost in individual cases.
 Across the chain it wins, which is the James-Stein result: a better total error, not a better estimate for every unit.
@@ -154,7 +154,7 @@ Across the chain it wins, which is the James-Stein result: a better total error,
 | :--- | :--- | :--- | :--- |
 | OLS, classic SE | 0.485 | 0.120 | 0.0001 |
 | OLS, cluster-robust SE | 0.485 | 0.325 | 0.135 |
-| Mixed model | 0.485 | 0.330 | 0.142 |
+| Mixed model | about 0.485 | about 0.330 | about 0.142 |
 
 The naive analysis claims overwhelming evidence from what is really a 30-store experiment.
 The mixed model and the cluster-robust SE agree: there is suggestive but inconclusive evidence, and the experiment needed more stores, not more customers per store (see [Power, Sample Size and MDE](../07-Experimentation-and-Causal-Inference/02-Power-Sample-Size-and-MDE.md)).
@@ -163,9 +163,9 @@ The mixed model and the cluster-robust SE agree: there is suggestive but inconcl
 
 50 stores, 60 transactions each, standardized price; the average slope is $-1$ and slopes vary across stores with SD 0.4.
 
-- Random intercepts and slopes: mean slope $-0.985$ (SE 0.062), slope SD 0.420, intercept SD 0.881.
-- About 95 percent of stores have slopes between $-1.81$ and $-0.16$: every store is price-sensitive, the most sensitive more than ten times as much as the least.
-- A random-intercept-only model reports the mean slope with SE 0.020, three times too optimistic, because it ignores that the 50 stores are a sample of possible slopes.
+- Random intercepts and slopes: mean slope about $-0.985$ (SE about 0.062), slope SD about 0.420, intercept SD about 0.881.
+- About 95 percent of stores have slopes between about $-1.81$ and about $-0.16$: every store is price-sensitive, the most sensitive more than ten times as much as the least.
+- A random-intercept-only model reports the mean slope with SE about 0.020, about three times too optimistic, because it ignores that the 50 stores are a sample of possible slopes.
 
 Store-level slopes (the predicted random effects) are what a pricing team would use to set store-specific discounts.
 

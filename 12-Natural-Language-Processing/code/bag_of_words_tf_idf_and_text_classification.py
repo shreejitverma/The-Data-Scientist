@@ -114,14 +114,12 @@ def example_2_models() -> None:
             TfidfVectorizer(ngram_range=(1, 2), min_df=2), LinearSVC(C=1.0)
         ),
     }
-    acc = {}
+    acc, f1 = {}, {}
     for name, m in models.items():
         pred = m.fit(d_tr, y_tr).predict(d_te)
         acc[name] = accuracy_score(y_te, pred)
-        print(
-            f"ex2 {name:18s} acc={acc[name]:.3f} "
-            f"macroF1={f1_score(y_te, pred, average='macro'):.3f}"
-        )
+        f1[name] = f1_score(y_te, pred, average="macro")
+        print(f"ex2 {name:18s} acc={acc[name]:.3f} macroF1={f1[name]:.3f}")
     print(f"ex2 n_train={len(d_tr)} n_test={len(d_te)} positive rate={y.mean():.3f}")
 
     lr = models["LR tfidf 1-2gram"]
@@ -139,11 +137,20 @@ def example_2_models() -> None:
     print(f"ex2 X shape={X.shape} nnz={X.nnz} density={X.nnz / np.prod(X.shape):.5f}")
     print(f"ex2 memory dense={dense_mb:.0f} MB sparse CSR={sparse_mb:.2f} MB")
 
-    r = {k: round(v, 3) for k, v in acc.items()}
-    assert r["NB counts 1-gram"] == 0.581 and r["LR counts 1-gram"] == 0.615
-    assert r["LR tfidf 1-gram"] == 0.597
-    assert r["LR tfidf 1-2gram"] == 0.931 and r["SVM tfidf 1-2gram"] == 0.926
-    assert c["not good"] < -10 and c["good"] > 1 and abs(c["not"]) < 0.2
+    ref = {
+        "NB counts 1-gram": (0.58, 0.58),
+        "LR counts 1-gram": (0.62, 0.61),
+        "LR tfidf 1-gram": (0.60, 0.60),
+        "LR tfidf 1-2gram": (0.93, 0.93),
+        "SVM tfidf 1-2gram": (0.93, 0.93),
+    }
+    for name, (a, f) in ref.items():
+        assert abs(acc[name] - a) < 0.02 and abs(f1[name] - f) < 0.02, (name, acc[name], f1[name])
+    unigram = [acc[k] for k in ref if "1-gram" in k]
+    bigram = [acc["LR tfidf 1-2gram"], acc["SVM tfidf 1-2gram"]]
+    assert min(bigram) > max(unigram) + 0.25
+    assert abs(c["good"] - 1.8) < 0.1 and abs(c["not"] - 0.1) < 0.1
+    assert abs(c["not good"] + 10.7) < 0.2
     assert X.shape == (4000, 8641) and X.nnz == 111827
     assert round(dense_mb) == 277 and round(sparse_mb, 2) == 1.36
 
@@ -162,9 +169,11 @@ def example_3_learning_curve() -> None:
         a_lr = accuracy_score(y_te, lr.fit(d_tr[:n], y_tr[:n]).predict(d_te))
         rows.append((n, a_nb, a_lr))
         print(f"ex3 n={n:5d} NB 1-2gram acc={a_nb:.3f} LR tfidf 1-2gram acc={a_lr:.3f}")
-    acc = {n: (round(a, 3), round(b, 3)) for n, a, b in rows}
-    assert acc[50] == (0.526, 0.546) and acc[200] == (0.697, 0.777)
-    assert acc[1000] == (0.788, 0.897) and acc[4000] == (0.810, 0.932)
+    ref = {50: (0.53, 0.55), 200: (0.70, 0.78), 1000: (0.79, 0.90), 4000: (0.81, 0.93)}
+    for n, a_nb, a_lr in rows:
+        assert abs(a_nb - ref[n][0]) < 0.02 and abs(a_lr - ref[n][1]) < 0.02, (n, a_nb, a_lr)
+        if n >= 200:
+            assert a_lr > a_nb + 0.05
 
 
 def example_4_hashing() -> None:

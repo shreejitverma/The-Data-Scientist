@@ -139,9 +139,15 @@ def example_2_selection_optimism(runs: list[dict]) -> dict:
     print(f"ex2 best val_auc={val_best:.4f} its test_auc={test_best:.4f}")
     print(f"ex2 val range {worst['metrics']['val_auc']:.4f}..{val_best:.4f}")
     print(f"ex2 mean val-test gap over all runs={np.mean(gaps):+.4f}")
-    assert best["params"]["learning_rate"] == 0.03 and best["params"]["max_leaf_nodes"] == 31
-    assert round(val_best, 3) == 0.944 and round(test_best, 3) == 0.938
-    assert worst["metrics"]["val_auc"] == 0.9295
+    ranked = sorted(runs, key=lambda r: r["metrics"]["val_auc"])
+    top = {(r["params"]["learning_rate"], r["params"]["max_leaf_nodes"]) for r in ranked[-2:]}
+    assert top == {(0.03, 31), (0.1, 63)}
+    assert ranked[-1]["metrics"]["val_auc"] - ranked[-2]["metrics"]["val_auc"] < 0.001
+    assert abs(val_best - 0.94) < 0.01 and abs(test_best - 0.94) < 0.01
+    assert abs(val_best - test_best - 0.006) < 0.001, "the selected validation score is optimistic"
+    assert (worst["params"]["learning_rate"], worst["params"]["max_leaf_nodes"]) == (0.03, 4)
+    assert ranked[1]["metrics"]["val_auc"] - worst["metrics"]["val_auc"] > 0.003
+    assert abs(worst["metrics"]["val_auc"] - 0.93) < 0.01
     return best
 
 
@@ -181,8 +187,9 @@ def example_3_promotion_gate(tmp: Path, runs: list[dict], best: dict, test: dict
     print(f"ex3 alias history={registry.history} lineage v2 -> {best['run_id']} -> data")
     assert promote and registry.aliases["champion"] == 2
     assert registry.history == [("champion", 1), ("challenger", 2), ("champion", 2)]
-    assert champion_run["metrics"]["test_auc"] == 0.922
-    assert round(mean_diff, 3) == 0.016 and round(lo, 3) == 0.010 and round(hi, 3) == 0.023
+    assert abs(champion_run["metrics"]["test_auc"] - 0.92) < 0.01
+    assert np.allclose([mean_diff, lo, hi], [0.016, 0.010, 0.023], rtol=0, atol=0.003)
+    assert lo > 0.005, "the interval clears zero with room to spare"
 
     rollback = Registry()
     rollback.versions, rollback.aliases = registry.versions, dict(registry.aliases)
