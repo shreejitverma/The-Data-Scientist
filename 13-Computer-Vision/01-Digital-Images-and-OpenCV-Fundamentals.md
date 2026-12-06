@@ -167,7 +167,7 @@ Adding in `int16` and clipping gives the intended 255.
 ### Example 3: luma and the BGR trap
 
 BT.601 luma differs from the plain channel average by 3.34 gray levels on average.
-Treating BGR data as RGB (that is, swapping the red and blue weights) changes the grayscale value by 5.00 levels on average and by up to 38.9 levels on strongly colored pixels.
+Treating BGR data as RGB (that is, swapping the red and blue weights) changes the grayscale value by 5.00 levels on average and by up to 38.85 levels on strongly colored pixels.
 For a color image fed to an RGB model the error is worse: every red object becomes blue.
 
 ### Example 4: segmenting the sky in HSV

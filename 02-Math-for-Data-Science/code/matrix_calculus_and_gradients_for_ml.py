@@ -155,7 +155,9 @@ def example_4_step_size() -> None:
     print(f"ex4 forward best h={best_f:.0e} err={fwd.min():.1e}")
     print(f"ex4 central best h={best_c:.0e} err={ctr.min():.1e}")
     print(f"ex4 central err at h=1e-12: {ctr[-1]:.1e}")
-    assert best_f == 1e-8 and best_c == 1e-5
+    # The central error is nearly flat from h = 1e-7 to 1e-5 (1e-5 and 1e-7 tie on
+    # macOS arm64), so libm rounding picks the winner: assert the plateau.
+    assert best_f == 1e-8 and 1e-7 <= best_c <= 1e-5
     # The error floors depend on the platform's libm; assert their orders of magnitude.
     assert 1e-9 < fwd.min() < 1e-7 and ctr.min() < 1e-9
     assert ctr[-1] > 1e-5  # too small a step: rounding error dominates

@@ -156,10 +156,11 @@ def example_6_learning_rate() -> None:
         res[lr] = np.mean(losses[-20:])
         print(f"ex6 Adam lr={lr:g}: mean loss over last 20 of 300 steps={res[lr]:.3f}")
     assert res[1e-3] < 0.3 < res[1e-5] and res[1.0] > res[1e-3] * 3
-    assert res[1e-1] < res[1e-3] / 2, "on this easy problem the larger good rate trains fastest"
-    # The lr=0.1 loss is the most platform-sensitive (0.024 on macOS, 0.040 on Linux).
+    assert res[1e-1] < res[1e-3], "on this easy problem the larger good rate trains fastest"
     assert abs(res[1e-5] - 2.28) < 0.01 and abs(res[1e-3] - 0.21) < 0.02
-    assert res[1e-1] < 0.1 and 2.2 < res[1.0] < 2.6
+    # The lr=0.1 and lr=1 runs are the most sensitive to float rounding: over seeds 0 to 29 on
+    # macOS arm64 they span 0.007 to 0.129 and 2.04 to 2.39, so assert those ranges.
+    assert res[1e-1] < 0.15 and 2.0 < res[1.0] < 2.6
 
 
 def example_7_random_labels() -> None:

@@ -209,10 +209,11 @@ Differentiate $e^x$ at $x = 1$ (true value $e$) with steps $h = 10^{-1}, \dots, 
 | Scheme | Best step | Smallest error |
 | :--- | --: | --: |
 | Forward difference | $10^{-8}$ | between $10^{-9}$ and $10^{-7}$ |
-| Central difference | $10^{-5}$ | below $10^{-9}$ |
+| Central difference | $10^{-7}$ to $10^{-5}$ | below $10^{-9}$ |
 
 At $h = 10^{-12}$ the central difference is off by more than $10^{-5}$: the subtraction cancels almost all significant digits.
-The best steps match the theory, $\sqrt{\epsilon}$ and $\epsilon^{1/3}$.
+The central error is nearly flat from $h = 10^{-7}$ to $10^{-5}$, so the platform's rounding decides which step in that range wins.
+The best steps sit near the theory, $\sqrt{\epsilon}$ and $\epsilon^{1/3}$.
 
 ### Example 5: forward and reverse mode on a tiny graph
 

@@ -163,8 +163,8 @@ Mean training loss over the last 20 of 300 Adam steps:
 | :--- | :--- |
 | $10^{-5}$ | about 2.28 (has barely moved from about 2.31, Example 1) |
 | $10^{-3}$ | about 0.21 |
-| $10^{-1}$ | below 0.1 |
-| $1$ | about 2.4 (diverged to chance) |
+| $10^{-1}$ | below 0.15 |
+| $1$ | between 2.0 and 2.6 (diverged to about chance) |
 
 Too small looks like a flat line, too large looks like chance or NaN; between them there is a wide good region, and on this easy problem the larger end of it trains fastest.
 Always check the validation curve too: the fastest-falling training loss is not always the best model.

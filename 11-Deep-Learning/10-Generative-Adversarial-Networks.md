@@ -162,14 +162,14 @@ A mode counts as covered if at least 1 percent of 5,000 samples fall within 0.15
 
 | Model | Modes covered | High-quality samples |
 | :--- | :--- | :--- |
-| Non-saturating GAN | 8/8 on macOS (at least 6/8 asserted) | about 0.70 |
-| WGAN-GP | 8/8 on macOS (at least 6/8 asserted) | about 0.2 |
+| Non-saturating GAN | 8/8 on macOS (at least 6/8 asserted) | about 0.70 on macOS (0.1 to 0.8 asserted) |
+| WGAN-GP | 8/8 on macOS (at least 6/8 asserted) | about 0.21 on macOS (0.1 to 0.8 asserted) |
 
 ![Real eight-Gaussian data and samples from a non-saturating GAN and a WGAN-GP](assets/gan-eight-gaussians.png)
 
 Neither model collapses here, but neither is sharp: a generator is a continuous map from a connected noise space, so it cannot jump between separate clusters and instead draws thin bridges between neighboring modes, the arcs in the figure.
-The non-saturating GAN puts about 70 percent of its samples on a mode; the WGAN-GP, with fewer generator steps and a smoother critic, also avoids collapse but leaves more samples in between (about 20 percent on a mode).
-Results on this toy depend on seeds, step counts and even the CPU platform (the WGAN-GP covers 8/8 modes on macOS arm64 but 7/8 on Linux x86-64, so the code asserts at least 6/8 for each), which is itself the lesson: GAN training needs several seeds and a sample-based check, not a single loss curve.
+On macOS arm64 the non-saturating GAN puts about 70 percent of its samples on a mode; the WGAN-GP, with fewer generator steps and a smoother critic, also avoids collapse but leaves more samples in between (about 20 percent on a mode).
+Results on this toy depend on seeds, step counts and even the CPU platform (the WGAN-GP covers 8/8 modes on macOS arm64 but 7/8 on Linux x86-64, so the code asserts at least 6/8 for each, and the high-quality fraction moves as much, so it asserts only 0.1 to 0.8), which is itself the lesson: GAN training needs several seeds and a sample-based check, not a single loss curve.
 
 ### Example 5: FID and its sample-size bias
 

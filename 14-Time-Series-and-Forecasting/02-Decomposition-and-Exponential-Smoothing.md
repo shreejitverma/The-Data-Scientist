@@ -207,11 +207,11 @@ An optimizer picks each method's smoothing weights, so the fitted methods' error
 
 ### Example 4: ETS model selection and intervals
 
-Fitting four ETS models to the same training data gives about these AICc values (the optimizer's end point moves by a few hundredths across platforms, so the example asserts each value within 0.3):
+Fitting four ETS models to the same training data gives about these AICc values (the example asserts each within 0.3, except ETS(A,A,A), whose flat likelihood lets the optimizer stop anywhere in a band a few units wide depending on platform and start values):
 
 | Model | AICc (about) |
 | :--- | ---: |
-| ETS(A,A,A) | 852 |
+| ETS(A,A,A) | between 847 and 855 |
 | ETS(M,A,M) | 746 |
 | ETS(M,Ad,M) | 756 |
 | ETS(M,N,M) | 780 |

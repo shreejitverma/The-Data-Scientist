@@ -52,10 +52,11 @@ def example_3_gray_and_bgr(img: np.ndarray) -> None:
     bgr_as_rgb = to_gray(img[..., ::-1])  # what happens if BGR data is treated as RGB
     print(f"ex3 luma vs plain average: mean |diff|={np.abs(luma - avg).mean():.2f} gray levels")
     print(f"ex3 BGR treated as RGB: mean |diff|={np.abs(luma - bgr_as_rgb).mean():.2f}")
-    print(f"ex3 BGR treated as RGB: max |diff|={np.abs(luma - bgr_as_rgb).max():.1f}")
+    print(f"ex3 BGR treated as RGB: max |diff|={np.abs(luma - bgr_as_rgb).max():.2f}")
     assert round(np.abs(luma - avg).mean(), 2) == 3.34
     assert round(np.abs(luma - bgr_as_rgb).mean(), 2) == 5.00
-    assert round(np.abs(luma - bgr_as_rgb).max(), 1) == 38.9
+    # The max is (0.299 - 0.114) * 210 = 38.85, a tie at one decimal, so compare at two.
+    assert abs(np.abs(luma - bgr_as_rgb).max() - 38.85) < 1e-9
 
 
 def rgb2hsv(rgb: np.ndarray) -> np.ndarray:

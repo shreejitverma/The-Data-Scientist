@@ -166,11 +166,13 @@ def example_4_ets_selection() -> None:
     best = min(results, key=lambda k: results[k].aicc)
     print(f"ex4 lowest AICc: {best}")
     assert best == "ETS(M,A,M)"
-    # ETS(A,A,A) is misspecified and its likelihood is flat near the optimum, so the optimizer
-    # stops a few hundredths apart on different platforms (852.14 on macOS arm64, 852.18 on
-    # Linux x86_64): compare AICc within 0.3, and keep the ranking margins.
+    # ETS(A,A,A) is misspecified and its likelihood is flat near the optimum: restarting the
+    # optimizer from start values perturbed by 1 percent ends anywhere from AICc 849.1 to 853.6
+    # (852.14 from the default start on macOS arm64), so assert it within that band. The other
+    # three move by a few thousandths under the same perturbation: compare them within 0.3.
     aicc = [r.aicc for r in results.values()]
-    assert np.allclose(aicc, [852.15, 746.33, 756.40, 779.77], atol=0.3)
+    assert 847 < aicc[0] < 855
+    assert np.allclose(aicc[1:], [746.33, 756.40, 779.77], atol=0.3)
     assert sorted(aicc)[1] - sorted(aicc)[0] > 5
     # Multiplicative-error intervals are simulated: fix the seed so the numbers are reproducible.
     pred = results[best].get_prediction(
