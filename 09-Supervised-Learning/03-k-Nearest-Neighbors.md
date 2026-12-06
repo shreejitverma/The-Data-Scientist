@@ -151,7 +151,8 @@ Proline alone accounts for 99.8 percent of the total feature variance, so raw Eu
 
 ### Example 2: a validation curve over k
 
-A noisy 8-feature problem with 600 rows (10 percent of labels flipped), standardized, 5-fold CV:
+A noisy 8-feature problem with 600 rows, standardized, 5-fold CV.
+`flip_y=0.1` gives 10 percent of the rows a label drawn at random from the two classes, so about half of those, 5 percent of all labels, actually change:
 
 | $k$ | 1 | 3 | 5 | 15 | 25 | 61 | 101 | 201 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

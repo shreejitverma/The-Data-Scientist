@@ -192,7 +192,8 @@ With 13,259 parameters, a full-covariance mixture in 50 dimensions needs tens of
 750 points from three elliptical, differently oriented Gaussians, fit for $K = 1, \dots, 8$ with every covariance type:
 
 - The lowest BIC overall is `full` with $K = 3$; its BIC values for $K = 1, \dots, 4$ are about 7,360, 6,490, 5,760 and 5,790.
-- Every restricted type has its lowest BIC at $K = 6$ or more: they approximate each tilted ellipse with several circles or axis-aligned ellipses.
+- Every restricted type has its lowest BIC at $K = 6$ or more, because none can give each cluster its own tilted ellipse.
+  `spherical` and `diag` approximate each tilted ellipse with several circles or axis-aligned ellipses; `tied` gives every component one shared full covariance matrix, so it can tilt, but only in a single orientation that fits none of the three differently oriented clusters.
 
 ![BIC against the number of components for each covariance type](assets/gmm-bic-covariance-types.png)
 

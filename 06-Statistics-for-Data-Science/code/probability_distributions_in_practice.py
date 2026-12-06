@@ -49,7 +49,7 @@ def example_1_counts() -> None:
     print(f"ex1 P(>= {k} in an hour): empirical={p_emp:.4f} Poisson={p_pois:.2e} NB={p_nb:.4f}")
     print(f"ex1 hours per year with >= {k}: Poisson={8760 * p_pois:.2f} NB={8760 * p_nb:.0f}")
 
-    assert round(mean, 2) == 3.98 and round(var / mean, 2) == 3.07
+    assert round(mean, 2) == 3.98 and round(var, 2) == 12.24 and round(var / mean, 2) == 3.07
     assert abs(mu - 3.98) < 0.01 and abs(size - 1.90) < 0.01
     assert round(aic_pois) == 11517 and abs(aic_nb - 9816) < 1
     assert round(p_emp, 3) == 0.018 and abs(p_nb - 0.0146) < 0.0001
@@ -127,7 +127,8 @@ def example_4_big_n_rejects_tiny_misfit(seed: int = 4) -> None:
     print(f"ex4 KS D={res.statistic:.4f} p={res.pvalue:.1e}; true max CDF gap={max_gap:.4f}")
     q_t, q_n = stats.t.ppf(0.999, 20), stats.norm.ppf(0.999, scale=sd_t)
     print(f"ex4 99.9th percentile: t(20)={q_t:.2f} matched normal={q_n:.2f}")
-    assert res.pvalue < 1e-9 and round(res.statistic, 4) == 0.0077 and round(max_gap, 4) == 0.0074
+    assert round(np.log10(res.pvalue)) == -10
+    assert round(res.statistic, 4) == 0.0077 and round(max_gap, 4) == 0.0074
     assert round(q_t, 2) == 3.55 and round(q_n, 2) == 3.26
 
 
@@ -148,6 +149,7 @@ def example_5_proportions(seed: int = 5) -> None:
     print(f"ex5 true Beta(8, 92) 90% range [{true_lo:.3f}, {true_hi:.3f}]")
     assert abs(a - 8.3) < 0.1 and abs(b - 93.3) < 0.1 and abs(a / (a + b) - 0.082) < 0.001
     assert abs(lo - 0.042) < 0.001 and abs(hi - 0.131) < 0.001
+    assert round(true_lo, 3) == 0.041 and round(true_hi, 3) == 0.129
 
 
 def example_6_heavy_tail(seed: int = 6) -> None:
@@ -165,7 +167,8 @@ def example_6_heavy_tail(seed: int = 6) -> None:
     ln_99, ln_9999 = stats.lognorm.ppf([0.99, 0.9999], s, loc, scale)
     assert round(true_99, 1) == 21.5 and round(ln_99, 1) == 8.5
     assert round(true_9999, 1) == 464.2 and round(ln_9999, 1) == 20.7
-    assert round(np.quantile(x, 0.9999), 1) == 252.9
+    assert round(np.quantile(x, 0.9999), 1) == 252.9 and round(np.quantile(x, 0.99), 1) == 18.9
+    assert round(xm * 0.5 ** (-1 / alpha), 1) == 1.6
     assert round(stats.lognorm.ppf(0.5, s, loc, scale), 1) == 1.9 and round(np.median(x), 1) == 1.6
 
 

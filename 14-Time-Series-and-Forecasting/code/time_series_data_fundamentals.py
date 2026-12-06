@@ -43,7 +43,7 @@ def example_1_resampling() -> None:
 
     # asfreq samples the value at each timestamp; resample aggregates the whole bin.
     # 2026-03-01 is a Sunday. "W-SUN" bins are labeled and closed on the right (Sunday), so the
-    # first weekly bin holds one day and the last holds the trailing Monday-Tuesday stub.
+    # first weekly bin holds that Sunday alone and the last holds only the trailing Monday, 03-30.
     weekly_last = daily_sum.resample("W-SUN").last()
     weekly_sum = daily_sum.resample("W-SUN").sum()
     weekly_days = daily_sum.resample("W-SUN").count()

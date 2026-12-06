@@ -167,6 +167,7 @@ def example_4_mcmc_diagnostics(seed: int = 3) -> None:
     assert round(results["tuned step"][0], 3) == 1.002 and round(results["tuned step"][1]) == 1056
     assert round(results["tiny step"][2], 2) == 0.99 and round(results["tuned step"][2], 2) == 0.48
     assert round(lo, 2) == -0.27 and round(hi, 2) == 0.12
+    assert np.mean(chains[:, 1] > 0) == 1.0 and chains.shape[0] == 20_000
 
 
 def example_5_posterior_predictive_check(seed: int = 4, draws: int = 4_000) -> None:

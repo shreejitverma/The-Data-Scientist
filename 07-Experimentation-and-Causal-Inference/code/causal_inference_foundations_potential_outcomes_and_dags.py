@@ -36,7 +36,7 @@ def example_1_potential_outcomes() -> None:
     print(f"ex1 naive difference={naive:.3f} = ATT {att:.3f} + selection bias {selection:.3f}")
     assert ate == 2.375 and att == 16 / 3 and atc == 0.6
     assert np.isclose(naive, att + selection)
-    assert round(naive, 3) == 8.933 and round(selection, 1) == 3.6
+    assert round(naive, 3) == 8.933 and round(selection, 3) == 3.6
 
 
 def example_2_confounding(n: int = 200_000) -> None:
@@ -48,7 +48,7 @@ def example_2_confounding(n: int = 200_000) -> None:
     naive = ols(y, t)[1]
     adjusted = ols(y, t, age)[1]
     print(f"ex2 true effect=2.000 naive={naive:.3f} adjusted for age={adjusted:.3f}")
-    assert abs(naive - 5.19) < 0.01 and abs(adjusted - 2) < 0.01
+    assert abs(naive - 5.19) < 0.005 and abs(adjusted - 2.003) < 5e-4
 
 
 def example_3_collider(n: int = 200_000) -> None:
@@ -59,7 +59,7 @@ def example_3_collider(n: int = 200_000) -> None:
     r_all = np.corrcoef(talent, looks)[0, 1]
     r_hired = np.corrcoef(talent[hired], looks[hired])[0, 1]
     print(f"ex3 corr(talent, looks): everyone={r_all:.3f} hired only={r_hired:.3f}")
-    assert abs(r_all) < 0.01 and abs(r_hired + 0.61) < 0.01
+    assert abs(r_all - 0.004) < 5e-4 and abs(r_hired + 0.61) < 0.005
 
     # Collider in a regression: T has no effect on Y, but both raise C.
     t = rng.normal(size=n)
@@ -68,7 +68,7 @@ def example_3_collider(n: int = 200_000) -> None:
     b_plain = ols(y, t)[1]
     b_collider = ols(y, t, c)[1]
     print(f"ex3 true effect=0 plain={b_plain:.3f} adjusting for collider={b_collider:.3f}")
-    assert abs(b_plain) < 0.01 and abs(b_collider + 0.50) < 0.01
+    assert abs(b_plain + 0.002) < 5e-4 and abs(b_collider + 0.500) < 5e-4
 
 
 def example_4_mediator(n: int = 200_000) -> None:
@@ -82,6 +82,7 @@ def example_4_mediator(n: int = 200_000) -> None:
     print(f"ex4 total effect={total:.3f} (truth 2.2)")
     print(f"ex4 controlling for the mediator={direct:.3f} (direct effect 1.0)")
     assert abs(total - 2.2) < 0.02 and abs(direct - 1.0) < 0.02
+    assert abs(total - 2.204) < 5e-4 and abs(direct - 0.996) < 5e-4
 
 
 def backdoor_ok(g: nx.DiGraph, t: str, y: str, z: set[str]) -> bool:
@@ -157,7 +158,7 @@ def example_6_m_bias(n: int = 200_000) -> None:
         f"ex6 backdoor: {{}} ok={backdoor_ok(g, 'T', 'Y', set())} "
         f"{{Z}} ok={backdoor_ok(g, 'T', 'Y', {'Z'})}"
     )
-    assert abs(plain - 1) < 0.01 and abs(with_z - 0.60) < 0.01
+    assert abs(plain - 1.001) < 5e-4 and abs(with_z - 0.603) < 5e-4
     assert backdoor_ok(g, "T", "Y", set()) and not backdoor_ok(g, "T", "Y", {"Z"})
 
 

@@ -108,7 +108,7 @@ def example_3_manipulation() -> None:
     above = int(np.sum((x >= 0) & (x < 0.05)))
     p = stats.binomtest(above, below + above, 0.5).pvalue
     print(f"ex3 counts within 0.05 of the cutoff: below={below} above={above} binomial p={p:.1e}")
-    assert above > 2.5 * below and p < 1e-50
+    assert above > 2.5 * below and 1e-54 < p < 1e-53
     assert (below, above) == (272, 761)
 
 

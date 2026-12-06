@@ -151,7 +151,7 @@ A categorical ID with 2,000 levels and 5,000 rows, with labels from a coin flip.
 - Wrong: replace each ID with the mean label of all rows with that ID (the row's own label included), then cross-validate.
   ROC AUC: 0.837.
 - Right: `TargetEncoder` inside the pipeline, which fits on the training fold and cross-fits within it.
-  ROC AUC: 0.492, the truth.
+  ROC AUC: about 0.49, chance level, which is the truth.
 
 With 2.5 rows per level, each row's own label is a large part of its encoded value, so the encoding nearly copies the label.
 [Feature Engineering](06-Feature-Engineering.md) shows how cross-fitting and smoothing make target encoding safe.

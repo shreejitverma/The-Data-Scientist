@@ -143,7 +143,7 @@ def example_2_cv_paths() -> None:
     assert abs(r2["ridge"] - 0.603) < 0.01
     assert abs(r2["lasso"] - 0.697) < 0.01 and abs(r2["enet"] - 0.697) < 0.01
     assert abs(lasso.alpha_ - 0.225) < 0.001 and nz_lasso == 28 and true_found == 9
-    assert enet.l1_ratio_ == 1.0 and nz_enet == 28
+    assert enet.l1_ratio_ == 1.0 and abs(enet.alpha_ - 0.225) < 0.001 and nz_enet == 28
     assert abs(alpha_1se - 0.392) < 0.001 and nz_1se == 17 and abs(r2_1se - 0.690) < 0.01
     assert abs(noise_r2 - r2["lasso"] - 0.03) < 0.01 and r2["lasso"] - r2_1se < 0.02
     assert abs(models["ridge"][-1].alpha_ - 31.6) < 0.1

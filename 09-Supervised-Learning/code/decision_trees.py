@@ -86,7 +86,15 @@ def example_3_cost_complexity_pruning() -> None:
         f"depth={pruned.get_depth()} train={pruned.score(X_tr, y_tr):.3f} "
         f"test={pruned.score(X_te, y_te):.3f}"
     )
-    print(export_text(pruned, feature_names=list(load_breast_cancer().feature_names)))
+    names = list(load_breast_cancer().feature_names)
+    print(export_text(pruned, feature_names=names))
+    t = pruned.tree_
+    rules = [
+        (names[f], round(float(th), 2))
+        for f, th in zip(t.feature, t.threshold, strict=True)
+        if f >= 0
+    ]
+    leaf_classes = [int(np.argmax(v)) for v, f in zip(t.value, t.feature, strict=True) if f < 0]
     cv_full = cross_val_score(DecisionTreeClassifier(random_state=0), X_tr, y_tr, cv=CV).mean()
     print(f"ex3 5-fold cv accuracy full={cv_full:.3f} pruned={grid.best_score_:.3f}")
     assert len(path.ccp_alphas) == 12 and full.score(X_tr, y_tr) == 1.0
@@ -94,6 +102,12 @@ def example_3_cost_complexity_pruning() -> None:
     assert abs(full.score(X_te, y_te) - 0.906) < 0.01
     assert abs(grid.best_params_["ccp_alpha"] - 0.0196) < 1e-4
     assert pruned.get_n_leaves() == 4 and pruned.get_depth() == 3
+    assert rules == [
+        ("worst perimeter", 106.10),
+        ("worst perimeter", 115.35),
+        ("mean texture", 19.48),
+    ]
+    assert leaf_classes == [1, 1, 0, 0]
     assert abs(pruned.score(X_tr, y_tr) - 0.962) < 0.01
     assert abs(pruned.score(X_te, y_te) - 0.901) < 0.01
     assert abs(cv_full - 0.917) < 0.01 and abs(grid.best_score_ - 0.925) < 0.01

@@ -196,7 +196,8 @@ Two gradient-boosting models on 3,000 training days, scored on 3,000 test days:
 
 ### Example 6: Huber against outliers
 
-500 points on the line $y = 2x + 5$ with unit noise, plus 25 gross outliers (40 to 80 units too high) at large $x$.
+500 points on the line $y = 2x + 5$ with unit noise.
+25 of them are drawn for corruption, but only those with $x > 5$ are shifted 40 to 80 units up, which gives 11 gross outliers, all at large $x$.
 OLS estimates a slope of 2.281; `HuberRegressor` estimates about 2.00, essentially the truth.
 
 ### Example 7: reading residuals

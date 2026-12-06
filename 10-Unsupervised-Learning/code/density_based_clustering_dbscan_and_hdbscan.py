@@ -124,7 +124,10 @@ def example_3_varying_density() -> None:
     assert np.unique(large[tight]).size == 1, "eps=0.5 merges the two tight clusters"
     assert n_clusters(small[tight]) == 2
     assert abs(sparse_noise_small - 0.95) < 0.01 and abs(sparse_found_large - 0.92) < 0.01
-    assert abs(sweep[best_eps][0] - 0.67) < 0.01 and abs(best_eps - 1.35) < 0.15
+    ties = [e for e in sweep if sweep[e][0] > sweep[best_eps][0] - 1e-9]
+    print(f"ex3 best ARI is shared by eps from {min(ties)} to {max(ties)}")
+    assert abs(sweep[best_eps][0] - 0.67) < 0.01 and (min(ties), max(ties)) == (1.35, 1.95)
+    assert sweep[0.5][1] == 2 and sweep[best_eps][1] == 2
     assert abs(sweep[0.2][0] - 0.54) < 0.01 and abs(sweep[0.5][0] - 0.61) < 0.01
 
     hd = HDBSCAN(min_cluster_size=20, copy=True).fit(X)

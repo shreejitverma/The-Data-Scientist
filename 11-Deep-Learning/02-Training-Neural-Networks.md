@@ -185,15 +185,15 @@ The table gives the standard deviation of the last layer's activations, to about
 
 | Weight scale | ReLU network | Tanh network |
 | :--- | :--- | :--- |
-| $\mathcal N(0, 1)$ | $8.1 \times 10^{20}$ | 0.974 (saturated at $\pm 1$) |
+| $\mathcal N(0, 1)$ | $8.1 \times 10^{20}$ | 0.97 (saturated at $\pm 1$) |
 | $\mathcal N(0, 0.01^2)$ | $8.1 \times 10^{-20}$ | $1.2 \times 10^{-16}$ |
-| Xavier | 0.00067 | 0.157 |
-| He | 0.686 | 0.553 |
+| Xavier | 0.00067 | 0.16 |
+| He | 0.69 | 0.55 |
 
 - With unit-variance weights each ReLU layer multiplies the second moment by $256/2 = 128$; after 20 layers the activations are astronomically large.
 - Tiny weights shrink the signal by the same exponential mechanism.
 - Xavier on ReLU loses a factor 2 in second moment per layer, so 20 layers leave about $2^{-10} \approx 10^{-3}$ of the signal; He initialization holds it near 1.
-- For tanh, unit-variance weights push every unit into saturation (std 0.974, values near $\pm 1$), where the derivative is zero and nothing learns.
+- For tanh, unit-variance weights push every unit into saturation (std about 0.97, values near $\pm 1$), where the derivative is zero and nothing learns.
 
 ### Example 2: loss gradients at the extremes
 

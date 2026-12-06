@@ -110,6 +110,9 @@ def example_3_recalibrate() -> dict[str, dict[str, float]]:
         out[f"cv {method}"] = report(
             f"ex3 naive Bayes + {method} (cv=5)", y_te, cv_model.predict_proba(X_te)[:, 1]
         )
+    sizes = (len(y_tr), len(y_cal), len(y_te))
+    print(f"ex3 rows: training={sizes[0]} calibration={sizes[1]} test={sizes[2]}")
+    assert sizes == (10_000, 10_000, 20_000)
     rf = RandomForestClassifier(n_estimators=200, random_state=0, n_jobs=1).fit(X_tr, y_tr)
     for method in ["sigmoid", "isotonic"]:
         prefit = CalibratedClassifierCV(FrozenEstimator(rf), method=method).fit(X_cal, y_cal)
@@ -211,7 +214,7 @@ if __name__ == "__main__":
     assert close(e3["cv isotonic"], (0.821, 0.170, 0.51, 0.018))
     assert close(e3["rf prefit sigmoid"], (0.982, 0.047, 0.17, 0.010))
     assert close(e3["rf prefit isotonic"], (0.982, 0.047, 0.17, 0.005))
-    # Recalibration is monotone, so ROC AUC barely moves; isotonic beats sigmoid for naive Bayes.
+    # ROC AUC barely moves; isotonic beats sigmoid for naive Bayes.
     for k in ["cv sigmoid", "cv isotonic"]:
         assert abs(e3[k]["roc_auc"] - e1["naive Bayes"]["roc_auc"]) < 0.002
     for k in ["rf prefit sigmoid", "rf prefit isotonic"]:

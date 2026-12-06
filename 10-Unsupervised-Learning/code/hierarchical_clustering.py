@@ -112,6 +112,11 @@ def example_3_cutting() -> None:
     assert len(np.unique(lab3)) == 3 and abs(ari3 - 0.91) < 0.02
     assert abs(threshold - 24.2) < 0.1
     assert len(pair) == 2
+    X_fig, y_fig = make_blobs(30, centers=3, cluster_std=1.0, random_state=4)
+    lab_fig = fcluster(linkage(X_fig, "ward"), 2, "maxclust")
+    pair_fig = np.bincount(y_fig[lab_fig == np.bincount(lab_fig).argmax()]).nonzero()[0].tolist()
+    print(f"ex3 figure's 30-point tree: the k=2 cut merges true blobs {pair_fig}")
+    assert pair_fig == pair
 
 
 def example_4_memory() -> None:

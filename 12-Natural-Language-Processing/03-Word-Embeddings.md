@@ -180,7 +180,7 @@ Using n-grams of length 3 to 6, "princess" has 26 and "princesses" has 34, of wh
 
 ### Example 4: count-based embeddings on real movie plots
 
-PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors (top cosines about right, within 0.02):
+PPMI plus SVD (100 dimensions, window 4, the 5,000 most frequent words) on the 428,000-token movie-plot corpus gives these nearest neighbors (top cosines to two decimals):
 
 | Query | Five nearest neighbors | Top cosine |
 | :--- | :--- | ---: |

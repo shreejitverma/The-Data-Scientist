@@ -182,7 +182,7 @@ The intervals stay honest, but the estimate is nearly useless; trimming or overl
 ### Example 4: an unmeasured confounder
 
 Drop $x_3$ from both models, as if app usage were not logged.
-AIPW now gives 2.206 with standard error 0.039 against the true 1.988: a bias of more than five standard errors, with nothing in the data to warn you.
+AIPW now gives about 2.206 with standard error about 0.039 against the true 1.988: a bias of more than five standard errors, with nothing in the data to warn you.
 
 ## Pitfalls
 

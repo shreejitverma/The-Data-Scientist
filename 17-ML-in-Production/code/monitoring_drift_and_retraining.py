@@ -203,14 +203,14 @@ def example_4_detection_delay() -> None:
         alarm = None
         for today in range(7, 200):
             last = today - delay  # newest day whose labels are known
-            if last < 7:
+            if last < 6:
                 continue
-            if daily[last - 7 : last].mean() < base - 3 * sd / np.sqrt(7):
+            if daily[last - 6 : last + 1].mean() < base - 3 * sd / np.sqrt(7):
                 alarm = today
                 break
         lag = alarm - change
-        print(f"ex4 label delay={delay:2d}: alarm on day {alarm}, {lag} days after change")
-        assert lag == {0: 2, 30: 32}[delay]
+        print(f"ex4 label delay={delay:2d}: alarm on day {alarm}, {lag} day(s) after change")
+        assert lag == {0: 1, 30: 31}[delay]
 
 
 if __name__ == "__main__":

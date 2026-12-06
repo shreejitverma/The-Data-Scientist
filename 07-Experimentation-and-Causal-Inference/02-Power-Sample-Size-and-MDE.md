@@ -151,7 +151,7 @@ Baseline conversion is 10 percent; the team wants to detect a 5 percent relative
 
 - The proportions formula gives **57,763 users per arm**.
 - The rule of 16 with $\sigma^2 = 0.1 \times 0.9$ gives 57,600, within 0.3 percent.
-- statsmodels `NormalIndPower` with Cohen's $h$ (an arcsine effect size) gives 57,756.
+- statsmodels `NormalIndPower` with Cohen's $h$ (an arcsine effect size) gives about 57,756.
 - Simulating 20,000 experiments at $n = 57{,}763$ with the pooled $z$ test rejects in 79.8 percent of them, within Monte Carlo error (0.28 points) of the planned 80 percent.
 - Detecting a 2.5 percent lift instead needs 228,555 per arm, 3.96 times as many.
 
@@ -177,7 +177,8 @@ At this sample size the central limit theorem has made the mean nearly normal, s
 
 The same 140,000 users split 50/50 give 87.0 percent power at a 5 percent lift.
 Split 90/10 (14,000 in treatment), the power falls to 46.4 percent.
-To recover the same precision, the 90/10 design needs 2.78 times the traffic, about 320,906 users.
+To reach the planned 80 percent power instead, the 90/10 design needs $25/9 \approx 2.78$ times the 115,526 users of Example 1's 50/50 design, 320,906 users after rounding up.
+At that size the 90/10 split has 80.3 percent power, so the variance ratio is a good guide even though the two arms' variances differ slightly.
 With four treatments sharing one control, the square-root rule gives the control a third of the traffic and each treatment a sixth.
 
 ## Pitfalls

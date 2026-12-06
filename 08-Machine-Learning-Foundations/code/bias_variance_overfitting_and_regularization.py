@@ -198,7 +198,12 @@ def figures(out_dir: Path) -> None:
     ax[0].set_title("Validation curve")
     ax[1].plot(DD_WIDTHS, dd, "o-", color="C3")
     ax[1].axvline(100, ls="--", color="grey", label="features = training rows (100)")
-    ax[1].set(xscale="log", yscale="log", xlabel="Random ReLU features", ylabel="Test MSE")
+    ax[1].set(
+        xscale="log",
+        yscale="log",
+        xlabel="Random ReLU features",
+        ylabel="MSE vs true function (test inputs)",
+    )
     ax[1].set_title("Double descent, min-norm least squares")
     for a in ax:
         a.legend()

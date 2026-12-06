@@ -27,6 +27,7 @@ def example_1_soft_lookup() -> None:
     keys = torch.tensor([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0]])
     values = torch.tensor([[10.0], [20.0], [30.0], [40.0]])
     query = torch.tensor([[0.2, 0.9]])  # closest to key 2 (index 1)
+    assert [round(x, 1) for x in (query @ keys.T)[0].tolist()] == [0.2, 0.9, -0.2, -0.9]
     rows = {}
     for scale in (1.0, 10.0):
         w = (scale * query @ keys.T).softmax(-1)
@@ -37,6 +38,8 @@ def example_1_soft_lookup() -> None:
         )
     assert rows[1.0][0].argmax().item() == 1 and rows[10.0][0][0, 1] > 0.999
     assert abs(rows[1.0][1] - 20.84) < 0.005 and abs(rows[10.0][1] - 19.99) < 0.005
+    assert [round(x, 3) for x in rows[1.0][0][0].tolist()] == [0.249, 0.501, 0.167, 0.083]
+    assert [round(x, 3) for x in rows[10.0][0][0].tolist()] == [0.001, 0.999, 0.0, 0.0]
 
 
 def example_2_why_sqrt_d() -> None:
@@ -130,7 +133,7 @@ def example_4_position() -> None:
     print(f"ex4 PE(m).PE(m+5) for m=0, 20, 70: {[round(v, 4) for v in dots.values()]}")
     vals = list(dots.values())
     assert max(vals) - min(vals) < 1e-4, "depends only on the offset"
-    assert abs(vals[0] - 23.504) < 1e-3
+    assert round(vals[0], 3) == 23.504
 
 
 def example_5_causal_mask() -> None:

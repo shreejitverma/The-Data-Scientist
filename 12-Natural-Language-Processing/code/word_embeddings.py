@@ -256,12 +256,18 @@ def example_4_movie_plots() -> None:
         out[q], top[q] = nn, float(np.sort(sims)[-2])
         print(f"ex4 {q:7s} count={counts[q]:4d} -> {nn}  top cos={top[q]:.2f}")
     print(f"ex4 tokens={sum(counts.values())} vocab kept={len(vocab)}")
-    assert out["police"][:3] == ["department", "detective", "inspector"]
-    assert out["gun"][0] == "pistol" and "husband" in out["wife"]
-    assert "pay" in out["money"] and "debt" in out["money"]
+    assert round(sum(counts.values()), -3) == 428_000 and len(vocab) == 5000
+    assert out == {
+        "police": ["department", "detective", "inspector", "detectives", "officers"],
+        "ship": ["aboard", "pike", "narada", "enterprise", "uss"],
+        "money": ["pay", "debt", "some", "million", "needs"],
+        "wife": ["daughter", "mother", "husband", "s", "now"],
+        "gun": ["pistol", "machine", "retrieves", "shoot", "shot"],
+        "monday": ["wilee", "envelope", "nima", "manny", "ticket"],
+    }, out
     assert counts["monday"] == 24 and counts["police"] == 487
     ref = {"police": 0.61, "ship": 0.71, "money": 0.61, "wife": 0.72, "gun": 0.63, "monday": 0.80}
-    assert all(abs(top[q] - v) < 0.02 for q, v in ref.items()), top  # SVD output, so a tolerance
+    assert all(abs(top[q] - v) < 0.005 for q, v in ref.items()), top  # SVD output, so a tolerance
     assert max(top, key=top.get) == "monday"  # the rare word gets the most confident neighbor
 
 

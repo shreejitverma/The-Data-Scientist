@@ -48,7 +48,7 @@ def example_1_log_and_box_cox() -> dict[str, float]:
         "skew_raw": float(skew(income)),
         "skew_log": float(skew(np.log(income))),
     }
-    print(f"ex1 CV R2 raw={raw:.3f} log={logged:.3f} box-cox lambda={lam:.3f}")
+    print(f"ex1 CV R2 raw={raw:.3f} log={logged:.3f} box-cox lambda={lam:.4f}")
     print(f"ex1 skewness raw={out['skew_raw']:.2f} after log={out['skew_log']:.3f}")
     return out
 
@@ -199,8 +199,8 @@ if __name__ == "__main__":
     e7 = example_7_point_in_time_aggregate()
 
     assert np.allclose([e1["raw"], e1["log"]], [0.644, 0.851], rtol=0, atol=0.001)
-    assert abs(e1["lambda"]) < 0.01  # Box-Cox picks lambda ~ 0, which is the log
-    assert round(e1["skew_raw"], 2) == 2.61 and abs(e1["skew_log"]) < 0.01
+    assert abs(e1["lambda"]) < 0.001  # Box-Cox picks lambda ~ 0, which is the log
+    assert round(e1["skew_raw"], 2) == 2.61 and round(e1["skew_log"], 3) == 0.001
     assert np.allclose(
         [e2["linear"], e2["bins10"], e2["spline8"]], [0.091, 0.778, 0.849], rtol=0, atol=0.001
     )

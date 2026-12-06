@@ -146,6 +146,7 @@ def example_3_external_indices() -> None:
     perm = np.array([2, 0, 3, 1])[truth]
     assert adjusted_rand_score(truth, perm) == 1.0
     assert np.isclose(normalized_mutual_info_score(truth, perm), 1.0)
+    assert np.isclose(adjusted_mutual_info_score(truth, perm), 1.0)
     out = {}
     for n_clusters in (4, 50, 200):
         rand = rng.integers(0, n_clusters, 600)

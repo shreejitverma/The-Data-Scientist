@@ -46,7 +46,7 @@ def c03_launch_decision() -> None:
     base = users * conv * order_value * (1 + retention * orders_per_retained)
     new = users * conv * 1.02 * order_value * (1 + retention * 0.995 * orders_per_retained)
     print(f"c03 90-day revenue base={base:,.0f} new={new:,.0f} change={new / base - 1:+.2%}")
-    assert r(new / base - 1, 4) == 0.0172
+    assert round(base) == 6_600_000 and round(new) == 6_713_640 and r(new / base - 1, 4) == 0.0172
 
 
 def c04_pricing_test_duration() -> None:
@@ -73,6 +73,7 @@ def c06_fermi_rideshare() -> None:
     daily = users * trips_per_user_week / 7
     drivers_needed = daily / (2.5 * 8)  # 2.5 trips per hour, 8-hour shift
     print(f"c06 daily trips ~ {daily:,.0f}; full-time drivers ~ {drivers_needed:,.0f}")
+    assert adults == 6_400_000 and users == 1_600_000
     assert round(daily, -3) == 343_000 and round(drivers_needed, -2) == 17_100
 
 
@@ -88,8 +89,9 @@ def c07_revenue_decomposition() -> None:
     }
     print(f"c07 revenue {rev0:,.0f} -> {rev1:,.0f} ({rev1 / rev0 - 1:+.2%})")
     print("c07 log contributions " + ", ".join(f"{k}={v:+.3f}" for k, v in logs.items()))
-    assert r(rev1 / rev0 - 1, 3) == -0.001
+    assert round(rev0) == 480_000 and round(rev1) == 479_688 and r(rev1 / rev0 - 1, 4) == -0.0007
     assert r(logs["DAU"], 3) == 0.095 and r(logs["payer rate"], 3) == -0.083
+    assert r(logs["ARPPU"], 3) == -0.013
 
 
 def c08_funnel() -> None:
@@ -115,7 +117,7 @@ def c11_srm() -> None:
     control, treatment = 50_600, 49_400
     res = stats.chisquare([control, treatment])
     print(f"c11 SRM chi2={res.statistic:.2f} p={res.pvalue:.5f}")
-    assert r(res.statistic, 2) == 14.4 and res.pvalue < 0.001
+    assert r(res.statistic, 2) == 14.4 and r(res.pvalue, 5) == 0.00015
 
 
 def c13_diff_in_diff() -> None:

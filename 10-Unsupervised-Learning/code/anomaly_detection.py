@@ -98,6 +98,10 @@ def example_2_global_structure() -> None:
     # The joint-structure detectors win clearly; isolation forest is barely above random AP.
     assert all(ee_auc > res[d][0] + 0.01 and ee_ap > res[d][1] + 0.05 for d in ref)
     assert res["Isolation forest"][1] < 3 * y.mean()
+    by_auc = sorted(res, key=lambda d: res[d][0])
+    assert (
+        by_auc[:2] == ["max abs z-score", "Isolation forest"] and by_auc[-1] == "Elliptic envelope"
+    )
 
 
 def example_3_local_outliers() -> None:
@@ -118,6 +122,7 @@ def example_3_local_outliers() -> None:
     lof_auc, lof_ap = res["LOF"]
     assert lof_auc > 0.99 and near((lof_ap,), (0.68,))
     assert all(lof_ap > 10 * res[d][1] for d in ref), "LOF wins by an order of magnitude in AP"
+    assert sorted(res, key=lambda d: -res[d][0])[:2] == ["LOF", "Isolation forest"]
 
 
 def example_4_masking() -> None:
@@ -149,12 +154,18 @@ def example_5_few_labels() -> None:
     for _ in range(500):
         idx = np.r_[rng.choice(pos, 10, replace=False), rng.choice(neg, 1000, replace=False)]
         aps.append(average_precision_score(y[idx], s[idx]))
-    lo, hi = np.percentile(aps, [5, 95])
+    lo, med, hi = np.percentile(aps, [5, 50, 95])
+    full_ap = average_precision_score(y, s)
+    rate = 10 / (10 + 1000)
     top = np.argsort(-s)[:40]
     p_at_40 = y[top].mean()
+    print(f"ex5 anomaly rate per draw={rate:.3f} versus {y.mean():.3f} in the full data")
     print(f"ex5 LOF AP with 10 labeled anomalies: 90% of draws in [{lo:.2f}, {hi:.2f}]")
+    print(f"ex5 median AP over draws={med:.2f}; AP on the full data={full_ap:.2f}")
     print(f"ex5 LOF precision at the top 40 (review capacity): {p_at_40:.2f}")
+    assert round(rate, 2) == 0.01 and round(y.mean(), 2) == 0.02
     assert abs(lo - 0.68) < 0.02 and abs(hi - 0.96) < 0.02
+    assert abs(med - 0.84) < 0.02 and abs(full_ap - 0.87) < 0.01 and med < full_ap
     assert abs(p_at_40 - 0.80) < 0.03
 
 

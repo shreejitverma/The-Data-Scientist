@@ -31,12 +31,13 @@ Both are judged against what the series was expected to do, so the core skill is
 
 ## Core concepts
 
-### Point anomalies, collective anomalies and change points
+### Point, contextual and collective anomalies, and change points
 
 | Kind | Example | Method |
 | :--- | :--- | :--- |
 | Point anomaly | One day's orders double during a bot attack | Residual z-score, generalized ESD |
-| Collective (contextual) anomaly | Normal-looking traffic at 3 a.m. that would be typical at 3 p.m. | Residuals against a seasonal expectation |
+| Contextual anomaly | Traffic at 3 a.m. at a level that would be typical at 3 p.m. but is far above the usual 3 a.m. level | Residuals against a seasonal expectation |
+| Collective anomaly | A sensor stuck at one in-range reading for hours: no single value is unusual, the run is | Rolling-window statistics (variance, MAD) over the run |
 | Level shift (persistent) | Conversion drops 5 percent after a release and stays down | CUSUM, change-point detection |
 | Variance change | A sensor becomes noisy | Change-point detection on variance, rolling MAD |
 | Trend change | Growth slows | Change points in slope; compare forecasts with actuals |

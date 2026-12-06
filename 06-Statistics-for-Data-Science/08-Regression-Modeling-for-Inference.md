@@ -18,7 +18,7 @@ Getting the question right (what to hold fixed), the scale right (logs, interact
 - Write models as formulas in statsmodels (`smf.ols("np.log(salary) ~ experience + C(edu) + remote", data=df)`), and read each coefficient on its scale: in a log-outcome model, $e^{\beta} - 1$ is the percent change per unit.
 - With an interaction, the main effect is the effect when the other variable is 0; center continuous variables so it is the effect at the mean (here $-8.6$ percent at 0 years of experience versus $-3.1$ percent at the mean).
 - Categorical coding changes coefficients and their meaning, never the fit; always name the reference level.
-- Controls are for confounders: omitting store size triples an ad-spend effect (6.41 versus 2.44); adjusting for a mediator erases a real effect (19.5 to $-0.3$).
+- Controls are for confounders: omitting store size inflates an ad-spend effect 2.6-fold (about 6.41 versus 2.44); adjusting for a mediator erases a real effect (19.5 to $-0.3$).
   Draw the causal graph before choosing controls.
 - Default to heteroskedasticity-robust (HC3) standard errors, and cluster them when observations share a group; here clustering multiplies the SE by 3.75 and turns $p < 10^{-10}$ into $p = 0.078$.
 
@@ -205,10 +205,10 @@ All three produce identical fitted values; only the questions the coefficients a
 
 500 stores; bigger stores spend more on ads and sell more; the true effect of one unit of spend is 2.
 
-- `sales ~ spend`: 6.41.
+- `sales ~ spend`: about 6.41.
   Store size is attributed to spend.
-- `sales ~ spend + size`: 2.44, 95 percent CI [2.00, 2.87], which includes the truth.
-- The omitted-variable formula reproduces the gap exactly in-sample: naive slope = adjusted slope + size coefficient times the slope of size on spend; with the true size effect of 50 it predicts $2 + 50\delta = 6.33$.
+- `sales ~ spend + size`: about 2.44, 95 percent CI about [1.998, 2.87], which just includes the truth.
+- The omitted-variable formula reproduces the gap exactly in-sample: naive slope = adjusted slope + size coefficient times the slope of size on spend; with the true size effect of 50 it predicts $2 + 50\delta \approx 6.33$.
 
 ### Example 5: robust and clustered standard errors
 

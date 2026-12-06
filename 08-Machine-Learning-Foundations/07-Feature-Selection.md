@@ -173,7 +173,7 @@ Logistic regression, 5-fold CV accuracy:
 - Top 6 by ANOVA F, selected inside each training fold: about 0.75.
 - Only $x_0$ to $x_3$ (an oracle that knows the truth): about 0.76.
 
-For an unregularized model with 44 noise features on 800 rows, honest in-pipeline selection recovers most of the gap to the oracle.
+For a logistic regression with only the default mild L2 penalty, 44 noise features on 800 rows still cost accuracy, and honest in-pipeline selection recovers most of the gap to the oracle.
 
 ### Example 6: a correlated proxy hides importance
 

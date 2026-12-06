@@ -169,7 +169,7 @@ The heteroskedasticity-robust (HC0 sandwich) standard error averages 5 to 7 perc
 ### Example 3: manipulation at the threshold
 
 Among 20,000 users, half of those within 0.05 below the threshold push themselves over it (for example, by adding a cheap item to reach free shipping).
-Within 0.05 of the cutoff there are 272 users below and 761 above, where about equal counts are expected; a binomial test gives $p \approx 4 \times 10^{-54}$.
+Within 0.05 of the cutoff there are 272 users below and 761 above, where about equal counts are expected; a binomial test gives $p$ of order $10^{-54}$.
 Those who moved are the most motivated users, so an RD on these data would confuse motivation with the effect of free shipping.
 
 ### Example 4: a fuzzy RD

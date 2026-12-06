@@ -20,7 +20,7 @@ This note is the practitioner's view: what the libraries do differently, which h
 - Tune in order: fix a learning rate and let early stopping pick the rounds, then tree size and leaf minimums, then row and column subsampling, then penalties; lower the learning rate last.
 - Never boost without early stopping: at learning rate 0.3, 1,000 rounds gave test log loss about 1.15 against about 0.555 at the early-stopped best round (about 20).
 - Native categorical support is convenient, not automatically best: on a 200-level category, scikit-learn's native split (log loss about 0.561) lost to one-hot (about 0.522) and cross-fitted target encoding (about 0.526), and did about as well as dropping the feature (about 0.558).
-- Monotonic constraints encode domain knowledge for free: the constrained model was monotone on every test row and at least as accurate.
+- Monotonic constraints encode domain knowledge at no measurable cost: the constrained model was monotone on all 300 probed test rows, and its test log loss and AUC stayed within 0.01 of the unconstrained model's.
 
 ## Learning objectives
 
@@ -196,7 +196,10 @@ Boosted fits can move by a few units in the third decimal on another platform (l
 
 ### Example 1: three libraries on the same data
 
-Each library uses learning rate 0.05, about 31-leaf trees, native categorical handling and early stopping with patience 50.
+Each library uses learning rate 0.05, native categorical handling and early stopping with patience 50, but the setups are not identical.
+LightGBM and XGBoost train on all 10,000 training rows, stop on the separate 5,000-row validation set and predict with their best round.
+scikit-learn's model holds out 20 percent of the training rows for its own stopping check (`validation_fraction=0.2`) and keeps every tree it grew, including the last 50 that did not improve the validation loss.
+LightGBM and scikit-learn cap trees at 31 leaves; XGBoost grows depth-wise to `max_depth=6`, up to 64 leaves.
 
 | Model | Rounds kept | Test log loss | Test ROC AUC |
 | :--- | ---: | ---: | ---: |
@@ -205,7 +208,9 @@ Each library uses learning rate 0.05, about 31-leaf trees, native categorical ha
 | XGBoost (depth-wise, `max_depth=6`) | about 50 | about 0.588 | about 0.754 |
 | Logistic regression on splines plus one-hot (no interaction) | | about 0.556 | about 0.787 |
 
-With near-default settings the libraries differ more than their algorithms suggest, mostly through defaults: LightGBM did best, plausibly helped by the smoothing in its native categorical splits (`cat_smooth`, `min_data_per_group`), while XGBoost's depth-6 trees with native categories stopped earliest and did worst.
+With near-default settings the libraries differ more than their algorithms suggest, but this table cannot say why: library defaults and the uneven stopping and tree-size setups above are confounded.
+LightGBM did best, possibly helped by the smoothing in its native categorical splits (`cat_smooth`, `min_data_per_group`), while XGBoost stopped earliest and did worst.
+A fair ranking would give every library the same training and validation rows and tune each one; treat this table as a reminder that untuned defaults matter, not as a verdict on the libraries.
 The spline logistic regression beats XGBoost and comes within about 0.01 of scikit-learn's model because the truth has only one interaction; always run the linear baseline.
 
 ### Example 2: learning rate against rounds

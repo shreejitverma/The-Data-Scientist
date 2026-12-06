@@ -45,12 +45,18 @@ def plan_totals() -> None:
     h12 = sum(h for _, h in PLAN_12_WEEKS.values())
     print(f"plan hours: 6-week={h6}, 12-week={h12}")
     assert h6 == 90 and h12 == 120
+    table = {}
     for role, split in TRACK_SPLIT.items():
         assert math.isclose(sum(split.values()), 1.0), role
         hours = {k: round(v * h12) for k, v in split.items()}
+        table[role] = list(hours.values())
         print(f"plan 12-week hours for {role}: {hours}")
-    assert round(TRACK_SPLIT["ml"]["ml"] * h12) == 60
-    assert round(TRACK_SPLIT["analyst"]["sql_pandas"] * h12) == 42
+        assert sum(hours.values()) == h12, role
+    assert table == {
+        "analyst": [42, 30, 30, 6, 12],
+        "product": [30, 30, 36, 12, 12],
+        "ml": [18, 18, 12, 60, 12],
+    }
 
 
 def funnel(response: float, screen: float, tech: float, onsite: float) -> tuple[float, int]:

@@ -61,9 +61,12 @@ def example_1_data_tests() -> None:
     broken = pd.concat([broken, broken.head(5)], ignore_index=True)  # duplicated rows
     ok_clean, ok_broken = data_tests(clean), data_tests(broken)
     failed = [k for k, v in ok_broken.items() if not v]
+    lo, hi = broken.loc[:99, "utilization"].min(), broken.loc[:99, "utilization"].max()
     print(f"ex1 clean batch: {sum(ok_clean.values())}/{len(ok_clean)} checks pass")
     print(f"ex1 broken batch fails: {failed}")
+    print(f"ex1 percent-scaled utilization range: {lo:.0f} to {hi:.0f}")
     assert all(ok_clean.values())
+    assert (round(lo), round(hi)) == (3, 73)
     assert failed == ["customer_id unique", "utilization in [0, 1]"]
 
 

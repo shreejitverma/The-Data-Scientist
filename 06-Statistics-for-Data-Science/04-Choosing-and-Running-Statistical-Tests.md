@@ -77,8 +77,8 @@ flowchart TD
 | Two proportions | Two-proportion z | `proportions_ztest(count, nobs)` | Fisher exact | `stats.fisher_exact(table)` |
 | Paired proportions | - | - | McNemar | `statsmodels.stats.contingency_tables.mcnemar` |
 | Association of two categoricals | Chi-square of independence | `stats.chi2_contingency(table)` | Fisher exact (2x2) | `stats.fisher_exact(table)` |
-| Observed vs expected category counts | Chi-square goodness of fit | `stats.chisquare(obs, f_exp)` | Exact multinomial | `stats.permutation_test` |
-| Post-hoc pairwise after ANOVA | Tukey HSD | `stats.tukey_hsd(a, b, c)` | Dunn with Holm | pairwise `mannwhitneyu` + `multipletests` |
+| Observed vs expected category counts | Chi-square goodness of fit | `stats.chisquare(obs, f_exp)` | Exact multinomial, or Monte Carlo from the null multinomial | enumerate outcomes with `stats.multinomial.pmf`, or `stats.monte_carlo_test` |
+| Post-hoc pairwise after ANOVA | Tukey HSD | `stats.tukey_hsd(a, b, c)` | Pairwise Mann-Whitney with Holm | pairwise `mannwhitneyu` + `multipletests(method="holm")` |
 
 `proportions_ztest`, `proportion_confint` and `multipletests` live in `statsmodels.stats`; everything else is `scipy.stats`.
 
@@ -119,7 +119,9 @@ ANOVA and the chi-square test of independence answer "is there any difference an
 When they reject, you want to know where.
 
 - After ANOVA, Tukey's HSD compares all pairs while controlling the family-wise error rate; Games-Howell is the unequal-variance version.
-- After a chi-square test, inspect standardized (Pearson) residuals $(O - E)/\sqrt E$; cells beyond about $\pm 2$ drive the result.
+- After a chi-square test, inspect adjusted standardized residuals $(O - E)/\sqrt{E(1 - r_i/n)(1 - c_j/n)}$, where $r_i$ and $c_j$ are the row and column totals; they are approximately standard normal under independence, so cells beyond about $\pm 2$ stand out.
+  The plain Pearson residuals $(O - E)/\sqrt E$ have variance below 1, so the $\pm 2$ rule applied to them misses cells.
+- After Kruskal-Wallis, Dunn's test compares pairs on the joint ranks with a pooled variance (`posthoc_dunn` in scikit-posthocs); pairwise Mann-Whitney tests with a Holm correction are the simple scipy alternative.
 - If you only care about a few planned comparisons, skip the omnibus test and test them directly with a Holm or Bonferroni correction.
 
 ### Tests are special cases of models
@@ -185,7 +187,8 @@ Fisher's exact test gives $p = 0.0152$ (sample odds ratio 28); the uncorrected c
 | Tablet | 150 | 70 | 30 |
 
 `chi2_contingency` gives $\chi^2 = 33.93$ on 4 degrees of freedom, $p = 7.7 \times 10^{-7}$.
-The largest standardized residual, 3.01, is in the tablet-team cell: tablet users pick the team plan more than independence predicts.
+The largest Pearson residual, 3.01, is in the tablet-team cell, but the adjusted standardized residuals tell a fuller story: 7 of the 9 cells exceed 2 in absolute value.
+The largest is 5.05 in the mobile-basic cell (mobile users pick the basic plan more than independence predicts), and tablet-team is 3.47.
 How strong the association is (Cramer's V) is in [Correlation, Association and Contingency Tables](07-Correlation-Association-and-Contingency-Tables.md).
 
 ### Example 6: three page layouts
@@ -207,7 +210,7 @@ Lognormal data (log-SD 1), 200 per group, a true 20 percent multiplicative lift;
 | Mann-Whitney U | 0.422 |
 | t-test on log values | 0.434 |
 
-On skewed data the rank test and the log-scale t-test have about 40 percent more power than the raw t-test, but they answer different questions: the log-scale test is about the geometric mean (a multiplicative effect), the rank test about $P(X > Y)$, and only the raw t-test is about the arithmetic mean that revenue decisions usually need.
+On skewed data the rank test and the log-scale t-test have 42 and 46 percent more power than the raw t-test, but they answer different questions: the log-scale test is about the geometric mean (a multiplicative effect), the rank test about $P(X > Y)$, and only the raw t-test is about the arithmetic mean that revenue decisions usually need.
 
 ## Pitfalls
 
@@ -268,7 +271,8 @@ McNemar's test, which uses only the discordant pairs.
 
 How do you find which cells drive a significant chi-square test of independence?
 ?
-Standardized residuals $(O-E)/\sqrt E$; cells beyond about $\pm 2$ contribute most.
+Adjusted standardized residuals $(O-E)/\sqrt{E(1-r_i/n)(1-c_j/n)}$, which are approximately standard normal under independence; cells beyond about $\pm 2$ stand out.
+Plain Pearson residuals $(O-E)/\sqrt E$ have variance below 1, so the $\pm 2$ rule is too strict for them.
 
 ## Connections
 

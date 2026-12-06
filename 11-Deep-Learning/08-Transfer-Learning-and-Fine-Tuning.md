@@ -156,7 +156,7 @@ The setup mimics ImageNet-to-your-task transfer at toy scale: the 1,797 digit im
 
 - Every transfer strategy beats training from scratch by about 5 to 6 points, because the source features already separate digit shapes and "digit modulo 3" is a regrouping of them.
 - Training only 771 parameters (under 1 percent of the network) is as good as updating all of them: with 30 labels, the frozen features are the valuable part.
-- Discriminative learning rates and a single rate land within a point of each other; with this little data, such differences are within seed noise (and even move between CPU platforms), so in practice compare them over several seeds as in [Debugging and Practical Deep Learning](12-Debugging-and-Practical-Deep-Learning.md).
+- Discriminative learning rates and a single rate land within about a point of each other; with this little data, such differences are within seed noise (and even move between CPU platforms), so in practice compare them over several seeds as in [Debugging and Practical Deep Learning](12-Debugging-and-Practical-Deep-Learning.md).
 
 > [!warning] Transfer is not automatic
 > Example 4 in the code uses digits 0 to 4 as the source and digits 5 to 9 as the target, with 10 labels per target class.

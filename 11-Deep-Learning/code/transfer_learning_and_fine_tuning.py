@@ -88,7 +88,7 @@ def example_1_strategies() -> dict[str, float]:
     source = _pretrain(Xs, ys)
     print(f"ex1 source task: {len(Xs)} images, train accuracy={accuracy(source, Xs, ys):.3f}")
     print(f"ex1 target: {len(Xt)} labeled training images, {len(Xe)} test images")
-    assert (len(Xt), len(Xe)) == (30, 869)
+    assert (len(Xs), len(Xt), len(Xe)) == (898, 30, 869)
     state = {k: v.clone() for k, v in source.state_dict().items()}
 
     def from_source() -> Net:
@@ -124,8 +124,11 @@ def example_1_strategies() -> dict[str, float]:
     for name, (acc, n) in res.items():
         print(f"ex1 {name:40s} trainable={n:6,d} target test acc={acc:.3f}")
     scratch = res["from scratch"][0]
-    assert all(v[0] > scratch + 0.03 for k, v in res.items() if k != "from scratch")
+    assert all(0.04 < v[0] - scratch < 0.07 for k, v in res.items() if k != "from scratch")
     assert res["feature extraction (frozen backbone)"][1] == 256 * 3 + 3 == 771
+    assert res["from scratch"][1] == 83_203 and 771 / 83_203 < 0.01
+    full, disc = res["full fine-tuning, one lr"][0], res["discriminative lrs (1e-5, 1e-4, 1e-3)"][0]
+    assert abs(disc - full) < 0.015
     # Trained accuracies move by a few test images across platforms (0.890 vs 0.888).
     ref = [0.830, 0.884, 0.881, 0.890]
     assert all(abs(v[0] - r) < 0.02 for v, r in zip(res.values(), ref, strict=True))
@@ -195,6 +198,7 @@ def example_2_lora(strategies: dict[str, float]) -> float:
     )
     assert big_lora == 65_536 and big_full // big_lora == 256
     assert n_train == 4 * (64 + 256) + 4 * (256 + 256) + 771 == 4099
+    assert f"{n_train / n_total:.1%}" == "4.7%" and (full_layer, 4 * (256 + 256)) == (65_792, 2048)
     return acc
 
 
@@ -228,7 +232,7 @@ def example_4_negative_transfer() -> None:
         f"frozen 0-4 features={a_frozen:.3f}"
     )
     assert a_frozen < a_scratch - 0.2
-    assert abs(a_scratch - 0.935) < 0.02 and abs(a_frozen - 0.665) < 0.03
+    assert abs(a_scratch - 0.93) < 0.02 and abs(a_frozen - 0.67) < 0.03
 
 
 def example_3_domain_shift() -> None:
@@ -255,8 +259,8 @@ def example_3_domain_shift() -> None:
     )
     assert acc_shift < 0.01 and acc_ft > acc_shift + 0.3
     assert acc_src_after < acc_src - 0.3, "forgetting: the source domain gets worse"
-    assert abs(acc_src - 0.975) < 0.02
-    assert abs(acc_ft - 0.675) < 0.03 and abs(acc_src_after - 0.280) < 0.03
+    assert (len(tr), len(te)) == (1200, 597) and abs(acc_src - 0.97) < 0.02
+    assert abs(acc_ft - 0.68) < 0.03 and abs(acc_src_after - 0.28) < 0.03
 
 
 if __name__ == "__main__":

@@ -135,6 +135,10 @@ def example_3_alpha_spending() -> None:
     def obf_spend(t):
         return 2 - 2 * stats.norm.cdf(z / np.sqrt(t))
 
+    def obf_spend_per_side(t):
+        z_side = stats.norm.ppf(1 - ALPHA / 4)
+        return 2 * (2 - 2 * stats.norm.cdf(z_side / np.sqrt(t)))
+
     def pocock_spend(t):
         return ALPHA * np.log(1 + (np.e - 1) * t)
 
@@ -148,6 +152,10 @@ def example_3_alpha_spending() -> None:
     assert np.round(pocock_spend(T), 4).tolist() == [0.0148, 0.0262, 0.0354, 0.0432, 0.05]
     assert np.allclose(b, [4.383, 3.1, 2.553, 2.254, 2.064], rtol=0, atol=5e-4)
     assert abs(stop_probs(b, T).sum() - ALPHA) < 1e-4
+    b_side = spending_boundaries(obf_spend_per_side)
+    print(f"ex3 OBF-type boundaries spending alpha/2 per side={np.round(b_side, 3).tolist()}")
+    assert np.allclose(b_side, [4.877, 3.357, 2.680, 2.290, 2.031], rtol=0, atol=5e-4)
+    assert abs(stop_probs(b_side, T).sum() - ALPHA) < 1e-4
 
 
 def msprt_paths(delta: float, n: int, sims: int, tau: float, seed: int):

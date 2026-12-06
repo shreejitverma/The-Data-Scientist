@@ -60,7 +60,13 @@ def example_1_cuped_by_rho() -> dict[float, float]:
     assert round(ratios[0.3], 3) == 0.921 and round(ratios[0.5], 3) == 0.748
     se_factor = [round(float(np.sqrt(1 - r**2)), 2) for r in (0.3, 0.5, 0.7, 0.9)]
     assert se_factor == [0.95, 0.87, 0.71, 0.44]
-    assert round(np.sqrt(2 / (1_000 - 1)), 3) == 0.045  # sampling error of a variance ratio
+    assert round(np.sqrt(2 / (sims - 1)), 3) == 0.045
+    rel_se = {rho: 2 * rho / np.sqrt(sims - 1) for rho in ratios}
+    shown = ", ".join(f"rho={rho}: {se:.3f}" for rho, se in rel_se.items())
+    print(f"ex1 relative standard error of the variance ratio: {shown}")
+    assert round(rel_se[0.3], 3) == 0.019 and round(rel_se[0.9], 3) == 0.057
+    for rho, ratio in ratios.items():
+        assert abs(ratio / (1 - rho**2) - 1) < rel_se[rho]
     return ratios
 
 
@@ -108,7 +114,7 @@ def example_3_regression_equivalence() -> None:
     se_raw = smf.ols("y ~ t", data=df).fit(cov_type="HC2").bse["t"]
     print(f"ex3 raw diff={d_raw:.4f} cuped={d_cuped:.4f} ols={fit.params['t']:.4f}")
     print(f"ex3 se raw={se_raw:.4f} ols={fit.bse['t']:.4f} lin (interacted)={lin.bse['t']:.4f}")
-    assert abs(d_cuped - fit.params["t"]) < 2e-3
+    assert abs(d_cuped - fit.params["t"]) < 2e-3 and round(d_cuped, 3) == 0.069
     assert round(d_raw, 3) == 0.107 and abs(fit.params["t"] - 0.069) < 1e-3
     assert abs(se_raw - 0.0603) < 1e-4 and abs(fit.bse["t"] - 0.0428) < 1e-4
     assert abs(lin.bse["t"] - 0.0428) < 1e-4
@@ -141,6 +147,7 @@ def example_4_post_stratification() -> None:
     assert abs(ratio - (1 - share)) < 0.03
     assert round(ratio, 3) == 0.334
     assert abs(post.mean() - tau) < 0.01
+    assert round(raw.mean(), 3) == 0.301 and round(post.mean(), 3) == 0.299
 
 
 def example_5_post_treatment_covariate() -> None:
@@ -161,6 +168,7 @@ def example_5_post_treatment_covariate() -> None:
     print(f"ex5 adjusted for a post-treatment covariate={est_bad.mean():.3f}")
     assert abs(est_good.mean() - 0.5) < 0.01
     assert abs(est_bad.mean()) < 0.01, "the covariate absorbs the whole effect"
+    assert abs(est_good.mean() - 0.498) < 5e-4 and abs(est_bad.mean() + 0.001) < 5e-4
 
 
 def figure(out: Path, ratios: dict[float, float]) -> None:

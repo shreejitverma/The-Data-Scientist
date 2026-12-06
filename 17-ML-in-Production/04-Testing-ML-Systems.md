@@ -145,7 +145,7 @@ All numbers below are computed in [code/testing_ml_systems.py](code/testing_ml_s
 Seven checks (columns present, unique ids, no nulls, utilization in $[0, 1]$, non-negative integer late payments, binary label, base rate between 5 and 40 percent) all pass on the clean batch.
 A second batch arrives with 100 rows of utilization in percent and 5 duplicated rows.
 Exactly two checks fail: `customer_id unique` and `utilization in [0, 1]`.
-Without them, the model would score those 100 applicants as having utilization of 20 to 90, far outside anything it trained on, and return confident nonsense.
+Without them, the model would score those 100 applicants as having utilization of about 3 to 73, far outside anything it trained on, and return confident nonsense.
 
 ### Example 2: behavioral tests on two models
 

@@ -152,12 +152,12 @@ def example_6_shape(seed: int = 7) -> None:
     true_skew = (np.exp(s2) + 2) * np.sqrt(np.exp(s2) - 1)
     print(f"ex6 lognormal: mean={x.mean():.1f} median={np.median(x):.1f} skew={skew:.2f}")
     print(f"ex6 true skew={true_skew:.2f} excess kurtosis={kurt:.1f}")
-    assert x.mean() > np.median(x)
+    assert round(x.mean(), 1) == 27.2 and round(np.median(x), 1) == 19.6
     assert round(true_skew, 2) == 3.69
     assert round(skew, 2) == 3.85 and round(kurt, 1) == 36.4
     log_skew = stats.skew(np.log(x))
     print(f"ex6 skew after log={log_skew:.3f}")
-    assert abs(log_skew) < 0.1
+    assert round(log_skew, 3) == 0.029
 
     kurts = [stats.kurtosis(rng.lognormal(3.0, 0.8, 5_000)) for _ in range(10)]
     print(f"ex6 excess kurtosis over 10 samples: min={min(kurts):.1f} max={max(kurts):.1f}")

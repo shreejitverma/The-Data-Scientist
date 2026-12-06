@@ -147,7 +147,7 @@ The experiment is flagged; nothing about its metrics should be read until the ca
 Both arms have identical engagement distributions, so the true effect is zero.
 A treatment bug stops logging for 40 percent of users in the lightest decile, so treatment logs 96,017 users against control's 100,000.
 
-- SRM test: $p = 2.3 \times 10^{-19}$.
+- SRM test: $p$ of order $10^{-19}$.
 - Engagement per logged user is 3.79 percent higher in treatment, with $z = 8.4$.
 
 The lift is pure selection: treatment lost its least engaged users.

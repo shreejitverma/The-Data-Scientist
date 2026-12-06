@@ -5,6 +5,8 @@ Run from this folder: python naive_bayes.py
 
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -45,12 +47,20 @@ def example_1_by_hand() -> None:
         .predict_proba(cv.transform([QUERY]))[0, 1]
     )
     print(f"ex1 sklearn alpha=1: {sk:.3f}; alpha=1e-10 (no smoothing): {unsmoothed:.3f}")
+    counts = {
+        c: Counter(w for d in docs for w in d.split()) for c, docs in (("spam", SPAM), ("ham", HAM))
+    }
+    zeros = {c: [w for w in q if counts[c][w] == 0] for c in counts}
+    rest = {c: int(np.prod([counts[c][w] for w in q if counts[c][w] > 0])) for c in counts}
+    print(f"ex1 zero-count query words: {zeros}; product of the other counts: {rest}")
     assert V == 10 and len(cv.vocabulary_) == V
     assert np.isclose(p_spam["win"], 3 / 19) and np.isclose(p_ham["win"], 1 / 19)
     assert np.isclose(p_spam["meeting"], 1 / 19) and np.isclose(p_ham["meeting"], 3 / 19)
     assert np.isclose(p_spam["now"], 3 / 19) and np.isclose(p_ham["now"], 2 / 19)
     assert np.isclose(post_spam, 9 / 15) and np.isclose(sk, post_spam)
     assert round(unsmoothed, 3) == 0.667
+    assert zeros == {"spam": ["meeting"], "ham": ["win"]} and rest == {"spam": 4, "ham": 2}
+    assert np.isclose(unsmoothed, rest["spam"] / (rest["spam"] + rest["ham"]))
 
 
 def example_2_double_counting(n: int = 4000) -> None:

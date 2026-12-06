@@ -325,7 +325,12 @@ def q08_ordered_funnel() -> None:
     same(s, p)
     any_order = ev.groupby("event")["user_id"].nunique()
     print(f"q08 ordered funnel {s.iloc[0].tolist()}; unordered counts {any_order.to_dict()}")
-    assert s.iloc[0].tolist() == [5, 3, 1] and any_order["purchase"] == 3
+    assert s.iloc[0].tolist() == [5, 3, 1]
+    assert any_order[["view", "cart", "purchase"]].tolist() == [5, 4, 3]
+    out_of_order = set(ev.loc[ev["event"] == "cart", "user_id"]) - set(c["user_id"])
+    out_of_order |= set(ev.loc[ev["event"] == "purchase", "user_id"]) - set(pch["user_id"])
+    print(f"q08 users dropped for out-of-order steps: {sorted(out_of_order)}")
+    assert len(out_of_order) == 2
 
 
 def q09_latest_record() -> None:
@@ -408,7 +413,11 @@ def q11_pairs_bought_together() -> None:
     p = m.groupby(["item_a", "item_b"], as_index=False).size().rename(columns={"size": "orders"})
     same(s, p)
     print(f"q11 pairs: {[(a, b, n) for a, b, n in s.itertuples(index=False)]}")
-    assert s.iloc[0].tolist() == ["bread", "butter", 3]
+    assert [tuple(r) for r in s.itertuples(index=False)] == [
+        ("bread", "butter", 3),
+        ("bread", "jam", 3),
+        ("butter", "jam", 2),
+    ]
 
 
 def q12_anti_join(d) -> None:
@@ -545,6 +554,7 @@ def q17_share_of_total(d) -> None:
     same(s, p)
     assert np.allclose(s.groupby("country").share.sum(), 1.0)
     print(f"q17 rows={len(s)}; shares sum to 1 within each country")
+    assert len(s) == 12 and s.country.nunique() == 4 and s.category.nunique() == 3
 
 
 if __name__ == "__main__":
@@ -554,6 +564,10 @@ if __name__ == "__main__":
         f"data: users={len(data['users'])} orders={len(data['orders'])} "
         f"products={len(data['products'])}"
     )
+    assert (len(data["users"]), len(data["orders"]), len(data["products"])) == (300, 1447, 30)
+    assert data["products"]["category"].nunique() == 3
+    assert data["users"]["signup_date"].dt.strftime("%Y-%m").unique().tolist() == ["2026-01"]
+    assert data["orders"]["order_date"].max() <= pd.Timestamp("2026-02-28")
     q01_top_n_per_group(data)
     q02_nth_highest_with_ties()
     q03_running_total(data)

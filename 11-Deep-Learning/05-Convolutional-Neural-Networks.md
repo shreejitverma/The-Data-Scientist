@@ -161,7 +161,7 @@ The formula matches `nn.Conv2d` on six configurations: the four in the table abo
 
 - A 3x3 convolution from 3 to 64 channels on a 32x32 image has $64(3 \cdot 9) + 64 = 1{,}792$ parameters.
 - A dense layer producing the same $64 \times 32 \times 32$ output from the same $3 \times 32 \times 32$ input needs $3072 \cdot 65536 + 65536 = 201{,}392{,}128$.
-- With circular padding, convolving a shifted image equals shifting the convolved image exactly (maximum difference 0).
+- With circular padding, convolving a shifted image equals shifting the convolved image up to float32 rounding (maximum difference below $10^{-6}$).
 
 ### Example 3: receptive fields, by formula and by backpropagation
 

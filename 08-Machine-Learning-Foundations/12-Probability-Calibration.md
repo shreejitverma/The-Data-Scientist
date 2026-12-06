@@ -109,7 +109,8 @@ A recalibrator is a one-dimensional map $g$ from the model's score $s$ to a prob
 | Temperature scaling | Divide logits by $T$ before the softmax | 1 | Multiclass neural networks |
 | Beta calibration, spline calibration | Flexible parametric maps | 3 or more | When sigmoid is too rigid and isotonic too noisy |
 
-All are monotone, so they never change the ranking (ROC AUC stays the same up to ties that isotonic steps create).
+All are monotone, so applied to one fixed model they never change the ranking (ROC AUC stays the same up to ties that isotonic steps create).
+`CalibratedClassifierCV` with `cv=5` is different: it averages several refit models, so its ranking can move slightly.
 
 ```mermaid
 flowchart TD
@@ -175,9 +176,12 @@ The model's resolution (about 0.073) is real, but its miscalibration (about 0.04
 | Forest + sigmoid on held-out set | about 0.982 | about 0.047 | 0.17 | about 0.010 |
 | Forest + isotonic on held-out set | about 0.982 | about 0.047 | 0.17 | about 0.005 |
 
-- ROC AUC does not move: recalibration is monotone.
+- ROC AUC moves by less than 0.002 in every row.
+  For the forest, each calibrator is one monotone map of the frozen model's scores, so the ranking survives, apart from the ties isotonic's flat steps create.
+  The `cv=5` rows are not a monotone map of the raw naive Bayes: they average five naive Bayes models, each refit on four fifths of the training rows and calibrated on the fifth, so the ranking can shift slightly.
 - Isotonic calibration cuts naive Bayes' ECE from about 0.199 to about 0.018 and its log loss from 0.97 to 0.51.
-- With 10,000 calibration rows, isotonic has enough data and edges out sigmoid on Brier and ECE.
+- On the cross-validated naive Bayes rows, isotonic edges out sigmoid on both Brier and ECE.
+  On the forest the two tie on Brier at about 0.047, and isotonic is ahead only on ECE.
 - For the forest, a prefit model wrapped in `FrozenEstimator` and calibrated on the separate 10,000-row set cuts ECE from about 0.030 to about 0.005.
 
 ### Example 4: repairing an undersampled model

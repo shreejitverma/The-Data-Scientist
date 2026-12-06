@@ -73,7 +73,7 @@ Is that a problem?
 
 > [!success]- Solution
 > Yes.
-> The chi-square statistic is $2 \times 5{,}000^2/500{,}000 = 100.0$, $p \approx 1.5 \times 10^{-23}$.
+> The chi-square statistic is $2 \times 5{,}000^2/500{,}000 = 100.0$, and $p$ is of order $10^{-23}$.
 > With a million users, chance imbalance is about $\sqrt{10^6}/2 = 500$ users per arm, so a 5,000-user gap is ten standard deviations.
 > Find the cause (logging, redirects, bot filtering) before reading any metric.
 

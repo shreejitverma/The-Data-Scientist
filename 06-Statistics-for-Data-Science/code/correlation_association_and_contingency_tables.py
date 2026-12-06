@@ -113,7 +113,7 @@ def example_5_nonmonotone(seed: int = 3) -> None:
     dcor = distance_correlation(x, y)
     print(f"ex5 Pearson={r_p:.3f} Spearman={r_s:.3f} MI={mi:.2f} nats (noise {mi_noise:.2f})")
     print(f"ex5 distance correlation={dcor:.3f}")
-    assert abs(r_p) < 0.1 and abs(r_s) < 0.1
+    assert round(r_p, 3) == -0.070 and round(r_s, 3) == -0.040
     assert round(mi, 2) == 1.53 and mi_noise < 0.005 and round(dcor, 3) == 0.486
 
 

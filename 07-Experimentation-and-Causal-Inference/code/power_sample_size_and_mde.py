@@ -60,7 +60,7 @@ def example_1_conversion_sample_size() -> None:
     assert round((n - n_rule) / n, 3) == 0.003
     assert round(mc_se, 4) == 0.0028
     assert n_rule == 57_600
-    assert abs(n_sm - n) / n < 0.01
+    assert abs(n_sm - n) / n < 0.01 and abs(n_sm - 57_756) < 1
     assert abs(sim - POWER) < 3 * mc_se
     assert round(sim, 3) == 0.798
 
@@ -123,13 +123,18 @@ def example_4_unequal_allocation() -> None:
     p_even = power_two_proportions(p1, p2, total // 2, total // 2)
     p_skew = power_two_proportions(p1, p2, int(0.9 * total), int(0.1 * total))
     inflation = (1 / (0.5 * 0.5)) / (1 / (0.9 * 0.1))
-    total_needed = 2 * n_per_arm_proportions(p1, p2) / inflation
+    planned_total = 2 * n_per_arm_proportions(p1, p2)
+    total_needed = math.ceil(planned_total / inflation)
+    p_needed = power_two_proportions(
+        p1, p2, int(0.9 * total_needed), total_needed - int(0.9 * total_needed)
+    )
     print(f"ex4 power 50/50={p_even:.3f} power 90/10={p_skew:.3f}")
     print(f"ex4 variance factor 90/10 vs 50/50={1 / inflation:.2f}x")
-    print(f"ex4 total needed at 90/10={total_needed:,.0f}")
+    print(f"ex4 total needed at 90/10={total_needed:,} power there={p_needed:.3f}")
     assert round(p_even, 3) == 0.870 and round(p_skew, 3) == 0.464
     assert round(1 / inflation, 2) == 2.78 and round(1 / 0.09, 1) == 11.1
-    assert round(total_needed, -3) == 321_000
+    assert math.isclose(1 / inflation, 25 / 9) and planned_total == 115_526
+    assert total_needed == 320_906 and round(p_needed, 3) == 0.803
 
     # Many treatments sharing one control: the square-root rule n_control = sqrt(k) * n_treatment.
     k = 4

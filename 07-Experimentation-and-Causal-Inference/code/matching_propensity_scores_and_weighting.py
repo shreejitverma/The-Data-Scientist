@@ -202,7 +202,8 @@ def example_4_unmeasured_confounder() -> None:
     est, se = aipw(t, y, e, m0, m1)
     print(f"ex4 AIPW without x3 (unmeasured)={est:.3f} (se {se:.3f}); truth {d['tau'].mean():.3f}")
     assert abs(est - d["tau"].mean()) > 4 * se
-    assert abs(est - 2.206) < 1e-3
+    assert abs(est - 2.206) < 5e-4 and abs(se - 0.039) < 5e-4
+    assert round(d["tau"].mean(), 3) == 1.988
     assert (est - d["tau"].mean()) / se > 5
 
 

@@ -19,7 +19,7 @@ def example_1_student_vs_welch(reps: int = 20_000, seed: int = 0) -> None:
     p_welch = stats.ttest_ind(a, b, axis=1, equal_var=False).pvalue
     fpr_student, fpr_welch = (p_student < 0.05).mean(), (p_welch < 0.05).mean()
     print(f"ex1 type I error at 5%: Student={fpr_student:.3f} Welch={fpr_welch:.3f}")
-    assert round(fpr_student, 2) == 0.29 and round(fpr_welch, 3) == 0.048
+    assert round(fpr_student, 3) == 0.290 and round(fpr_welch, 3) == 0.048
 
     # Reversed: the large group is the noisy one; Student becomes conservative.
     a2 = rng.normal(0, 1, size=(reps, 10))
@@ -62,7 +62,8 @@ def example_3_two_proportions() -> None:
     print(f"ex3 Wilson 95%: treatment [{lo_t:.4f}, {hi_t:.4f}] control [{lo_c:.4f}, {hi_c:.4f}]")
     assert round(z, 3) == 2.426 and round(p, 4) == 0.0153 and round(chi2, 3) == 5.887
     assert np.isclose(chi2, z**2) and np.isclose(p, p_chi2)
-    assert round(lo_t, 4) == 0.0554 and round(hi_c, 4) == 0.0572
+    assert round(lo_t, 4) == 0.0554 and round(hi_t, 4) == 0.0704
+    assert round(lo_c, 4) == 0.0437 and round(hi_c, 4) == 0.0572
     assert hi_c > lo_t, "the two individual intervals overlap even though the test rejects"
 
 
@@ -77,7 +78,7 @@ def example_4_fisher_exact() -> None:
     print(f"ex4 uncorrected chi-square p={p_chi2:.4f}")
     assert expected.min() == 4.0
     assert round(res.pvalue, 4) == 0.0152 and res.statistic == 28.0
-    assert round(p_chi2, 4) == 0.0044
+    assert round(p_chi2, 4) == 0.0044 and res.pvalue / p_chi2 > 3
 
 
 def example_5_chi_square_independence() -> None:
@@ -90,13 +91,23 @@ def example_5_chi_square_independence() -> None:
         ]
     )
     res = stats.chi2_contingency(table)
-    resid = (table - res.expected_freq) / np.sqrt(res.expected_freq)
+    n = table.sum()
+    row_share = table.sum(axis=1, keepdims=True) / n
+    col_share = table.sum(axis=0, keepdims=True) / n
+    pearson = (table - res.expected_freq) / np.sqrt(res.expected_freq)
+    adjusted = pearson / np.sqrt((1 - row_share) * (1 - col_share))
     print(f"ex5 chi2={res.statistic:.2f} dof={res.dof} p={res.pvalue:.2e}")
-    cell = np.unravel_index(resid.argmax(), resid.shape)
-    print(f"ex5 largest Pearson residual={resid.max():.2f} at {cell}")
+    cell = tuple(int(i) for i in np.unravel_index(pearson.argmax(), pearson.shape))
+    print(f"ex5 largest Pearson residual={pearson.max():.2f} at {cell}")
+    big = tuple(int(i) for i in np.unravel_index(np.abs(adjusted).argmax(), adjusted.shape))
+    print(
+        f"ex5 adjusted residuals: largest={adjusted[big]:.2f} at {big}, "
+        f"tablet-team={adjusted[2, 2]:.2f}, cells beyond 2 in size={(np.abs(adjusted) > 2).sum()}"
+    )
     assert res.dof == 4 and round(res.statistic, 2) == 33.93
-    assert round(res.pvalue, 8) == 7.7e-7 and round(resid.max(), 2) == 3.01
-    assert np.unravel_index(resid.argmax(), resid.shape) == (2, 2)
+    assert round(res.pvalue, 8) == 7.7e-7 and round(pearson.max(), 2) == 3.01 and cell == (2, 2)
+    assert big == (1, 0) and round(adjusted[big], 2) == 5.05 and round(adjusted[2, 2], 2) == 3.47
+    assert (np.abs(adjusted) > 2).sum() == 7
 
 
 def example_6_anova_family(seed: int = 2) -> None:
@@ -135,7 +146,9 @@ def example_7_t_vs_mann_whitney_power(reps: int = 4_000, n: int = 200, seed: int
         f"ex7 power: Welch t on raw={pw['t']:.3f} Mann-Whitney={pw['mw']:.3f} "
         f"t on log={pw['tlog']:.3f}"
     )
-    assert round(pw["t"], 2) == 0.30 and round(pw["mw"], 2) == 0.42 and round(pw["tlog"], 2) == 0.43
+    assert round(pw["t"], 3) == 0.297 and round(pw["mw"], 3) == 0.422
+    assert round(pw["tlog"], 3) == 0.434
+    assert round(pw["mw"] / pw["t"], 2) == 1.42 and round(pw["tlog"] / pw["t"], 2) == 1.46
 
 
 if __name__ == "__main__":

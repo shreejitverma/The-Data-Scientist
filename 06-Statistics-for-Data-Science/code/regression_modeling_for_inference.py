@@ -104,9 +104,12 @@ def example_4_confounding(seed: int = 1, n: int = 500) -> None:
     print(f"ex4 naive spend coef={naive.params['spend']:.2f} adjusted={adj.params['spend']:.2f}")
     print(f"ex4 OVB check: 2 + 50 * delta = {2 + 50 * delta:.2f}")
     lo, hi = adj.conf_int().loc["spend"]
-    print(f"ex4 adjusted 95% CI [{lo:.2f}, {hi:.2f}]")
+    print(f"ex4 adjusted 95% CI [{lo:.3f}, {hi:.2f}]")
+    print(f"ex4 naive / adjusted={naive.params['spend'] / adj.params['spend']:.1f}")
     assert abs(naive.params["spend"] - 6.41) < 0.01 and abs(adj.params["spend"] - 2.44) < 0.01
-    assert lo < 2.0 < hi and abs(hi - 2.87) < 0.01 and abs(2 + 50 * delta - 6.33) < 0.01
+    assert lo < 2.0 < hi and abs(lo - 1.998) < 0.0005 and abs(hi - 2.87) < 0.01
+    assert abs(2 + 50 * delta - 6.33) < 0.01
+    assert round(naive.params["spend"] / adj.params["spend"], 1) == 2.6
     assert abs(naive.params["spend"] - (adj.params["spend"] + adj.params["size"] * delta)) < 1e-8
 
 

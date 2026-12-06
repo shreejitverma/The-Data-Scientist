@@ -198,9 +198,9 @@ The scorecard's 5-fold CV AUC (about 0.69) and gradient boosting's on the raw fe
 
 | Model | CV accuracy |
 | :--- | ---: |
-| One rule (depth-1 tree) | about 0.90 |
-| Three rules (depth-2 tree) | about 0.92 |
-| Depth-3 tree | about 0.93 |
+| Depth-1 tree (one split, 2 leaf rules) | about 0.90 |
+| Depth-2 tree (3 splits, 4 leaf rules) | about 0.92 |
+| Depth-3 tree (8 leaf rules) | about 0.93 |
 | Sparse logistic regression (L1, 7 nonzero features) | about 0.96 |
 | Gradient boosting | about 0.97 |
 

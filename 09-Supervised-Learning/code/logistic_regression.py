@@ -53,7 +53,7 @@ def newton_logistic(X: np.ndarray, y: np.ndarray, iters: int = 25) -> tuple[np.n
         hess = A.T @ (A * (p * (1 - p))[:, None])
         step = np.linalg.solve(hess, grad)
         w -= step
-        if np.max(np.abs(step)) < 1e-10:
+        if np.max(np.abs(step)) < 1e-8:
             return w, it
     return w, iters
 
@@ -69,7 +69,7 @@ def example_2_mle_from_scratch() -> None:
     print(f"ex2 newton converged in {iters} iterations: {np.round(w, 3)}")
     print(f"ex2 sklearn C=inf: {np.round(w_sk, 3)} max diff={np.max(np.abs(w - w_sk)):.1e}")
     print(f"ex2 mean cross-entropy at the MLE={ce:.4f}")
-    assert iters <= 8
+    assert iters == 7
     assert np.allclose(w, w_sk, atol=1e-4)
     assert np.allclose(w, [-0.955, 1.46, -2.116, 0.483], rtol=0, atol=1e-3)
     assert abs(ce - 0.3775) < 1e-4
@@ -133,9 +133,9 @@ def example_4_regularization() -> None:
     print(f"ex4 base-rate forecast test log loss={base:.3f}")
     assert round(base, 3) == 0.684
     assert abs(out["none"][0] - 2.90) < 0.1 and abs(out["none"][1] - 0.674) < 0.01
-    assert abs(out["l2_cv"][0] - 0.607) < 0.02 and abs(out["l2_cv"][1] - 0.732) < 0.01
-    assert abs(out["l1_cv"][0] - 0.514) < 0.015 and abs(out["l1_cv"][1] - 0.839) < 0.01
-    assert out["l1_cv"][2] == 21
+    assert abs(out["l2_cv"][0] - 0.607) < 0.005 and abs(out["l2_cv"][1] - 0.732) < 0.005
+    assert abs(out["l1_cv"][0] - 0.514) < 0.005 and abs(out["l1_cv"][1] - 0.839) < 0.005
+    assert out["none"][2] == 100 and out["l2_cv"][2] == 100 and out["l1_cv"][2] == 21
 
 
 def example_5_softmax() -> None:

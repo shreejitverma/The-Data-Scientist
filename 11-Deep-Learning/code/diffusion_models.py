@@ -29,6 +29,12 @@ def example_1_schedule() -> None:
     assert f"{picks[1000][0]:.2e}" == "4.04e-05"
     assert round(math.sqrt(picks[500][0]), 3) == 0.280
     assert round(picks[250][0], 3) == 0.524 and round(picks[500][0], 4) == 0.0786
+    assert round(picks[1][0], 4) == 0.9999 and round(math.sqrt(picks[1][0]), 3) == 1.0
+    assert (
+        round(math.sqrt(picks[250][0]), 3) == 0.724 and round(math.sqrt(picks[1000][0]), 3) == 0.006
+    )
+    assert round(picks[1][1]) == 9999 and round(picks[250][1], 2) == 1.10
+    assert round(picks[500][1], 3) == 0.085 and f"{picks[1000][1]:.1e}" == "4.0e-05"
 
     # Iterate the one-step chain on 200,000 copies of x0 = 2 and compare with the closed form.
     g = torch.Generator().manual_seed(0)
@@ -43,6 +49,8 @@ def example_1_schedule() -> None:
         f"closed form mean={mean_cf:.3f} var={var_cf:.3f}"
     )
     assert abs(x.mean().item() - mean_cf) < 0.01 and abs(x.var().item() - var_cf) < 0.01
+    assert round(x.mean().item(), 3) == 0.556 and round(x.var().item(), 3) == 0.924
+    assert round(mean_cf, 3) == 0.561 and round(var_cf, 3) == 0.921
 
 
 T = 100

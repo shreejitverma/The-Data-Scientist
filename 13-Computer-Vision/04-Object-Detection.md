@@ -93,7 +93,8 @@ One-stage detectors face extreme imbalance (thousands of background anchors per 
 ### Matching and average precision
 
 For one class, sort all detections over the whole test set by score.
-Walk down the list: a detection is a true positive if its best-overlapping ground-truth box (same image, same class) has IoU at or above the threshold and has not been matched yet; otherwise it is a false positive.
+Walk down the list: a detection is a true positive if the best-overlapping ground-truth box among those not yet matched (same image, same class) has IoU at or above the threshold, and that box is then marked as matched; otherwise it is a false positive.
+This is the COCO-style rule the example code uses; the PASCAL VOC devkit instead takes the best-overlapping box among all of them and counts the detection as a false positive if that box is already matched.
 Unmatched ground-truth boxes are false negatives.
 This yields precision and recall after each detection, and
 

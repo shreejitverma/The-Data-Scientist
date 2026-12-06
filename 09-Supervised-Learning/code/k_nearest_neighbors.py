@@ -43,6 +43,9 @@ def example_2_choosing_k() -> None:
         class_sep=0.8,
         random_state=0,
     )
+    expected_changed = 0.1 * (1 - 1 / 2)
+    print(f"ex2 flip_y=0.1 with 2 classes: expected share of labels changed={expected_changed:.2f}")
+    assert expected_changed == 0.05
     ks = np.array([1, 3, 5, 9, 15, 25, 41, 61, 101, 201])
     model = make_pipeline(StandardScaler(), KNeighborsClassifier())
     tr, va = validation_curve(

@@ -74,6 +74,8 @@ $$
 > Small $\varepsilon$ means "almost the same"; $\varepsilon = 1$ allows the odds of any conclusion about you to change by a factor of at most $e \approx 2.72$.
 
 The **sensitivity** $\Delta f$ of a query $f$ is the most one person can change its value.
+This note uses the replace-one convention: neighboring datasets have the same public size $n$ and differ in one record's value.
+Under the add-or-remove-one convention, $n$ is itself private, a disjoint histogram has sensitivity 1, and a mean needs a different treatment.
 The **Laplace mechanism** releases $f(D) + \text{Laplace}(0, \Delta f / \varepsilon)$.
 
 | Query | Sensitivity | Laplace scale at $\varepsilon$ | Expected absolute error |
@@ -81,7 +83,7 @@ The **Laplace mechanism** releases $f(D) + \text{Laplace}(0, \Delta f / \varepsi
 | Count of rows matching a condition | 1 | $1/\varepsilon$ | $1/\varepsilon$ |
 | Sum of values clipped to $[0, B]$ | $B$ | $B/\varepsilon$ | $B/\varepsilon$ |
 | Mean of $n$ values clipped to $[0, B]$, $n$ public | $B/n$ | $B/(n\varepsilon)$ | $B/(n\varepsilon)$ |
-| Histogram with disjoint bins | 1 (one person is in one bin) | $1/\varepsilon$ per bin | $1/\varepsilon$ per bin |
+| Histogram with disjoint bins | 2 (one person leaves one bin and enters another) | $2/\varepsilon$ per bin | $2/\varepsilon$ per bin |
 
 Clipping is what makes sensitivity finite; it biases the answer, so choose bounds from domain knowledge, not from the private data.
 Noise relative to the answer shrinks with $n$: DP is cheap for large aggregates and expensive for small groups and individual rows.

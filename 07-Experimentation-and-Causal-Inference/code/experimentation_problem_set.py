@@ -69,7 +69,7 @@ def p4_duration() -> None:
 def p5_srm_two_arms() -> None:
     res = stats.chisquare([505_000, 495_000])
     print(f"p5 chi2={res.statistic:.1f} p={res.pvalue:.2e}")
-    assert round(res.statistic, 1) == 100.0 and res.pvalue < 1e-20
+    assert round(res.statistic, 1) == 100.0 and 1e-23 < res.pvalue < 1e-22
     assert math.sqrt(1_000_000) / 2 == 500 and 5_000 / 500 == 10
 
 

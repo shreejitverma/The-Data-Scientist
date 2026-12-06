@@ -141,7 +141,7 @@ Two thousand hours of ticket counts, simulated from a negative binomial with mea
 
 - The sample mean is 3.98 and the variance 12.24, a dispersion index (variance over mean) of 3.07.
   A Poisson forces it to 1.
-- The negative binomial MLE gives mean 3.98 and size 1.90.
+- The negative binomial MLE gives mean about 3.98 and size about 1.90.
   AIC is 11,517 for the Poisson and 9,816 for the negative binomial: a difference of about 1,700, overwhelming.
 - The operations team staffs for hours with 15 or more tickets.
   Empirically 1.80 percent of hours reach that.
@@ -159,7 +159,7 @@ The mean was never the question.
 
 Five hundred gaps between sessions, simulated from a Weibull with shape 0.7 (bursty: short gaps are common, but long silences happen).
 
-- The exponential fit has mean 2.45 days; the Weibull fit has shape 0.69 and scale 1.91.
+- The exponential fit has mean 2.45 days; the Weibull fit has shape about 0.69 and scale about 1.91.
 - AIC is 1,900 for the exponential and 1,766 for the Weibull.
 - The QQ plots below show the exponential's failure where it matters: it puts the long gaps much too early.
 - The naive KS p-value is $5.8 \times 10^{-12}$ for the exponential and 0.94 for the Weibull; the parametric-bootstrap Anderson-Darling test (`goodness_of_fit`, 499 simulations) gives the Weibull a p-value of about 0.53.
@@ -178,14 +178,14 @@ It rejects 0.65 percent of the time: plugging in fitted parameters makes the tes
 ### Example 4: two hundred thousand rows reject a near-normal
 
 Draw 200,000 values from a Student-t with 20 degrees of freedom and test them against a fitted normal.
-KS gives $D = 0.0077$ and $p = 9.5 \times 10^{-11}$: decisively "not normal".
+KS gives $D = 0.0077$ and $p$ of order $10^{-10}$: decisively "not normal".
 The true largest gap between the two CDFs is 0.0074, invisible on any plot.
 Whether it matters depends on the question: the 99.9th percentile is 3.55 under the t and 3.26 under the matched normal, so for tail risk the difference is real, and for a mean or median it is irrelevant.
 
 ### Example 5: conversion rates across stores
 
 Three hundred stores, each with 2,000 visits and a true conversion rate drawn from Beta(8, 92) (mean 8 percent).
-A Beta fit to the observed rates gives $a = 8.3$, $b = 93.3$, mean 0.082, and says 90 percent of stores convert between 0.042 and 0.131.
+A Beta fit to the observed rates gives $a \approx 8.3$, $b \approx 93.3$, mean about 0.082, and says 90 percent of stores convert between about 0.042 and 0.131.
 The true 90 percent range is 0.041 to 0.129; the fit is slightly wide because each observed rate also carries binomial noise.
 With fewer visits per store that noise dominates, and you should fit a beta-binomial or a hierarchical model instead, as in [Mixed Effects and Hierarchical Models](10-Mixed-Effects-and-Hierarchical-Models.md).
 

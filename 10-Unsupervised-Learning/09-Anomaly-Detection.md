@@ -102,7 +102,7 @@ Learn a compressed representation of normal data, then score each point by how b
 
 - **PCA**: project onto the top $k$ components and back; the residual $\lVert x - \hat x\rVert^2$ is large for points off the main subspace (see [PCA in Practice](06-PCA-in-Practice.md)).
 - **Autoencoders**: the nonlinear version, trained to reconstruct normal data; see [Autoencoders](../11-Deep-Learning/09-Autoencoders-and-Variational-Autoencoders.md).
-- **Density models**: a [Gaussian mixture](05-Gaussian-Mixture-Models-and-EM.md)'s `score_samples` gives $-\log p(x)$ directly.
+- **Density models**: a [Gaussian mixture](05-Gaussian-Mixture-Models-and-EM.md)'s `score_samples` gives $\log p(x)$ directly; its negative, $-\log p(x)$, is the anomaly score.
 
 Train these on data as clean as you can get, or the model learns to reconstruct the anomalies too.
 
@@ -152,7 +152,8 @@ A point isolated at the average depth scores $2^{-1} = 0.5$; a point isolated af
 ### Example 2: anomalies that break correlations
 
 2,000 inliers in 10 dimensions generated from 2 latent factors (so the features are strongly correlated), plus 40 anomalies drawn independently with the same per-feature spread.
-No anomaly is extreme on any single feature; each one simply ignores the correlation structure.
+The anomalies have the same per-feature spread as the inliers, so a per-feature rule sees them only weakly: the maximum absolute z-score ranks them with ROC AUC about 0.69.
+What sets them apart is that each one ignores the correlation structure.
 
 | Detector | ROC AUC | Average precision |
 | :--- | :--- | :--- |
@@ -181,7 +182,8 @@ The planted points are close to the tight cluster in absolute terms, but five st
 
 Global detectors spend their top 10 on the edge of the loose cluster, which is far from everything but normal for its own density.
 LOF compares each point with its neighbors and puts 8 of the 10 planted points at the top.
-Example 2 and Example 3 rank the detectors in opposite orders: there is no best detector, only a best match to the kind of anomaly.
+The elliptic envelope is the best detector in Example 2 and no better than chance in Example 3 (ROC AUC 0.50), while isolation forest moves from near the bottom to second place.
+LOF happens to do well on both, but a ranking on one kind of anomaly says little about another: there is no best detector, only a best match to the kind of anomaly.
 
 ### Example 4: masking
 
@@ -198,6 +200,7 @@ MCD fits the core of the data and exposes the whole clump.
 ### Example 5: how much can ten labels tell you?
 
 Take LOF from Example 2 (true AP about 0.87 with all 40 labels) and evaluate it 500 times on 1,000 random inliers plus 10 random labeled anomalies.
+Each draw has an anomaly rate of about 1 percent (10 of 1,010), half the 2 percent of the full data, and AP falls with prevalence, so the estimates center a little lower (median about 0.84).
 90 percent of the AP estimates fall between about 0.68 and 0.96: a range wide enough to swap the ranking of two reasonable detectors.
 Precision in the top 40 on the full data is about 0.80, which is the number the review team will actually experience.
 

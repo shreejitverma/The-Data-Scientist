@@ -170,7 +170,7 @@ All numbers below are computed in [code/feature_engineering.py](code/feature_eng
 
 - Skewness of income is 2.61; of log income, 0.001.
 - Cross-validated $R^2$ of a linear regression on raw income: 0.644; on log income: 0.851.
-- Box-Cox chooses $\hat\lambda \approx 0.000$, which is exactly the log transform, discovered from the data.
+- Box-Cox chooses $\hat\lambda$ within 0.001 of 0, and $\lambda = 0$ is exactly the log transform, so the data rediscover it.
 
 ### Example 2: splines versus bins for a smooth curve
 

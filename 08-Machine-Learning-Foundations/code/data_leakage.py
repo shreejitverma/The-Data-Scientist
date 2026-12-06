@@ -71,7 +71,7 @@ def example_3_target_encoding_outside_cv() -> tuple[float, float, float]:
     return auc_naive, auc_pipe, float(y.mean())
 
 
-def example_4_target_leakage() -> tuple[float, float]:
+def example_4_target_leakage() -> tuple[float, float, float]:
     """Churn with a feature recorded after the outcome: 'account closure ticket opened'."""
     rng = np.random.default_rng(1)
     n = 10_000
@@ -90,7 +90,7 @@ def example_4_target_leakage() -> tuple[float, float]:
     leaky = roc_auc_score(y_te, LogisticRegression().fit(Xl_tr, y_tr).predict_proba(Xl_te)[:, 1])
     honest = roc_auc_score(y_te, LogisticRegression().fit(Xh_tr, y_tr).predict_proba(Xh_te)[:, 1])
     print(f"ex4 churn rate={churn.mean():.3f} AUC with ticket={leaky:.3f} without={honest:.3f}")
-    return leaky, honest
+    return leaky, honest, float(churn.mean())
 
 
 def example_5_duplicate_leakage() -> tuple[float, float]:
@@ -127,13 +127,14 @@ if __name__ == "__main__":
     sel_leaky, sel_honest = example_1_selection_outside_cv()
     sc_leaky, sc_honest = example_2_scaling_outside_cv()
     te_naive, te_pipe, base = example_3_target_encoding_outside_cv()
-    tl_leaky, tl_honest = example_4_target_leakage()
+    tl_leaky, tl_honest, churn_rate = example_4_target_leakage()
     dup_random, dup_group = example_5_duplicate_leakage()
     ts_shuffled, ts_forward = example_6_temporal_leakage()
 
     assert abs(sel_leaky - 0.87) < 0.03 and abs(sel_honest - 0.50) < 0.03
     assert abs(sc_leaky - sc_honest) < 0.004 and abs(sc_honest - 0.98) < 0.01
-    assert abs(te_naive - 0.837) < 0.001 and abs(te_pipe - 0.5) < 0.03 and abs(base - 0.5) < 0.02
+    assert abs(te_naive - 0.837) < 0.001 and abs(te_pipe - 0.49) < 0.005 and abs(base - 0.5) < 0.02
+    assert round(churn_rate, 3) == 0.162
     assert abs(tl_leaky - 0.97) < 0.01 and abs(tl_honest - 0.75) < 0.01
     assert abs(dup_random - 0.98) < 0.01 and abs(dup_group - 0.54) < 0.01
     assert ts_shuffled > 0.99 and ts_forward < -2

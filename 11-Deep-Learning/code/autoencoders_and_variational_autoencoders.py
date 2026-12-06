@@ -167,7 +167,7 @@ def example_4_kl_closed_form() -> None:
     log_p = -0.5 * z**2 - 0.5 * math.log(2 * math.pi)
     mc = (log_q - log_p).mean().item()
     print(f"ex4 KL(N(1, 0.5^2) || N(0, 1)) closed form={closed:.4f} Monte Carlo={mc:.4f}")
-    assert round(closed, 4) == 0.8181 and abs(mc - closed) < 0.005
+    assert round(closed, 4) == 0.8181 and round(mc, 4) == 0.8188
 
 
 def example_5_reparameterization() -> None:
@@ -181,9 +181,9 @@ def example_5_reparameterization() -> None:
         f"ex5 true gradient={2 * mu}; reparameterization mean={reparam.mean():.3f} "
         f"var={reparam.var():.2f}; score function mean={score.mean():.3f} var={score.var():.2f}"
     )
-    assert abs(reparam.mean().item() - 2) < 0.01 and abs(score.mean().item() - 2) < 0.05
+    assert round(reparam.mean().item(), 3) == 2.0 and round(score.mean().item(), 3) == 2.01
     assert round(reparam.var().item(), 2) == 1.01 and round(score.var().item(), 1) == 21.9
-    assert score.var().item() > 15 * reparam.var().item()
+    assert score.var().item() > 20 * reparam.var().item()
 
 
 def train_vae() -> tuple[VAE, torch.Tensor, torch.Tensor, np.ndarray, np.ndarray]:

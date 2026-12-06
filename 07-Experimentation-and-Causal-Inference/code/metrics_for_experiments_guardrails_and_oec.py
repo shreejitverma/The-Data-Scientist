@@ -91,7 +91,7 @@ def example_3_metric_sensitivity() -> None:
     saved = 1 - (cv_cap / cv_rev) ** 2
     print(f"ex3 cap at purchaser p99={cap:.0f}; n saved by capping={saved:.0%}")
     assert round(cv_conv, 2) == 5.69
-    assert round(cv_rev, 1) == 11.7 and round(cv_cap, 1) == 9.7 and round(cap) == 523
+    assert round(cv_rev, 2) == 11.74 and round(cv_cap, 2) == 9.74 and round(cap) == 523
     assert round((cv_rev / cv_conv) ** 2, 1) == 4.3
     assert round(saved, 2) == 0.31
 

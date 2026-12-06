@@ -154,7 +154,7 @@ A population of a million order values (lognormal, log-sd 0.6), samples of $n = 
 - Plug-in from one sample, $s/\sqrt n$: 1.23.
   A single sample's estimate is itself noisy.
 - The SE of the median, which has no simple formula, is 1.23 by simulation; for this mildly skewed population the median is slightly more precise than the mean.
-- At $n = 1{,}600$ the formula SE is 0.652: four times the data, half the error.
+- At $n = 1{,}600$ the formula SE is 0.652 and the simulated SE 0.657: four times the data, half the error.
 
 ### Example 2: when the CLT is not yet true
 

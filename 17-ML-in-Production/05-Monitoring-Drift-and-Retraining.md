@@ -18,7 +18,7 @@ Monitoring tells you when the two have drifted apart; a retraining policy decide
 - Three kinds of shift: **covariate shift** changes $P(x)$ with $P(y \mid x)$ fixed, **label shift** changes $P(y)$ with $P(x \mid y)$ fixed, and **concept drift** changes $P(y \mid x)$; only concept drift guarantees the model is wrong, and input monitors cannot see it.
 - In one simulation, covariate shift raised a feature's PSI to 0.225 while AUC stayed about 0.82; concept drift left PSI at 0.001 while AUC collapsed from about 0.82 to about 0.50.
 - PSI and KS thresholds must match the window size: a fixed PSI rule of 0.1 cannot see a 0.15 standard-deviation shift (PSI 0.0295 at $n = 5000$) that a threshold calibrated to the window (0.0042) catches easily.
-- Performance monitoring is the only direct check, and it waits for labels: with a 30-day label delay, an accuracy monitor raised its alarm 32 days after an abrupt change instead of 2.
+- Performance monitoring is the only direct check, and it waits for labels: with a 30-day label delay, an accuracy monitor raised its alarm 31 days after an abrupt change instead of 1.
 - Retrain on a schedule when drift is steady, on a trigger when it is episodic, and compare policies by simulation: under gradual drift, monthly retraining kept accuracy at about 0.77 against about 0.67 for a frozen model; a trigger got about 0.76 with 3 retrains instead of 10.
 
 ## Learning objectives
@@ -201,8 +201,8 @@ Label delay costs every policy about a point, because each model trains on older
 The concept flips abruptly on day 100 of 200.
 An alarm fires when the mean accuracy of the last 7 labeled days falls more than 3 standard errors below its pre-change mean.
 
-- With labels the same day, the alarm fires on day 102, 2 days after the change.
-- With a 30-day label delay, it fires on day 132, 32 days after the change.
+- With labels the same day, the alarm fires on day 101, 1 day after the change.
+- With a 30-day label delay, it fires on day 131, 31 days after the change.
 
 Nothing about the monitor changed; the labels just arrived later.
 For a month, only prediction drift, proxies and business metrics could have warned you, and in this concept-drift case the inputs and predictions did not move at all.
@@ -252,7 +252,7 @@ Prediction drift: the score distribution compresses every input change into the 
 
 How does label delay affect concept drift detection?
 ?
-Detection takes at least the label delay plus the window needed for a significant change; a 30-day delay turned a 2-day detection into 32 days.
+Detection takes at least the label delay plus the window needed for a significant change; a 30-day delay turned a 1-day detection into 31 days.
 
 Scheduled versus triggered retraining: when does each win?
 ?

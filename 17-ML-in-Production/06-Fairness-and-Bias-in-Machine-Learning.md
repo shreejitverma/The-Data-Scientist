@@ -65,7 +65,10 @@ Let $A$ be the group, $Y$ the true outcome, $\hat Y$ the decision and $S$ the sc
 > Demographic parity looks at decisions alone; equalized odds looks at decisions given the truth; calibration looks at the truth given the score.
 > Each answers a different question about what "treating people alike" means.
 
-Barocas, Hardt and Narayanan group these into **independence**, **separation** and **sufficiency**, and show that any two are generally incompatible unless the base rates are equal or the predictor is perfect.
+Barocas, Hardt and Narayanan group these into **independence**, **separation** and **sufficiency**, and show that any two are incompatible when base rates differ, apart from degenerate predictors.
+Independence and separation can both hold only if the predictor is uninformative about the outcome.
+Separation and sufficiency can both hold with a perfect predictor, which still violates independence because its decisions inherit the different base rates.
+Independence and sufficiency cannot both hold at all.
 
 Individual fairness (similar people get similar outcomes, Dwork et al., 2012) and counterfactual fairness (the decision would not change had the person's group been different) are alternatives that need a similarity metric or a causal model, both hard to justify in practice.
 

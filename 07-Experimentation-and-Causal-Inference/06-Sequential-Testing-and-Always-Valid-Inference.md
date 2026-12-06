@@ -80,6 +80,9 @@ Lan and DeMets (1983) generalized them: choose a spending function $\alpha(t)$, 
 - **O'Brien-Fleming type**: $\alpha(t) = 2 - 2\Phi(z_{1-\alpha/2}/\sqrt t)$, which spends almost nothing early.
 - **Pocock type**: $\alpha(t) = \alpha \ln(1 + (e-1)t)$, which spends roughly evenly.
 
+Here $\alpha(t)$ is the total two-sided alpha, shared by the upper and lower boundaries of a symmetric test.
+Packages such as `gsDesign` and `rpact` instead apply the spending function to the one-sided $\alpha/2$ on each side, replacing $z_{1-\alpha/2}$ with $z_{1-\alpha/4}$; for the O'Brien-Fleming type this spends less early and more at the last look, so the boundaries differ, as Example 3 shows.
+
 You may add or move looks, as long as the decision to look does not depend on the data seen so far.
 
 ### Always-valid inference
@@ -163,7 +166,9 @@ Cumulative alpha spent by each of five equally spaced looks:
 | O'Brien-Fleming type | 0.00001 | 0.00194 | 0.0114 | 0.02843 | 0.05 |
 | Pocock type | 0.0148 | 0.0262 | 0.0354 | 0.0432 | 0.05 |
 
-The OBF-type spending function gives boundaries 4.383, 3.100, 2.553, 2.254 and 2.064: close to the classical O'Brien-Fleming ones, but computable for any look schedule.
+The table spends the total two-sided $\alpha$, split equally between the two boundaries.
+With that convention the OBF-type spending function gives boundaries of about 4.383, 3.100, 2.553, 2.254 and 2.064: close to the classical O'Brien-Fleming ones, but computable for any look schedule.
+Spending $\alpha/2$ per side with the same function, the convention of `gsDesign` and `rpact`, gives about 4.877, 3.357, 2.680, 2.290 and 2.031 instead; both designs have size 5 percent.
 
 ### Example 4: continuous monitoring with mSPRT
 

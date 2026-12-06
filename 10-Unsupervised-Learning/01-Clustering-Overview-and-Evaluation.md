@@ -218,7 +218,7 @@ Against true labels with 4 groups, assign each of 600 points a uniformly random 
 
 With 200 random clusters, NMI reports 0.18 of "shared information" for labels that carry none.
 ARI and AMI stay at zero, which is why they are the defaults for comparing partitions with different numbers of clusters.
-All three indices are invariant to renaming labels: a permuted copy of the truth scores exactly 1.
+All three indices are invariant to renaming labels: a permuted copy of the truth scores 1 on each of them.
 
 ### Example 4: silhouette prefers the wrong answer on moons
 

@@ -163,7 +163,9 @@ The outcome has standard deviation 3, the true effect is $\tau = 0.1$, and the p
 | 0.9 | 0.195 | 0.190 |
 
 The CUPED estimates average to the true 0.1 at every $\rho$ (for example 0.0997 at $\rho = 0.7$): the reduction costs no bias.
-With 1,000 experiments, a variance ratio has a sampling error of about 4.5 percent of its value, which covers the gaps to theory.
+With 1,000 experiments, a single variance estimate has a relative sampling error of $\sqrt{2/999} \approx 4.5$ percent.
+The ratio is less noisy than that, because the CUPED difference is the raw difference minus its covariate-explained part, so across experiments the two are correlated ($\sqrt{1 - \rho^2}$); the delta method gives a relative error of about $2\rho/\sqrt{999}$, from 1.9 percent at $\rho = 0.3$ to 5.7 percent at $\rho = 0.9$.
+Every gap to theory is within one such standard error.
 
 ### Example 2: the power gain
 
@@ -175,9 +177,9 @@ At $\rho = 0.7$, 5,000 users per arm and $\tau = 0.1$:
 
 ### Example 3: CUPED equals regression adjustment
 
-In one simulated experiment ($\rho = 0.7$), the raw difference is 0.107 with robust standard error 0.0603.
-CUPED and OLS on the treatment and the centered covariate both give 0.069, with standard error 0.0428; Lin's interacted regression gives the same 0.0428.
-The standard error ratio $0.0428/0.0603 = 0.71$ is $\sqrt{1 - 0.7^2}$.
+In one simulated experiment ($\rho = 0.7$), the raw difference is 0.107 with robust standard error about 0.0603.
+CUPED and OLS on the treatment and the centered covariate both give 0.069, with standard error about 0.0428; Lin's interacted regression gives the same.
+The standard error ratio $0.0428/0.0603 \approx 0.71$ is $\sqrt{1 - 0.7^2}$.
 The point estimate moved because this sample happened to put slightly heavier users in treatment; CUPED corrects for that chance imbalance, which is exactly where its precision comes from.
 
 ### Example 4: post-stratification by platform
@@ -193,8 +195,8 @@ Three platforms take 50, 30 and 20 percent of users, with mean outcomes 5, 10 an
 The treatment raises engagement by 0.5, and engagement drives the outcome one-for-one, so the total effect on the outcome is 0.5.
 Over 1,000 experiments:
 
-- Adjusting for a pre-period covariate recovers 0.498.
-- Adjusting for in-experiment engagement gives $-0.001$: the covariate absorbs the entire effect, and the experiment concludes the change did nothing.
+- Adjusting for a pre-period covariate recovers about 0.498.
+- Adjusting for in-experiment engagement gives about $-0.001$: the covariate absorbs the entire effect, and the experiment concludes the change did nothing.
 
 ## Pitfalls
 

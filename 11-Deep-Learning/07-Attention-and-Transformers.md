@@ -151,7 +151,7 @@ Random unit-variance queries against 16 random keys, 2,000 trials per width:
 | 64 | 8.0 | about 0.844 | about 0.245 |
 | 512 | 22.7 | about 0.947 | about 0.248 |
 
-The score standard deviation tracks $\sqrt{d_k}$ exactly.
+The score standard deviation tracks $\sqrt{d_k}$, within 5 percent at every width.
 Unscaled, wider models attend ever more sharply to a single random key; scaled, the attention is equally soft at every width, which is the property training needs.
 
 ### Example 3: multi-head attention from scratch

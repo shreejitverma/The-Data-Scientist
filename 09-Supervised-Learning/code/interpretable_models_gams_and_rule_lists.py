@@ -119,8 +119,10 @@ def example_3_scorecard() -> None:
     offset = base_score - factor * np.log(base_odds)
     print(f"ex3 factor={factor:.3f} offset={offset:.2f}")
     assert round(factor, 3) == 28.854 and round(offset, 2) == 487.12
-    for odds in (50, 100, 25):
-        print(f"ex3 odds {odds}:1 -> score {offset + factor * np.log(odds):.1f}")
+    scores = {odds: offset + factor * np.log(odds) for odds in (50, 100, 25)}
+    for odds, s in scores.items():
+        print(f"ex3 odds {odds}:1 -> score {s:.1f}")
+    assert np.allclose(list(scores.values()), [600, 620, 580])
 
     rng = np.random.default_rng(7)
     n = 20_000
@@ -160,6 +162,8 @@ def example_3_scorecard() -> None:
     print(f"ex3 cv auc scorecard={auc_card:.4f} boosting={auc_gbm:.4f}")
     assert abs(base_points - 536.6) < 0.1
     assert points.tolist() == [27, 20, 15, -12, -4, 6, 18, 29]
+    assert edges[0].tolist() == [0.01, 0.24, 0.39, 0.55, 0.96]
+    assert np.round(binner.bin_edges_[1], 1).tolist() == [21.0, 33.3, 45.7, 57.8, 70.0]
     assert abs(score - 520.0) < 0.1 and abs(p_bad - 0.2421) < 1e-4 and np.isclose(implied, p_bad)
     # The printed card uses whole points: rounded base plus the points of the applicant's bins.
     card = int(round(base_points)) + int(points[np.flatnonzero(za)].sum())
@@ -175,8 +179,8 @@ def example_4_small_rules() -> None:
     X, y = load_breast_cancer(return_X_y=True)
     cv = StratifiedKFold(5, shuffle=True, random_state=0)
     models = {
-        "depth-1 tree (one rule)": DecisionTreeClassifier(max_depth=1, random_state=0),
-        "depth-2 tree (3 rules)": DecisionTreeClassifier(max_depth=2, random_state=0),
+        "depth-1 tree": DecisionTreeClassifier(max_depth=1, random_state=0),
+        "depth-2 tree": DecisionTreeClassifier(max_depth=2, random_state=0),
         "depth-3 tree": DecisionTreeClassifier(max_depth=3, random_state=0),
         "sparse logistic (L1)": make_pipeline(
             StandardScaler(),
@@ -190,10 +194,13 @@ def example_4_small_rules() -> None:
         extra = ""
         if "sparse" in k:
             extra = f" nonzero={int(np.sum(m.fit(X, y)[-1].coef_ != 0))}"
+        elif "tree" in k:
+            extra = f" leaves on the full data={m.fit(X, y).get_n_leaves()}"
         print(f"ex4 {k:24s} cv accuracy={acc:.3f}{extra}")
         accs.append(acc)
     assert np.allclose(accs, [0.896, 0.917, 0.930, 0.965, 0.970], rtol=0, atol=0.01)
     assert int(np.sum(models["sparse logistic (L1)"][-1].coef_ != 0)) == 7
+    assert [models[f"depth-{d} tree"].get_n_leaves() for d in (1, 2, 3)] == [2, 4, 8]
 
 
 def figure(out: Path) -> None:

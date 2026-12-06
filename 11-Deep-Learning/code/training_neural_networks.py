@@ -38,7 +38,7 @@ def example_1_initialization() -> None:
                 W = torch.randn(width, width, generator=g) * std_fn(width, width)
                 a = act(a @ W)
             results[(act_name, name)] = a.std().item()
-            print(f"ex1 {act_name:4s} init={name:12s} activation std after 20 layers={a.std():.3g}")
+            print(f"ex1 {act_name:4s} init={name:12s} activation std after 20 layers={a.std():.2g}")
     assert results[("relu", "N(0, 1)")] > 1e15, "explodes by about sqrt(width/2) per layer"
     assert results[("relu", "N(0, 0.01^2)")] < 1e-15
     assert 0.5 < results[("relu", "He")] < 2.0
@@ -50,11 +50,11 @@ def example_1_initialization() -> None:
         ("relu", "N(0, 1)"): 8.1e20,
         ("relu", "N(0, 0.01^2)"): 8.1e-20,
         ("relu", "Xavier"): 0.00067,
-        ("relu", "He"): 0.686,
-        ("tanh", "N(0, 1)"): 0.974,
-        ("tanh", "N(0, 0.01^2)"): 1.17e-16,
-        ("tanh", "Xavier"): 0.157,
-        ("tanh", "He"): 0.553,
+        ("relu", "He"): 0.69,
+        ("tanh", "N(0, 1)"): 0.97,
+        ("tanh", "N(0, 0.01^2)"): 1.2e-16,
+        ("tanh", "Xavier"): 0.16,
+        ("tanh", "He"): 0.55,
     }
     assert all(abs(results[k] / v - 1) < 0.05 for k, v in ref.items()), results
     gains = nn.init.calculate_gain("relu"), nn.init.calculate_gain("tanh")

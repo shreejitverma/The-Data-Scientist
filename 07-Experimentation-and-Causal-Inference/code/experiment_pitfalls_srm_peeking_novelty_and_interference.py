@@ -43,7 +43,7 @@ def example_2_srm_bias() -> None:
     srm_p = stats.chisquare([kept_c.size, kept_t.size]).pvalue
     print(f"ex2 logged users control={kept_c.size:,} treatment={kept_t.size:,} srm p={srm_p:.1e}")
     print(f"ex2 spurious lift={lift:.2%} z={z:.1f}")
-    assert kept_t.size == 96_017 and srm_p < 1e-18
+    assert kept_t.size == 96_017 and 1e-19 < srm_p < 1e-18
     assert round(lost.mean(), 4) == 0.0398  # about 4 percent of treatment users unlogged
     assert round(lift, 4) == 0.0379 and round(z, 1) == 8.4
 
@@ -62,7 +62,7 @@ def example_3_peeking() -> dict[int, float]:
         "ex3 false positive rate by number of looks: "
         + ", ".join(f"{k}:{v:.3f}" for k, v in fprs.items())
     )
-    assert abs(fprs[1] - 0.05) < 0.005
+    assert abs(fprs[1] - 0.05) < 0.005 and round(fprs[1], 3) == 0.049
     assert round(fprs[2], 3) == 0.080 and round(fprs[5], 3) == 0.144
     assert round(fprs[10], 3) == 0.194 and round(fprs[20], 3) == 0.248
     assert round(fprs[50], 3) == 0.319 and round(fprs[100], 3) == 0.378

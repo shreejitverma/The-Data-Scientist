@@ -154,10 +154,10 @@ The average marginal effect of one more ticket is $+0.0346$: 3.5 percentage poin
 
 ### Example 2: claim frequency with an exposure offset
 
-4,000 motor policies observed for 0.1 to 1 year; young drivers' policies are shorter (mean exposure 0.329 versus 0.553 years).
+4,000 motor policies observed for up to a year; young drivers' policies are shorter (mean exposure 0.329 versus 0.553 years).
 
-- With the offset: base rate 0.731 claims per policy-year, rate ratio 1.661 for young drivers and 1.420 for urban.
-- Without the offset: the intercept becomes 0.410 claims per policy (not per year), and the young-driver rate ratio collapses to 0.985.
+- With the offset: base rate about 0.731 claims per policy-year, rate ratio about 1.661 for young drivers and about 1.420 for urban.
+- Without the offset: the intercept becomes about 0.410 claims per policy (not per year), and the young-driver rate ratio collapses to about 0.985.
 
 Young drivers claim 66 percent more often per year of driving, but they are observed for less time, and the model without exposure concludes they are no riskier.
 

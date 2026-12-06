@@ -22,6 +22,7 @@ def example_1_metric_tree() -> None:
     total_log = np.log(rev_a / rev_b)
     print(f"ex1 revenue before={rev_b:,.0f} after={rev_a:,.0f} change={rev_a / rev_b - 1:+.2%}")
     assert round(rev_b) == 360_000 and round(rev_a) == 388_125
+    assert round(rev_a / rev_b - 1, 4) == 0.0781
     shares = {}
     contributions = {}
     for k in before:
@@ -32,6 +33,9 @@ def example_1_metric_tree() -> None:
               f"share of revenue change={shares[k]:+.0%}")  # fmt: skip
     assert np.isclose(sum(shares.values()), 1.0)
     assert round(shares["visitors"], 2) == 1.86 and round(shares["conversion"], 2) == -1.40
+    assert round(shares["aov"], 2) == 0.54 and shares["orders_per_buyer"] == 0.0
+    changes = {k: round(after[k] / before[k] - 1, 3) for k in before}
+    assert changes == {"visitors": 0.15, "conversion": -0.1, "orders_per_buyer": 0.0, "aov": 0.042}
     assert contributions == {
         "visitors": 0.1398, "conversion": -0.1054, "orders_per_buyer": 0.0, "aov": 0.0408,
     }  # fmt: skip

@@ -96,10 +96,12 @@ def example_2_poisson_offset() -> None:
         f"ex2 mean exposure young={df.loc[df.young == 1, 'exposure'].mean():.3f} "
         f"other={df.loc[df.young == 0, 'exposure'].mean():.3f}"
     )
-    assert np.allclose(rr, [0.731, 1.661, 1.420], rtol=0, atol=0.001)
+    assert np.allclose(rr, [0.731, 1.661, 1.420], rtol=0, atol=0.0005)
     assert round(np.exp(0.5), 2) == 1.65
-    assert abs(np.exp(no_off.params["Intercept"]) - 0.410) < 0.001
-    assert abs(np.exp(no_off.params["young"]) - 0.985) < 0.001
+    assert abs(np.exp(no_off.params["Intercept"]) - 0.410) < 0.0005
+    assert abs(np.exp(no_off.params["young"]) - 0.985) < 0.0005
+    assert round(df.loc[df.young == 1, "exposure"].mean(), 3) == 0.329
+    assert round(df.loc[df.young == 0, "exposure"].mean(), 3) == 0.553
 
 
 def example_3_overdispersion() -> None:

@@ -37,10 +37,14 @@ def example_1_standard_error(reps: int = 4_000, n: int = 400, seed: int = 1) -> 
     assert round(se_formula, 2) == 1.30 and round(se_sim, 2) == 1.29
     assert round(se_plugin, 2) == 1.23 and round(se_median_sim, 2) == 1.23
 
-    ratio = np.sqrt(4)
     se_1600 = sigma / np.sqrt(4 * n)
-    print(f"ex1 SE at n=1600 = {se_1600:.3f}: 4x the data, 1/{ratio:.0f} the error")
-    assert np.isclose(se_formula / se_1600, 2.0)
+    se_sim_1600 = pop[rng.integers(0, pop.size, size=(reps, 4 * n))].mean(axis=1).std()
+    print(
+        f"ex1 SE at n=1600: formula={se_1600:.3f} simulated={se_sim_1600:.3f} "
+        f"simulated ratio n=400/n=1600={se_sim / se_sim_1600:.2f}"
+    )
+    assert round(se_1600, 3) == 0.652 and round(se_sim_1600, 3) == 0.657
+    assert abs(se_sim / se_sim_1600 - 2) < 0.05
 
 
 def example_2_clt_is_slow_under_skew(reps: int = 4_000, seed: int = 2) -> None:
@@ -124,6 +128,7 @@ def example_3_stratified(reps: int = 4_000, n: int = 500, seed: int = 3) -> None
     assert prop.tolist() == [400, 90, 10] and neyman.tolist() == [108, 122, 270]
     assert round(np.sqrt(var_srs), 2) == 33.67 and round(np.sqrt(var_prop), 2) == 12.69
     assert round(np.sqrt(var_ney), 2) == 3.17 and round(var_srs / var_ney) == 113
+    assert round(np.sqrt(sim_srs), 2) == 34.17 and round(np.sqrt(sim_ney), 2) == 3.15
     assert abs(np.sqrt(sim_srs) / np.sqrt(var_srs) - 1) < 0.05
     assert abs(np.sqrt(sim_ney) / np.sqrt(var_ney) - 1) < 0.05
 

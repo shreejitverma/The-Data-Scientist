@@ -95,7 +95,7 @@ Match the period to the product's natural frequency: a tax app should not be jud
 
 ### Retention curves and lifetime value
 
-If a curve flattens at level $r_\infty$, a fraction $r_\infty$ of every cohort is a durable user base, and expected lifetime grows without bound as the plateau rises.
+If a curve flattens at level $r_\infty$, a fraction $r_\infty$ of every cohort is a durable user base, so expected lifetime is unbounded for any $r_\infty > 0$ and value over a fixed horizon rises with the plateau.
 If it keeps decaying to zero, every cohort eventually disappears and growth depends entirely on acquisition.
 Fader and Hardie (2007) show why a constant-churn extrapolation underestimates long-run retention: cohorts are heterogeneous, the high-churn users leave first, and the survivors churn less, which is exactly why curves flatten.
 Survival methods handle censoring properly ([Survival Analysis](../06-Statistics-for-Data-Science/12-Survival-Analysis.md)); customer lifetime value models build on them ([Customer Analytics](../15-Applied-Domains/07-Customer-Analytics-Churn-CLV-and-Segmentation.md)).

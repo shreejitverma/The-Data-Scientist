@@ -150,7 +150,7 @@ The DDPM schedule ($T = 1000$, $\beta$ from $10^{-4}$ to 0.02):
 
 | Step $t$ | $\bar\alpha_t$ | Signal scale $\sqrt{\bar\alpha_t}$ | SNR $\bar\alpha_t/(1-\bar\alpha_t)$ |
 | :--- | :--- | :--- | :--- |
-| 1 | 0.9999 | 1.000 | $10^4$ |
+| 1 | 0.9999 | 1.000 | 9999 |
 | 250 | 0.524 | 0.724 | 1.10 |
 | 500 | 0.0786 | 0.280 | 0.085 |
 | 1000 | $4.04 \times 10^{-5}$ | 0.006 | $4.0 \times 10^{-5}$ |
@@ -192,7 +192,8 @@ The left panels show the forward process destroying the structure; the right pan
 - **Schedule and step count changed between training and sampling.**
   The sampler must use the same $\beta$ schedule the model was trained with (or a sampler designed for subsampled steps, such as DDIM).
 - **Judging quality from the training loss.**
-  The noise-prediction loss is dominated by easy, high-noise steps and says little about sample quality; evaluate samples (FID, coverage, downstream utility).
+  At high noise $x_t$ is almost pure $\epsilon$, so predicting $\epsilon$ is easy and the per-step loss is near zero; the loss is largest at low noise, where noise is hard to tell from fine detail in the data.
+  The average is therefore dominated by the irreducible error of the low-noise steps and says little about sample quality; evaluate samples (FID, coverage, downstream utility).
 - **Guidance weight too high.**
   Fidelity to the condition rises but diversity collapses and samples become oversaturated; sweep $w$ and look.
 - **Forgetting the sampling cost.**

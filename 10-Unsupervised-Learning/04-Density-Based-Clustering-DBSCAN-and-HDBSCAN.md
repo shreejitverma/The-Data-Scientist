@@ -169,7 +169,7 @@ Two tight clusters (standard deviation 0.15, centers 1 apart) beside a wide one 
 | :--- | :--- | :--- | :--- |
 | DBSCAN, $\varepsilon = 0.2$ | 4 | about 41 percent | about 0.54 |
 | DBSCAN, $\varepsilon = 0.5$ | 2 | about 3 percent | about 0.61 |
-| DBSCAN, best $\varepsilon$ on a grid (about 1.35) | 2 | under 1 percent | about 0.67 |
+| DBSCAN, best $\varepsilon$ on a grid (1.35 to 1.95 tie) | 2 | under 1 percent | about 0.67 |
 | HDBSCAN, `min_cluster_size=20` | 3 | under 1 percent | above 0.99 |
 | OPTICS, $\xi = 0.1$, `min_cluster_size=50` | 3 | under 1 percent | above 0.99 |
 

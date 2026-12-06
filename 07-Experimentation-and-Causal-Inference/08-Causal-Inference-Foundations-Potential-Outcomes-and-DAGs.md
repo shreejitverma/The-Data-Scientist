@@ -165,21 +165,21 @@ Three different and legitimate answers (2.4, 5.3, 0.6) to "what does the coupon 
 ### Example 2: confounding by age
 
 Older users are more likely to adopt a feature and also spend more; the true effect of adoption is 2.
-In 200,000 simulated users, the naive regression of spend on adoption gives 5.19.
-Adding age as a covariate gives 2.003.
+In 200,000 simulated users, the naive regression of spend on adoption gives about 5.19.
+Adding age as a covariate gives about 2.003.
 
 ### Example 3: collider bias
 
-- **Berkson's paradox**: talent and looks are independent in the population (correlation 0.004).
-  Among people "hired" because talent plus looks exceeds a threshold, the correlation is $-0.61$: conditioning on selection manufactures a trade-off.
+- **Berkson's paradox**: talent and looks are independent in the population (correlation about 0.004).
+  Among people "hired" because talent plus looks exceeds a threshold, the correlation is about $-0.61$: conditioning on selection manufactures a trade-off.
 - **In a regression**: treatment $T$ has no effect on $Y$, and both raise $C$.
-  Regressing $Y$ on $T$ gives $-0.002$; adding $C$ as a "control" gives $-0.500$.
+  Regressing $Y$ on $T$ gives about $-0.002$; adding $C$ as a "control" gives about $-0.500$.
 
 ### Example 4: adjusting for a mediator
 
 A randomized treatment raises engagement $M$ by 0.8, engagement raises the outcome by 1.5, and the treatment also has a direct effect of 1.0, so the total effect is $1.0 + 0.8 \times 1.5 = 2.2$.
-The regression of $Y$ on $T$ gives 2.204.
-Adding $M$ gives 0.996: the direct effect only.
+The regression of $Y$ on $T$ gives about 2.204.
+Adding $M$ gives about 0.996: the direct effect only.
 If the question is "should we launch?", the answer is the total effect, and adjusting for engagement understates it by more than half.
 
 ### Example 5: the backdoor criterion in code
@@ -200,8 +200,8 @@ For the promotion DAG above, `networkx.is_d_separator` on the graph with the pro
 
 Even a variable measured before treatment can be a collider.
 Let unobserved $U_1$ cause treatment and $Z$, and unobserved $U_2$ cause $Z$ and the outcome; the true effect is 1.
-Without adjustment the regression gives 1.001, because no backdoor path is open.
-Adjusting for the pre-treatment $Z$ opens $T \leftarrow U_1 \to Z \leftarrow U_2 \to Y$ and gives 0.603.
+Without adjustment the regression gives about 1.001, because no backdoor path is open.
+Adjusting for the pre-treatment $Z$ opens $T \leftarrow U_1 \to Z \leftarrow U_2 \to Y$ and gives about 0.603.
 The backdoor check agrees: the empty set is valid and {Z} is not.
 In practice M-bias is usually smaller than the confounding bias from omitting a real confounder, so when unsure, adjusting for pre-treatment variables remains the default; the DAG is what tells you when not to.
 

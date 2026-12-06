@@ -158,7 +158,9 @@ The spam score is proportional to $3 \cdot 1 \cdot 3 = 9$ and the ham score to $
 So $P(\text{spam} \mid \text{doc}) = 9/15 = 0.600$, matching `MultinomialNB(alpha=1)`.
 
 Without smoothing, "meeting" has zero probability under spam and "win" has zero probability under ham, so both class scores are exactly zero and the posterior is $0/0$.
-With $\alpha = 10^{-10}$ scikit-learn returns 0.667, an answer decided by which class happened to have fewer zeros, not by the evidence.
+With $\alpha = 10^{-10}$ scikit-learn returns 0.667.
+Each class has exactly one zero-count word, so the two near-zero factors cancel and the answer comes from the remaining counts alone: $2 \cdot 2 = 4$ for spam ("win", "now") against $2 \cdot 1 = 2$ for ham ("meeting", "now"), and $4/6 = 0.667$.
+The result rests on a tie in zero counts: one more unseen query word in either class would push that class's score far below the other's, whatever the rest of the document said.
 
 ### Example 2: correlated features inflate confidence
 
@@ -189,7 +191,7 @@ A synthetic corpus with a 2,000-word vocabulary and four classes in proportions 
 
 Complement NB estimates each class's parameters from the other classes' documents, which have far more data for small classes, and it lifts macro-F1 by about 0.12 over multinomial NB.
 Bernoulli NB throws away counts and does worst on documents this long.
-Complement NB matches a tuned logistic regression here, at a fraction of the training cost.
+Complement NB matches a logistic regression with a fixed, untuned $C = 0.1$ here, at a fraction of the training cost.
 
 ### Example 4: fast to learn, worse in the limit
 

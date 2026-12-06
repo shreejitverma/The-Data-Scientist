@@ -161,10 +161,10 @@ The pruning path has 12 candidate $\alpha$ values; CV picks one that leaves 4 le
 The pruned tree gives up perfect training accuracy, keeps about the same test accuracy (about 0.90 against about 0.91 on 171 rows), and is a quarter of the size:
 
 ```text
-worst perimeter <= 106.10                                -> benign
-worst perimeter >  106.10 and <= 115.35, texture <= 19.48 -> benign
-worst perimeter >  106.10 and <= 115.35, texture >  19.48 -> malignant
-worst perimeter >  115.35                                -> malignant
+worst perimeter <= 106.10                                     -> benign
+worst perimeter >  106.10 and <= 115.35, mean texture <= 19.48 -> benign
+worst perimeter >  106.10 and <= 115.35, mean texture >  19.48 -> malignant
+worst perimeter >  115.35                                     -> malignant
 ```
 
 That is a rule set a clinician can check, which the 16-leaf tree is not.

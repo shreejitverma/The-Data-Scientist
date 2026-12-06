@@ -66,11 +66,13 @@ def example_3_mape_problems() -> dict[str, float]:
     """MAPE explodes near zero, prefers under-forecasts, and sMAPE is asymmetric too."""
     y = np.array([100.0, 100.0, 1.0])
     p = np.array([110.0, 90.0, 5.0])
-    mape_small = float(np.mean(np.abs(y - p) / y))
+    per_case = np.abs(y - p) / y
+    mape_small = float(np.mean(per_case))
     # Under- versus over-forecast by the same 50 units on an actual of 100.
     actual = np.array([100.0])
     under, over = smape(actual, np.array([50.0])), smape(actual, np.array([150.0]))
-    mape_under, mape_over = 0.5, 0.5
+    mape_under = float(mean_absolute_percentage_error(actual, np.array([50.0])))
+    mape_over = float(mean_absolute_percentage_error(actual, np.array([150.0])))
     # The constant that minimizes MAPE on a skewed sample is well below the median.
     rng = np.random.default_rng(0)
     sample = rng.lognormal(3.0, 0.8, 2_000)
@@ -78,6 +80,7 @@ def example_3_mape_problems() -> dict[str, float]:
     mape_curve = np.array([np.mean(np.abs(sample - c) / sample) for c in grid])
     best_c = float(grid[np.argmin(mape_curve)])
     out = {
+        "per_case": [float(v) for v in per_case],
         "mape_with_tiny_actual": mape_small,
         "smape_under": under,
         "smape_over": over,
@@ -87,7 +90,9 @@ def example_3_mape_problems() -> dict[str, float]:
         "median": float(np.median(sample)),
         "mean": float(sample.mean()),
     }
+    print(f"ex3 per-case APE={np.round(per_case, 3).tolist()}")
     print(f"ex3 MAPE with one tiny actual={mape_small:.3f}")
+    print(f"ex3 MAPE under by 50={mape_under:.3f} over by 50={mape_over:.3f}")
     print(f"ex3 sMAPE under by 50={under:.3f} over by 50={over:.3f}")
     med, mean = out["median"], out["mean"]
     print(f"ex3 MAPE-optimal constant={best_c:.2f} median={med:.2f} mean={mean:.2f}")
@@ -155,16 +160,22 @@ def example_5_quantile_and_newsvendor() -> dict[str, float]:
 
 
 def example_6_huber() -> dict[str, float]:
-    """5 percent gross outliers: OLS slope is dragged, Huber is not."""
+    """25 rows drawn for corruption; only those at x > 5 become gross outliers."""
     rng = np.random.default_rng(3)
     n = 500
     x = rng.uniform(0, 10, n)
     y = 2.0 * x + 5 + rng.normal(0, 1, n)
     idx = rng.choice(n, 25, replace=False)
     y[idx] += rng.uniform(40, 80, 25) * (x[idx] > 5)  # outliers only at large x
+    n_outliers = int(np.sum(x[idx] > 5))
     ols = LinearRegression().fit(x[:, None], y)
     hub = HuberRegressor(epsilon=1.35).fit(x[:, None], y)
-    out = {"ols_slope": float(ols.coef_[0]), "huber_slope": float(hub.coef_[0])}
+    out = {
+        "n_outliers": n_outliers,
+        "ols_slope": float(ols.coef_[0]),
+        "huber_slope": float(hub.coef_[0]),
+    }
+    print(f"ex6 gross outliers={n_outliers}")
     print(f"ex6 true slope 2.0: OLS={out['ols_slope']:.3f} Huber={out['huber_slope']:.3f}")
     return out
 
@@ -212,7 +223,9 @@ if __name__ == "__main__":
     }
     assert (e2["mae_small"], e2["rmse_small"]) == (2.0, 2.0)
     assert (round(e2["mae_big"], 2), round(e2["rmse_big"], 2)) == (2.58, 6.32)
+    assert [round(v, 3) for v in e3["per_case"]] == [0.1, 0.1, 4.0]
     assert round(e3["mape_with_tiny_actual"], 3) == 1.4
+    assert (round(e3["mape_under"], 3), round(e3["mape_over"], 3)) == (0.5, 0.5)
     assert (round(e3["smape_under"], 3), round(e3["smape_over"], 3)) == (0.667, 0.4)
     assert (round(e3["best_const_mape"], 2), round(e3["median"], 2)) == (10.34, 19.55)
     assert round(e3["mean"], 2) == 26.9
@@ -222,6 +235,7 @@ if __name__ == "__main__":
     assert e5["tau"] == 0.75 and abs(e5["coverage"] - 0.73) < 0.01
     assert np.allclose([e5["cost_mean_model"], e5["cost_quantile_model"]], [13.3, 12.0], rtol=0.02)
     assert np.allclose([e5["rmse_mean"], e5["rmse_q"]], [9.6, 10.7], rtol=0.02)
+    assert e6["n_outliers"] == 11
     assert abs(e6["ols_slope"] - 2.281) < 0.001 and abs(e6["huber_slope"] - 2.0) < 0.01
     assert abs(e7["corr_abs_resid_fitted"] - 0.493) < 0.001
     assert np.allclose([e7["sd_low"], e7["sd_high"]], [0.99, 4.47], rtol=0, atol=0.01)

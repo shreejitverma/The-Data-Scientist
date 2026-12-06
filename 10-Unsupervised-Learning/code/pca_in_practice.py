@@ -71,6 +71,7 @@ def example_2_choosing_components() -> None:
     print(f"ex2 digits: first two PCs explain {cum[1]:.1%}")
     assert list(need.values()) == [13, 21, 29, 41] and abs(cum[1] - 0.285) < 1e-3
 
+    errs = {}
     for k in (10, 20):
         pk = PCA(k).fit(D)
         recon = pk.inverse_transform(pk.transform(D))
@@ -78,6 +79,8 @@ def example_2_choosing_components() -> None:
         tail = full.explained_variance_[k:].sum()
         print(f"ex2 k={k}: reconstruction error {err:.1f} = sum of dropped eigenvalues {tail:.1f}")
         assert np.isclose(err, tail)
+        errs[k] = err
+    assert abs(errs[10] - 314.7) < 0.05 and abs(errs[20] - 127.1) < 0.05
     mle = PCA("mle").fit(D).n_components_
     print(f"ex2 Minka MLE dimension on digits: {mle} of 64")
     assert mle == 61
@@ -86,7 +89,7 @@ def example_2_choosing_components() -> None:
     print("ex2 logistic CV accuracy by k: " + ", ".join(f"{k}:{v:.3f}" for k, v in cv.items()))
     ref = [0.77, 0.84, 0.90, 0.91, 0.91, 0.92]
     assert np.allclose([cv[k] for k in (*DIGIT_KS, 64)], ref, rtol=0, atol=0.01)
-    assert all(cv[k] < cv[64] + 0.01 for k in DIGIT_KS)
+    assert all(cv[k] < cv[64] for k in DIGIT_KS)
 
 
 def example_3_whitening() -> None:

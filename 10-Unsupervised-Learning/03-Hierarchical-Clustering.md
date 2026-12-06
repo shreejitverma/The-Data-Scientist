@@ -145,12 +145,14 @@ scikit-learn's `AgglomerativeClustering(linkage="ward")` gives exactly the same 
 
 ### Example 3: choosing the cut
 
-On the three-blob data with Ward linkage, the last four merge heights are 10.8, 12.0, 36.3 and 114.5.
+On the 300-point three-blob data from Example 2 with Ward linkage, the last four merge heights are about 10.8, 12.0, 36.3 and 114.5.
 
 - The largest jump (36.3 to 114.5) suggests $k = 2$: two of the three blobs are close and merge first.
 - The next jump (12.0 to 36.3) suggests $k = 3$; cutting at height 24.2 gives three clusters with ARI about 0.91 against the truth.
 
 ![Ward dendrogram with a three-cluster cut](assets/ward-dendrogram-cut.png)
+
+To keep the leaves readable, the figure draws the dendrogram of a separate 30-point sample from the same three blobs, so its merge heights are not the 300-point values quoted above; the shape, two close blobs and one far blob, is the same.
 
 Both cuts are defensible descriptions of the data at different resolutions.
 A dendrogram makes that visible instead of hiding it behind a single "best $k$".
