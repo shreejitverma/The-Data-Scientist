@@ -83,7 +83,7 @@ def example_3_timeit_min_vs_mean() -> None:
     best, mean = min(per_call), float(np.mean(per_call))
     print(f"ex3 np.sort 200k: best={best * 1e3:.2f} ms mean={mean * 1e3:.2f} ms over 7 repeats")
     assert x.size == 200_000 and len(per_call) == 7
-    assert best == min(per_call) and best > 0.0
+    assert 0.0 < best <= mean
     assert np.all(np.diff(np.sort(x)) >= 0)
 
 

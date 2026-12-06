@@ -75,7 +75,7 @@ Then open the folder as a vault in Obsidian; it opens on the Home dashboard.
 python3 tools/vault.py check               # frontmatter, required sections, flashcards, links, style
 python3 tools/vault.py index               # regenerate section tables and this catalog
 python3 -m unittest discover -s tools/tests -t .
-ruff check . && ruff format --check .
+uv run --frozen ruff check . && uv run --frozen ruff format --check .
 .venv/bin/python tools/run_examples.py
 ```
 

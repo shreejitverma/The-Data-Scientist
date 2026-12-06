@@ -8,7 +8,7 @@ sources: []
 
 Notebooks, scripts, datasets and slides from the courses and tutorials this vault grew out of, regrouped by syllabus section in 2026.
 The syllabus notes link here as labs: read the note first, then work through the matching notebook.
-Nothing here is edited or indexed; it is kept as it was, apart from four notebooks whose data paths were updated after the move.
+Nothing here is edited or indexed; it is kept as it was, apart from four notebooks whose data paths were updated after the move and three files whose API keys were removed.
 
 > [!warning] Third-party material
 > Many course folders contain slide decks (`chapterN.pdf`, `.pptx`) and datasets from commercial course providers, chiefly DataCamp.
