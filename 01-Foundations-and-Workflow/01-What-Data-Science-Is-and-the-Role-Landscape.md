@@ -174,7 +174,7 @@ The ML DS to quant move needs three levels of a skill this vault does not teach,
 ### Example 3: the shared core
 
 Across analyst, product DS, ML DS and ML engineer, the skills everyone needs at working level or above are SQL, statistics, experimentation, software engineering, data infrastructure and communication.
-ML modeling is the only one missing, because analysts can do their job without it.
+ML modeling and quant finance are the two missing: analysts can do their job without ML modeling, and none of the four roles needs quant finance.
 That is the argument for [section 01](README.md) and the statistics sections coming before machine learning in this vault.
 
 ## Pitfalls

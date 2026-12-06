@@ -102,6 +102,11 @@ def example_1_first_look() -> None:
     print(f"ex1 missing reason={prof['missing_frac']['cancellation_reason']:.3f}")
     print(f"ex1 target rate={prof['target_rate']:.3f}")
     print(f"ex1 single-feature AUC={prof['single_feature_auc']}")
+    churner = df["churned"] == 1
+    reason_filled = df["cancellation_reason"].notna()
+    filled_churners = float(reason_filled[churner].mean())
+    filled_stayers = int(reason_filled[~churner].sum())
+    print(f"ex1 reason filled: churners={filled_churners:.3f} stayers={filled_stayers}")
     assert prof["rows"] == 5040 and prof["cols"] == 10
     assert prof["duplicate_rows"] == 40
     assert prof["constant_cols"] == ["country"]
@@ -109,16 +114,21 @@ def example_1_first_look() -> None:
     assert list(prof["negative_where_impossible"]) == ["age"]
     assert prof["negative_where_impossible"]["age"] == 82
     assert round(prof["missing_frac"]["monthly_spend"], 3) == 0.025
-    assert round(prof["missing_frac"]["cancellation_reason"], 2) == 0.90
+    assert round(prof["missing_frac"]["cancellation_reason"], 3) == 0.902
     assert round(prof["target_rate"], 3) == 0.104
     aucs = prof["single_feature_auc"]
     assert next(iter(aucs)) == "cancellation_reason", "the leak ranks first"
     assert aucs["cancellation_reason"] >= 0.97
     honest = [v for k, v in aucs.items() if k not in {"cancellation_reason", "customer_id"}]
     assert max(honest) < 0.75, "no honest feature comes close to the leak"
-    assert round(aucs["cancellation_reason"], 2) == 0.97
-    assert round(aucs["tenure_months"], 2) == 0.64
-    assert round(aucs["days_since_login"], 2) == 0.60
+    assert aucs["cancellation_reason"] == 0.972
+    assert aucs["tenure_months"] == 0.642
+    assert aucs["support_tickets"] == 0.620
+    assert aucs["days_since_login"] == 0.600
+    rest = [aucs[c] for c in ("plan", "monthly_spend", "age", "customer_id")]
+    assert sorted({round(v, 2) for v in rest}) == [0.50, 0.51]
+    assert round(max(honest), 2) == 0.64
+    assert round(filled_churners, 2) == 0.94 and filled_stayers == 0
 
 
 def example_2_messy_labels() -> None:
@@ -139,11 +149,13 @@ def example_3_question_driven() -> None:
     print("ex3 churn by tickets\n" + table.to_string())
     rates = table["mean"].to_numpy()
     assert np.all(np.diff(rates) > 0), "churn rises with every ticket bucket"
-    assert round(rates[0], 3) == 0.067 and round(rates[-1], 3) == 0.193
+    assert rates.tolist() == [0.067, 0.080, 0.143, 0.193]
+    assert table["size"].tolist() == [1470, 1802, 1118, 610]
     # The sentinel distorts a naive mean age.
     raw_mean = make_customers().drop_duplicates()["age"].mean()
     clean_mean = df["age"].mean()
     print(f"ex3 mean age raw={raw_mean:.1f} after sentinel->NaN={clean_mean:.1f}")
+    assert round(raw_mean, 1) == 47.8 and round(clean_mean, 1) == 48.6
     assert round(clean_mean - raw_mean, 1) == 0.8
 
 

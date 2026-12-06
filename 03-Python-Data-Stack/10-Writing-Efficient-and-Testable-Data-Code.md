@@ -19,7 +19,7 @@ The defense is the same as in any software, adapted to data: small pure function
 - Validate data at **boundaries** (after reading, before writing, before modeling) against a schema: columns, dtypes, nullability, ranges, uniqueness.
   A five-rule check caught all five problems in a bad batch.
 - Test data code with **known-answer tests** on tiny fixtures (`pd.testing.assert_frame_equal`), **invariant tests** (idempotence, no input mutation, shares sum to 1, row counts preserved), and **golden-output** regression tests.
-- **Property-based testing** generates many random inputs and checks an invariant: 500 random frames exposed a divide-by-zero bug in 264 cases and shrank it to a single row.
+- **Property-based testing** generates many random inputs and checks an invariant: 500 random frames exposed a divide-by-zero bug in 264 cases, and the smallest failing input was a single row.
 - **Profile, then optimize**: cProfile put essentially all of a pipeline's time in one `apply`, and replacing it with a vectorized expression made the pipeline more than 10 times faster with identical output.
 
 ## Learning objectives

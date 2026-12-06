@@ -125,7 +125,7 @@ Each wraps a standard-library tool you can also call from a script.
 | Magic | Wraps | Use |
 | :--- | :--- | :--- |
 | `%timeit expr`, `%%timeit` | `timeit` | Micro-benchmark: runs many loops, repeats, reports mean and spread |
-| `%time expr`, `%%time` | `time.perf_counter` | One run of something slow (a model fit) |
+| `%time expr`, `%%time` | Wall and CPU clocks | One run of something slow (a model fit) |
 | `%prun stmt` | `cProfile` + `pstats` | Which functions take the time |
 | `%lprun -f func stmt` | `line_profiler` (extension) | Which lines inside one function take the time |
 | `%memit`, `%mprun` | `memory_profiler` (extension) | Peak memory of a statement or per line |

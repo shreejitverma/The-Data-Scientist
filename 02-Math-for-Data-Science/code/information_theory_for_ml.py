@@ -70,6 +70,7 @@ def example_3_log_loss_baselines() -> None:
     print(f"ex3 positive rate={pi:.4f} log loss of constant base rate={base_rate_loss:.4f}")
     print(f"ex3 entropy of base rate (nats)={h_nats:.4f} log loss of constant 0.5={half_loss:.4f}")
     assert np.isclose(base_rate_loss, h_nats)
+    assert round(pi, 4) == 0.05 and round(base_rate_loss, 4) == 0.1985
     assert round(H([0.05, 0.95], base=np.e), 4) == 0.1985
     assert round(half_loss, 4) == round(np.log(2), 4) == 0.6931
 
@@ -123,6 +124,7 @@ def example_6_information_gain() -> None:
     sk_gain = imp[0] - 0.5 * imp[1] - 0.5 * imp[2]
     print(f"ex6 sklearn node entropies={np.round(imp, 4).tolist()} gain={sk_gain:.4f}")
     assert np.isclose(sk_gain, ig)  # sklearn's entropy criterion is in bits
+    assert np.round(imp, 4).tolist() == [1.0, 0.7219, 0.7219]
 
 
 def example_7_perplexity() -> None:
@@ -135,12 +137,13 @@ def example_7_perplexity() -> None:
     v = len(vocab)
     uni = Counter(train)
     bi = Counter(zip(train[:-1], train[1:], strict=True))
+    starts = Counter(train[:-1])
 
     def p_uni(w: str) -> float:
         return (uni[w] + 1) / (len(train) + v)
 
     def p_bi(prev: str, w: str) -> float:
-        return (bi[(prev, w)] + 1) / (uni[prev] + v)
+        return (bi[(prev, w)] + 1) / (starts[prev] + v)
 
     ce_uni = -np.mean([np.log(p_uni(w)) for w in test])
     ce_bi = -np.mean([np.log(p_bi(a, b)) for a, b in zip(test[:-1], test[1:], strict=True)])
@@ -148,7 +151,8 @@ def example_7_perplexity() -> None:
     print(f"ex7 vocab={v} perplexity uniform={ppl_uniform}", end=" ")
     print(f"unigram={ppl_uni:.2f} bigram={ppl_bi:.2f}")
     assert v == 10 and len(train) == 34 and len(test) == 14
-    assert round(ppl_uni, 2) == 8.75 and round(ppl_bi, 2) == 5.2
+    assert all(np.isclose(sum(p_bi(a, w) for w in vocab), 1.0) for a in vocab)
+    assert round(ppl_uni, 2) == 8.75 and round(ppl_bi, 2) == 5.18
     assert np.isclose(2 ** (ce_bi / np.log(2)), ppl_bi)  # same number in bits or nats
 
 

@@ -69,6 +69,14 @@ def example_2_policies() -> dict[str, float]:
     print(f"ex2 churn rate={y_te.mean():.3f} auc full={auc_full:.3f} weak={auc_weak:.3f}")
 
     assert round(y_te.mean(), 3) == 0.166
+    assert {k: int(v.sum()) for k, v in policies.items()} == {
+        "nobody": 0,
+        "everybody": 20_000,
+        "rule: usage drop > 1 sd": 3_128,
+        "weak model (2 features)": 7_769,
+        "full model": 6_783,
+        "oracle (true p)": 6_746,
+    }
     assert round(profit["everybody"]) == -1_301
     assert round(profit["rule: usage drop > 1 sd"]) == 41_121
     assert round(profit["full model"]) == 84_845

@@ -171,7 +171,7 @@ The single-feature AUC screen ranks the columns:
 | `days_since_login` | 0.600 |
 | `plan`, `monthly_spend`, `age`, `customer_id` | about 0.50 to 0.51 |
 
-The cancellation reason is filled for 95 percent of churners and for no one else, so its missingness alone almost separates the classes.
+The cancellation reason is filled for 94 percent of churners and for no one else, so its missingness alone almost separates the classes.
 It is written after the customer leaves, so it is a leak.
 The honest features top out at 0.64, which is what real churn signals look like.
 

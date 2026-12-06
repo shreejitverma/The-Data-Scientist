@@ -30,6 +30,7 @@ def example_1_natural_frequencies() -> None:
     print(f"ex1 so {true_pos} of {true_pos + false_pos} positives have the condition")
     assert round(ppv, 3) == 0.092
     assert (sick, true_pos, false_pos) == (10, 9, 89)
+    assert n - sick == 990 and true_pos + false_pos == 98
     assert round(true_pos / (true_pos + false_pos), 3) == 0.092
 
 
@@ -47,14 +48,18 @@ def example_2_ab_result_in_business_terms() -> None:
     print(f"ex2 control={p_c:.3f} treatment={p_t:.3f} lift={diff * 100:.1f} pp ({diff / p_c:.0%})")
     print(f"ex2 95% CI for the lift=[{lo * 100:.2f}, {hi * 100:.2f}] pp, z={z:.2f} p={p_value:.3f}")
     print(f"ex2 monthly value={extra:,.0f} range [{extra_lo:,.0f}, {extra_hi:,.0f}]")
+    assert round(p_c * 100, 1) == 10.0 and round(p_t * 100, 1) == 10.8
     assert round(diff * 100, 1) == 0.8 and round(diff / p_c, 2) == 0.08
+    assert round(z, 2) == 1.85
     assert round(lo * 100, 2) == -0.05 and round(hi * 100, 2) == 1.65
     assert round(p_value, 3) == 0.064
     assert round(extra) == 320_000
     rel_lo, rel_hi = lo / p_c, hi / p_c
     print(f"ex2 relative lift CI=[{rel_lo:.1%}, {rel_hi:.1%}]")
     assert round(rel_lo, 3) == -0.005 and round(rel_hi, 3) == 0.165
+    assert round(rel_hi * 100) == 16
     assert round(extra_lo, -3) == -18_000 and round(extra_hi, -3) == 658_000
+    assert round(extra_hi, -4) == 660_000
 
 
 def example_3_relative_vs_absolute() -> None:
@@ -89,6 +94,8 @@ def example_4_makeover_numbers() -> None:
     print(f"ex4 other plans after June={others_after}")
     assert round(before, 3) == 0.042 and round(after, 3) == 0.079
     assert round(after / before, 1) == 1.9
+    assert round(after / before, 2) == 1.89
+    assert others_after == {"Pro": 0.025, "Team": 0.019, "Enterprise": 0.010}
 
 
 def figure() -> None:

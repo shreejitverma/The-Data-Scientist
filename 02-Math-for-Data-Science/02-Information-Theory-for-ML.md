@@ -213,7 +213,7 @@ Train add-one-smoothed unigram and bigram word models on a 34-token toy corpus a
 | :--- | --: |
 | Uniform over the vocabulary | 10 |
 | Unigram | 8.75 |
-| Bigram | 5.20 |
+| Bigram | 5.18 |
 
 Context halves the effective branching factor; modern language models push the same quantity much further.
 

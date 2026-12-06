@@ -3,7 +3,7 @@
   "newLinkFormat": "relative",
   "alwaysUpdateLinks": true,
   "showFrontmatter": true,
-  "attachmentFolderPath": "assets",
+  "attachmentFolderPath": "./assets",
   "readableLineLength": true,
   "showLineNumber": false,
   "foldHeading": true,

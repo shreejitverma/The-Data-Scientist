@@ -74,6 +74,8 @@ def example_2_bar_estimator_and_errorbars() -> None:
     print(f"ex2 bar heights={heights.round(3).tolist()}")
     print(f"ex2 group means={means.round(3).tolist()} n={ns.tolist()}")
     assert np.allclose(heights, means.to_numpy())
+    assert means.round(3).tolist() == [2.541, 2.493, 2.365, 2.342]
+    assert ns.tolist() == [106, 55, 236, 203]
     assert np.allclose([lo for lo, _ in sd_lines], (means - sds).to_numpy())
 
     fig, ax = plt.subplots()
@@ -85,8 +87,13 @@ def example_2_bar_estimator_and_errorbars() -> None:
     print(f"ex2 bootstrap 95% CI widths={widths.round(3).tolist()}")
     print(f"ex2 normal-theory widths={normal_widths.round(3).tolist()}")
     assert np.all(np.abs(widths / normal_widths - 1) < 0.15)
+    assert widths.round(3).tolist() == [0.445, 0.463, 0.249, 0.260]
+    assert normal_widths.round(3).tolist() == [0.457, 0.509, 0.259, 0.256]
     ratio = float(sds["Sat"] / (widths[2] / 2))
+    sat_mean, sat_half = float(means["Sat"]), float(widths[2] / 2)
     print(f"ex2 Saturday: sd={sds['Sat']:.2f} is {ratio:.1f}x the CI half-width")
+    print(f"ex2 Saturday: mean tip=${sat_mean:.2f}, CI half-width=${sat_half:.2f}")
+    assert round(sat_mean, 2) == 2.36 and round(sat_half, 2) == 0.12
     assert round(ratio, 1) == 8.2 and round(float(sds["Sat"]), 2) == 1.02
 
 
@@ -126,6 +133,8 @@ def example_4_kde_matches_scipy() -> None:
     print(f"ex4 n={len(x)} scott factor={scott:.3f}; bw_adjust=0.5 -> factor {scott * 0.5:.3f}")
     print(f"ex4 max |seaborn - scipy| density={np.max(np.abs(dens - ref)):.2e}")
     assert np.allclose(dens, ref, rtol=1e-6, atol=1e-9)
+    assert len(x) == 600 and round(scott, 3) == 0.278 and round(scott * 0.5, 3) == 0.139
+    assert np.max(np.abs(dens - ref)) < 1e-16
     assert grid.min() == x.min() and grid.max() == x.max(), "cut=0 stops at the data range"
 
 
@@ -141,6 +150,7 @@ def example_5_regplot_is_ols() -> None:
     print(f"ex5 OLS intercept={intercept_ols:.3f}")
     assert np.isclose(slope_plot, slope_ols)
     assert round(slope_ols, 4) == 0.1265 and round(intercept_ols, 2) == 0.26
+    assert round(intercept_ols, 3) == 0.256 and round(100 * slope_ols, 2) == 12.65
 
 
 def example_6_objects_interface() -> None:

@@ -165,7 +165,7 @@ All numbers below are computed in [code/bivariate_and_multivariate_analysis.py](
 | III | 9.0 | 11.0 | 7.50 | 4.123 | 0.816 | $3.00 + 0.500x$ | 0.991 |
 | IV | 9.0 | 11.0 | 7.50 | 4.123 | 0.817 | $3.00 + 0.500x$ | 0.500 |
 
-The Pearson summaries agree to three decimals.
+The Pearson summaries agree to within 0.001.
 Spearman already disagrees: 0.991 for set III says "almost perfectly monotone apart from one point", and 0.500 for set IV says the relationship is much weaker than Pearson suggests.
 Still, only the plot tells you which of the four situations you are in.
 

@@ -82,7 +82,9 @@ def example_3_timeit_min_vs_mean() -> None:
     per_call = [r / 5 for r in runs]
     best, mean = min(per_call), float(np.mean(per_call))
     print(f"ex3 np.sort 200k: best={best * 1e3:.2f} ms mean={mean * 1e3:.2f} ms over 7 repeats")
-    assert best <= mean
+    assert x.size == 200_000 and len(per_call) == 7
+    assert best == min(per_call) and best > 0.0
+    assert np.all(np.diff(np.sort(x)) >= 0)
 
 
 def example_4_global_seed_is_fragile() -> None:
@@ -103,6 +105,7 @@ def example_4_global_seed_is_fragile() -> None:
     print(f"ex4 global seed first draw: {a[0]:.4f} vs after a hidden draw: {b[0]:.4f}")
     print(f"ex4 independent Generator streams equal: {np.array_equal(c, d)}")
     assert round(a[0], 4) == 0.4967
+    assert round(b[0], 4) == -1.1119
     assert not np.allclose(a, b)
     assert np.array_equal(c, d)
 

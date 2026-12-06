@@ -19,7 +19,7 @@ This note explains what each is, how they share data, and how to choose.
 - **Arrow** is a language-independent columnar memory format: each column is a contiguous typed buffer plus a validity bitmap (and offsets for strings), so libraries can share data without copying or converting.
 - **Polars** is a DataFrame library written in Rust with an expression API and a **lazy** mode whose query optimizer pushes filters and column selections down to the file scan.
 - **DuckDB** is an in-process analytical SQL database: `pip install duckdb`, no server, and it queries pandas and Polars frames, Parquet and CSV files directly with SQL.
-- On the same join-filter-aggregate task over 2 million rows, all four ways (pandas, Polars eager, Polars lazy, DuckDB) return identical results, and Polars lazy and DuckDB were faster than pandas in every run.
+- On the same join-filter-aggregate task over 2 million rows, all four ways (pandas, Polars eager, Polars lazy, DuckDB) return identical results, and the example asserts that Polars lazy and DuckDB finish faster than pandas, a timing claim that can depend on the machine.
 - Choose by interface and workload: pandas for the ecosystem and small data, Polars for DataFrame-style pipelines that need speed, DuckDB when SQL is the natural language or the data lives in files.
 
 ## Learning objectives

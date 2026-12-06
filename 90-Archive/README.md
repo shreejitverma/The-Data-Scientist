@@ -15,7 +15,7 @@ Nothing here is edited or indexed; it is kept as it was, apart from four noteboo
 > They are kept for personal study only and are not covered by this repository's license.
 
 > [!info] Known gaps
-> Some notebooks expect files that were never committed (for example the Titanic CSVs under `Legacy/data/titanic/`) or use library APIs that have since changed.
+> Some notebooks may expect data files that were never committed or use library APIs that have since changed.
 
 ## Math
 

@@ -76,9 +76,11 @@ def example_2_broadcasting() -> None:
     sq = (A**2).sum(axis=1)
     d_identity = sq[:, None] + sq[None, :] - 2 * A @ A.T
     print(f"ex2 broadcast temporary shape={diff.shape} bytes={diff.nbytes:,}")
-    print(f"ex2 max abs difference between methods={np.abs(d_broadcast - d_identity).max():.2e}")
+    max_err = float(np.abs(d_broadcast - d_identity).max())
+    print(f"ex2 max abs difference between methods={max_err:.2e}")
     assert diff.nbytes == 200 * 200 * 10 * 8 == 3_200_000
     assert np.allclose(d_broadcast, d_identity, atol=1e-9)
+    assert max_err < 1e-13
     # At n=100,000 rows and 10 features the same temporary would be 800 GB.
     assert 100_000**2 * 10 * 8 == 800 * 10**9
 

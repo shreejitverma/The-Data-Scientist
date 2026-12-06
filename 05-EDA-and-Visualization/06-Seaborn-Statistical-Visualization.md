@@ -107,7 +107,7 @@ Since seaborn 0.12 the `errorbar` argument chooses what that bar means:
 
 > [!warning] Common mistake
 > Readers routinely read a confidence-interval bar as "where most values fall".
-> On large groups the CI is many times narrower than the spread of the data, so a chart that looks like "every Saturday bill tips about \$2.37" actually says "the average Saturday tip is known to within about 12 cents".
+> On large groups the CI is many times narrower than the spread of the data, so a chart that looks like "every Saturday bill tips about \$2.36" actually says "the average Saturday tip is known to within about 12 cents".
 > Say which error bar you drew, in the caption or legend.
 
 The bootstrap resamples rows, so set `seed=` for reproducible bars, and `n_boot=` to trade speed for smoothness.
@@ -201,7 +201,7 @@ Neither is wrong, but the default silently answers the first question.
 ### Example 4: kdeplot is a Gaussian KDE with Scott's rule
 
 For the 600 bill totals, Scott's factor is $600^{-1/5} = 0.278$; `bw_adjust=0.5` halves it to 0.139.
-The curve seaborn draws matches `scipy.stats.gaussian_kde(x, bw_method=0.139)` evaluated on the same grid to within $3 \times 10^{-17}$, and with `cut=0` the grid runs exactly from the smallest to the largest bill.
+The curve seaborn draws matches `scipy.stats.gaussian_kde(x, bw_method=0.139)` evaluated on the same grid to within $10^{-16}$, and with `cut=0` the grid runs exactly from the smallest to the largest bill.
 
 ### Example 5: regplot is ordinary least squares
 

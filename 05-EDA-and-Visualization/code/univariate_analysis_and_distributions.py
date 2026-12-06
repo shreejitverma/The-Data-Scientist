@@ -38,6 +38,9 @@ def example_1_bin_rules() -> None:
     print(f"ex1 n={n} IQR={q3 - q1:.1f} FD width={fd_width:.2f} range={x.max() - x.min():.0f}")
     print(f"ex1 sturges bins={bins['sturges']} (formula {sturges_bins}) fd bins={bins['fd']}")
     print(f"ex1 fd bins on log scale={log_fd}")
+    assert round(np.exp(4.0)) == 55
+    assert round(q3 - q1, 1) == 79.5
+    assert round(x.max() - x.min()) == 2324
     assert bins["sturges"] == sturges_bins == 12
     assert round((x.max() - x.min()) / sturges_bins) == 194
     assert round(fd_width, 1) == 12.6
@@ -69,15 +72,18 @@ def example_2_kde_bandwidth() -> None:
     assert round(scott, 3) == 0.251 and round(sd, 2) == 1.65
     assert round(scott * sd, 2) == 0.42
     assert round(silverman_rot, 2) == 0.37
+    assert round(scipy_silverman * sd, 2) == 0.44
     assert modes[scott] == 2
     assert modes[0.03] > 5, "undersmoothing invents modes"
+    assert modes[0.03] == 31
     assert modes[1.0] == 1, "oversmoothing hides the power users"
 
 
 def example_3_box_plot_flags() -> None:
     z = stats.norm.ppf(0.75)
     normal_rate = 2 * stats.norm.sf(z + 1.5 * 2 * z)
-    upper_fence_log = np.log(np.exp(z) + 1.5 * (np.exp(z) - np.exp(-z)))
+    upper_fence = np.exp(z) + 1.5 * (np.exp(z) - np.exp(-z))
+    upper_fence_log = np.log(upper_fence)
     lognormal_rate = stats.norm.sf(upper_fence_log)
     x = lognormal_sample(100_000, seed=3)
 
@@ -85,12 +91,19 @@ def example_3_box_plot_flags() -> None:
         q1, q3 = np.percentile(v, [25, 75])
         return float(np.mean((v < q1 - 1.5 * (q3 - q1)) | (v > q3 + 1.5 * (q3 - q1))))
 
+    raw_rate, log_rate = flagged(x), flagged(np.log(x))
+    print(f"ex3 normal: Q3={z:.4f} sd, IQR={2 * z:.3f} sd, upper fence={4 * z:.3f} sd")
     print(f"ex3 theory: normal flagged={normal_rate:.4f} lognormal flagged={lognormal_rate:.4f}")
-    print(f"ex3 sample: raw flagged={flagged(x):.4f} log flagged={flagged(np.log(x)):.4f}")
+    print(f"ex3 lognormal upper fence={upper_fence:.3f} times the median scale")
+    print(f"ex3 sample: raw flagged={raw_rate:.4f} log flagged={log_rate:.4f}")
+    assert round(z, 4) == 0.6745 and round(2 * z, 3) == 1.349 and round(4 * z, 3) == 2.698
     assert round(normal_rate, 4) == 0.0070
-    assert round(lognormal_rate, 3) == 0.078
-    assert abs(flagged(x) - lognormal_rate) < 0.003
-    assert abs(flagged(np.log(x)) - normal_rate) < 0.001
+    assert round(lognormal_rate, 4) == 0.0776
+    assert round(upper_fence, 2) == 4.14
+    assert round(raw_rate, 4) == 0.0771
+    assert round(log_rate, 4) == 0.0069
+    assert abs(raw_rate - lognormal_rate) < 0.003
+    assert abs(log_rate - normal_rate) < 0.001
 
 
 def example_4_skew_log_ecdf_qq() -> None:
@@ -109,9 +122,12 @@ def example_4_skew_log_ecdf_qq() -> None:
     print(f"ex4 QQ correlation raw={r_raw:.3f} log={r_log:.4f}")
     assert round(mean) == 90 and round(median) == 53
     assert round(theory_below_mean, 2) == 0.69 and abs(frac_below_mean - theory_below_mean) < 0.02
+    assert round(frac_below_mean, 3) == 0.689 and round(theory_below_mean, 3) == 0.691
     assert round(p90) == 195
     assert round(skew_raw) == 6 and abs(skew_log) < 0.1
+    assert round(skew_log, 2) == 0.04
     assert round(r_raw, 2) == 0.74 and r_log > 0.999
+    assert round(r_raw, 3) == 0.744 and round(r_log, 4) == 0.9997
 
 
 def figures() -> None:

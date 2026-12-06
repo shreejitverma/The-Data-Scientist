@@ -198,7 +198,7 @@ The figure above shows both failure modes next to the rule-based choice.
 With the $1.5\times$ IQR rule:
 
 - A normal distribution has 0.70 percent of its mass beyond the fences.
-- A lognormal with $\sigma = 1$ has its upper fence at $e^{0.674} + 1.5\,(e^{0.674} - e^{-0.674}) \approx 4.15$ times the median scale, so 7.76 percent of values are flagged, more than ten times the normal rate.
+- A lognormal with $\sigma = 1$ has its upper fence at $e^{0.674} + 1.5\,(e^{0.674} - e^{-0.674}) \approx 4.14$ times the median scale, so 7.76 percent of values are flagged, more than ten times the normal rate.
 - In a simulated sample of 100,000 orders, 7.71 percent are flagged on the raw scale and 0.69 percent after taking logs.
 
 Every one of those 7.7 percent is a legitimate large order.

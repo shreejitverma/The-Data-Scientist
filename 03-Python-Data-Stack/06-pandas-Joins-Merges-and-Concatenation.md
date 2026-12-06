@@ -64,7 +64,7 @@ Kimball's data-warehouse rule applies to every analysis: state the grain before 
 
 | Left key | Right key | Relationship | Result rows |
 | :--- | :--- | :--- | :--- |
-| unique | unique | one-to-one | at most $\max(n_L, n_R)$ for an outer join |
+| unique | unique | one-to-one | between $\max(n_L, n_R)$ and $n_L + n_R$ for an outer join |
 | repeated | unique | many-to-one (fact to lookup) | exactly $n_L$ for a left join |
 | unique | repeated | one-to-many | grows with the right side's duplicates |
 | repeated | repeated | many-to-many | $\sum_k n_L(k)\, n_R(k)$: can explode |

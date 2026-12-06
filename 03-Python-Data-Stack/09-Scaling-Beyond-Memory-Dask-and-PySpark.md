@@ -209,7 +209,7 @@ Salting the hot key over 16 values spreads it evenly, and the busiest reducer dr
 A discount rule over 1,000,000 rows in DuckDB, three ways: a native `CASE WHEN`, a Python scalar UDF registered with `create_function`, and an Arrow-batch UDF.
 All three sums agree.
 The native expression is more than 3 times faster than the Python UDF (the example asserts 3x; it is typically tens of times).
-In DuckDB, whose execution vectors are small (2,048 rows), the Arrow UDF was not consistently faster than the scalar one; in Spark, where a row UDF also pays per-row serialization between the JVM and Python, a `pandas_udf` usually helps a lot.
+In DuckDB, whose execution vectors are small (2,048 rows), the Arrow UDF is not guaranteed to beat the scalar one, so the example prints both timings without asserting a winner; in Spark, where a row UDF also pays per-row serialization between the JVM and Python, a `pandas_udf` usually helps a lot.
 The robust lesson is the first one: express logic natively whenever the engine can.
 
 ## Pitfalls

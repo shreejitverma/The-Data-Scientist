@@ -18,7 +18,7 @@ This note shows how to measure each and fix it, with timings measured on the sam
 - Measure first: `df.memory_usage(deep=True)` for memory, `%timeit` and a profiler for time; the bottleneck is rarely where you guess.
 - Choose dtypes: low-cardinality text as `category` (1 byte per row instead of about 50 for `object`), integers downcast to the smallest type that fits, `float32` where 7 significant digits suffice.
   A 1-million-row frame shrank from 34 MB to 8 MB.
-- Never loop over rows: `iterrows` and `apply(axis=1)` are thousands of times slower than column arithmetic; use vectorized expressions and `np.where` / `np.select` for conditionals.
+- Never loop over rows: `iterrows` and `apply(axis=1)` are orders of magnitude slower than column arithmetic (the example asserts more than 100 times); use vectorized expressions and `np.where` / `np.select` for conditionals.
 - pandas 3's pyarrow-backed `str` dtype makes most `.str` methods fast compiled kernels, but methods that build lists (`split` then index) can be slower than a plain Python map: measure.
 - Read only what you need (`usecols`, `dtype`, Parquet column pruning), and stream with `chunksize` when the data does not fit; beyond that, use [Polars or DuckDB](08-Polars-DuckDB-and-Arrow.md).
 
@@ -149,7 +149,7 @@ Revenue as `price * qty` on 20,000 rows, four ways:
 On 1 million email addresses stored as `str`:
 
 - `.str.endswith(".com")` and `.str.len()` are more than 5 times faster than the equivalent Python `map` (usually far more), and `.str.lower()` more than 1.5 times faster.
-- `.str.split("@").str[1]` gives no such guarantee: it builds a list array before indexing, and in the measured runs it was slower than the Python map.
+- `.str.split("@").str[1]` gives no such guarantee: it builds a list array before indexing, so it can be slower than the Python map.
   The example prints its timing without asserting a winner.
 
 ### Example 4: grouping by a categorical key

@@ -43,7 +43,7 @@ def example_1_gates() -> None:
     assert COST.sum() == 14 and round(per_ship_ungated, 1) == 119.0
     assert round(saving, 2) == 0.55
     # Late stages are rarely reached: deployment is paid for by under a quarter of projects.
-    assert round(reach[-1], 4) == 0.2352
+    assert np.round(reach, 4).tolist() == [1.0, 0.7, 0.42, 0.294, 0.2352]
 
 
 def example_2_where_to_invest() -> None:
@@ -60,6 +60,13 @@ def example_2_where_to_invest() -> None:
     print(f"ex2 base={base:.1f} best lever={best} worst lever={worst}")
     assert best == "deployment" and round(effects["deployment"], 1) == 44.3
     assert worst == "framing" and round(effects["framing"], 1) == 52.1
+    assert {k: round(v, 1) for k, v in effects.items()} == {
+        "framing": 52.1,
+        "data": 49.4,
+        "modeling": 48.1,
+        "evaluation": 48.4,
+        "deployment": 44.3,
+    }
 
 
 def example_3_kill_early() -> None:

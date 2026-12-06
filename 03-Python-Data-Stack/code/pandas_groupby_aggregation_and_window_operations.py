@@ -108,7 +108,12 @@ def example_5_windows() -> None:
     ewm = s.ewm(halflife=1).mean()
     print(f"ex5 rolling(3)={by_rows.round(2).tolist()}")
     print(f"ex5 rolling('3D')={by_time.round(2).tolist()}")
+    print(f"ex5 expanding last={expanding.iloc[-1]:.2f} ewm second={ewm.iloc[1]:.2f}")
     assert by_rows.isna().sum() == 2 and by_rows.iloc[3] == 30.0
+    assert by_rows.iloc[:2].isna().all()
+    assert by_rows.iloc[2:].round(2).tolist() == [20.0, 30.0, 40.0]
+    assert by_time.round(2).tolist() == [10.0, 15.0, 20.0, 40.0, 45.0]
+    assert round(ewm.iloc[1], 2) == 16.67
     assert by_rows_min.iloc[0] == 10.0
     assert by_time.iloc[3] == 40.0  # March 10 has no neighbors within 3 days
     assert by_time.iloc[4] == 45.0

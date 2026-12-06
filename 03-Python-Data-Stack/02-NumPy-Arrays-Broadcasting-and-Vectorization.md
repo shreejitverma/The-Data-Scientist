@@ -199,7 +199,7 @@ A `(500, 3)` matrix with columns on scales 1, 5 and 20 is standardized by `(X - 
 Dividing by `X.sum(axis=1)` raises `ValueError` because `(500, 3)` and `(500,)` do not align from the right; `keepdims=True` fixes it.
 
 For 200 points in 10 dimensions, the broadcast difference `A[:, None, :] - A[None, :, :]` is a `(200, 200, 10)` temporary of 3,200,000 bytes.
-The matrix identity gives the same distances (largest absolute difference about $2 \times 10^{-14}$) without it.
+The matrix identity gives the same distances without it: the largest absolute difference is about $2 \times 10^{-14}$ (floating-point noise that varies by platform), and the example asserts it is below $10^{-13}$.
 At 100,000 points the broadcast temporary would need $8 \cdot 10^{10} \cdot 10 = 800$ GB.
 
 ### Example 3: axis semantics

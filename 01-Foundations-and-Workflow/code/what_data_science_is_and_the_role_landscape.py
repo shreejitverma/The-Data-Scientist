@@ -61,12 +61,12 @@ def example_1_matrix_and_similarity() -> None:
         print(f"ex1 nearest to {role}: {nearest[role][0]} cos={nearest[role][1]:.3f}")
 
     assert nearest["data_analyst"] == ("product_ds", 0.929)
-    assert nearest["product_ds"][0] == "data_analyst"
-    assert nearest["ml_ds"][0] == "product_ds"
+    assert nearest["product_ds"] == ("data_analyst", 0.929)
+    assert nearest["ml_ds"] == ("product_ds", 0.832)
     assert nearest["ml_engineer"] == ("ml_ds", 0.83)
     assert round(float(sim.loc["ml_engineer", "data_engineer"]), 3) == 0.815
     assert nearest["data_engineer"] == ("ml_engineer", 0.815)
-    assert nearest["quant_researcher"][0] == "ml_ds"
+    assert nearest["quant_researcher"] == ("ml_ds", 0.773)
 
     far = sim.where(~np.eye(len(sim), dtype=bool)).stack().idxmin()
     print(f"ex1 least similar pair: {far} cos={sim.loc[far]:.3f}")

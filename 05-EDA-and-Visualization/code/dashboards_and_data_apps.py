@@ -53,6 +53,10 @@ def example_1_metric_definitions() -> None:
     assert round(summed_dau / mau, 1) == 5.3
     assert round((per_platform_mau.sum() - mau) / mau, 2) == 0.36
     assert round(stickiness, 3) == 0.178
+    assert summed_dau == 78_127
+    assert per_platform_mau.to_dict() == {"android": 5_868, "ios": 5_085, "web": 9_002}
+    assert per_platform_mau.sum() == 19_955
+    assert round(1 / stickiness) == 6
 
 
 def example_2_caching() -> None:
@@ -60,6 +64,7 @@ def example_2_caching() -> None:
     rng = np.random.default_rng(9)
     n_loads, n_combos, query_s, ttl_s = 2_000, 40, 2.0, 15 * 60
     weights = 1 / np.arange(1, n_combos + 1)
+    assert weights[0] / weights[1] == 2
     combos = rng.choice(n_combos, size=n_loads, p=weights / weights.sum())
     times = np.sort(rng.uniform(0, 8 * 3600, n_loads))
     cached_at: dict[int, float] = {}
@@ -104,6 +109,8 @@ def example_3_rollups() -> None:
     assert abs(rev_raw - rev_rollup) < 0.01 and round(rev_raw, 2) == 20_175.65
     assert mau_rollup > 4 * mau_raw, "distinct counts are not additive across days or platforms"
     assert raw_rows == 86_737 and round(raw_rows / rollup_rows) == 964
+    assert rollup_rows == 90 and rev_raw == rev_rollup
+    assert mau_raw == 14_668 and mau_rollup == 86_737
 
 
 def figure() -> None:

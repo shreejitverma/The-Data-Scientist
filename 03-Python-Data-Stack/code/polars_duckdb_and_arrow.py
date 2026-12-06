@@ -53,7 +53,7 @@ def example_1_arrow_layout() -> None:
     print(f"ex1 type={arr.type} null_count={arr.null_count} offsets={offs.tolist()}")
     print(f"ex1 buffer sizes: validity={validity.size} offsets={offsets.size} data={data.size}")
     assert arr.null_count == 1 and offs.tolist() == [0, 1, 3, 3, 6]
-    assert offsets.size == 20 and data.size == 6
+    assert validity.size == 1 and offsets.size == 20 and data.size == 6
     assert data.to_pybytes() == b"xyyzzz"
 
     # pandas 3 str columns, Polars and DuckDB all speak Arrow.
@@ -136,7 +136,7 @@ def example_2_same_task_four_ways() -> None:
     paid = int(res_pd["n_orders"].sum())
     print(f"ex2 all four engines agree; paid orders={paid:,}")
     assert paid == int((orders["status"] == "paid").sum()) == 1_700_342
-    # Loose, machine-independent claim: the multithreaded columnar engines beat pandas here.
+    # Machine-dependent timing claim: the multithreaded columnar engines beat pandas here.
     assert timings["polars lazy"] < timings["pandas"] and timings["duckdb"] < timings["pandas"]
     assert res_pd.index.tolist() == ["BR", "DE", "IN", "JP", "US"]
 

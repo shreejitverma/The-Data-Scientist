@@ -83,7 +83,7 @@ def example_5_scaling() -> None:
     print(f"ex5 wine kNN accuracy raw={raw:.3f} standardized={scaled.mean():.3f}")
     print(f"ex5 feature sd range {spread.min():.3f} to {spread.max():.1f}")
     assert round(raw, 3) == 0.691 and round(scaled.mean(), 3) == 0.949
-    assert round(spread.max()) == 314
+    assert round(spread.min(), 3) == 0.124 and round(spread.max()) == 314
 
 
 def relative_contrast(d: int, n: int = 1000, queries: int = 20, seed: int = 0) -> float:

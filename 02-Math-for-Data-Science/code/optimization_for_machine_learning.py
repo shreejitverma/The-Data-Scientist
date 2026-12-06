@@ -279,7 +279,7 @@ def example_7_lbfgs_vs_gd() -> None:
     print(f"ex7 L-BFGS iterations={res.nit} loss={res.fun:.6f}")
     print(f"ex7 GD after {gd_iters} iterations: excess loss={gd_loss - res.fun:.2e}", end=" ")
     print(f"gradient norm={np.linalg.norm(gd_grad):.1e}")
-    assert res.nit < 200 and res.success
+    assert res.nit == 106 and res.success and round(res.fun, 6) == 0.42777
     # Still not converged after about 200 times as many iterations.
     assert f"{gd_loss - res.fun:.1e}" == "8.0e-04" and f"{np.linalg.norm(gd_grad):.1e}" == "1.6e-03"
 

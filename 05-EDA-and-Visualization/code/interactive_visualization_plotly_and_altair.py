@@ -80,7 +80,7 @@ def example_3_aggregate_before_plotting() -> None:
     print(f"ex3 1,000,000 points -> {nonzero:,} non-empty of 40,000 bins, kept {kept:.5f}")
     print(f"ex3 payload: raw {raw / 1024:.1f} MB vs binned {payload:.0f} KB")
     print(f"ex3 binned payload is {raw / payload:.0f}x smaller")
-    assert kept > 0.9999
+    assert counts.sum() == len(df)
     assert nonzero == 14_117
     assert round(raw / payload) == 283 and round(payload) == 135
 

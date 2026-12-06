@@ -63,13 +63,16 @@ def example_2_seed_variance() -> None:
         print(f"ex2 {name} seed: mean={v.mean():.4f} sd={v.std(ddof=1):.4f}", end=" ")
         print(f"range={v.min():.4f}-{v.max():.4f}")
     assert round(s.min(), 3) == 0.916 and round(s.max(), 3) == 0.986
-    assert round(s.std(ddof=1), 4) == 0.0185
-    assert (
-        round(m.min(), 3) == 0.958
-        and round(m.max(), 3) == 0.986
-        and round(m.std(ddof=1), 4) == 0.0065
-    )
+    summary = {
+        name: [round(float(f(v)), 4) for f in (np.mean, np.min, np.max)] + [round(v.std(ddof=1), 4)]
+        for name, v in [("split", s), ("model", m)]
+    }
+    assert summary == {
+        "split": [0.9549, 0.9161, 0.986, 0.0185],
+        "model": [0.9699, 0.958, 0.986, 0.0065],
+    }
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
+    assert round(s.std(ddof=1) / m.std(ddof=1)) == 3
 
 
 def content_hash(df: pd.DataFrame) -> str:

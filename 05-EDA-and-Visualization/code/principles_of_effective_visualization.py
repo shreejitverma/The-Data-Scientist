@@ -35,8 +35,13 @@ def example_1_truncated_axis() -> None:
     baseline = 49.0
     lf_truncated = lie_factor(control - baseline, treatment - baseline, control, treatment)
     lf_zero = lie_factor(control, treatment, control, treatment)
+    data_effect = (treatment - control) / control
+    shown_effect = ((treatment - baseline) - (control - baseline)) / (control - baseline)
     print(f"ex1 bars drawn from {baseline}: heights {control - baseline} vs {treatment - baseline}")
+    print(f"ex1 effect in data={data_effect:.0%} shown={shown_effect:.0%}")
     print(f"ex1 lie factor truncated={lf_truncated:.0f} zero baseline={lf_zero:.0f}")
+    assert (control - baseline, treatment - baseline) == (1.0, 3.0)
+    assert round(data_effect, 2) == 0.04 and shown_effect == 2.0
     assert lf_truncated == 50 and lf_zero == 1
     # Area encoding: scaling a circle's radius with the value squares the visual effect.
     lf_radius = lie_factor(np.pi * 1**2, np.pi * 2**2, 1, 2)
@@ -61,6 +66,8 @@ def example_2_colormap_lightness() -> None:
         d = np.diff(lightness)
         res[name] = {
             "monotone": bool(np.all(d > 0)),
+            "first": lightness[0],
+            "last": lightness[-1],
             "min": lightness.min(),
             "max": lightness.max(),
             "direction_changes": int(np.sum(np.diff(np.sign(d[np.abs(d) > 1e-9])) != 0)),
@@ -78,6 +85,11 @@ def example_2_colormap_lightness() -> None:
     print(f"ex2 jet is brightest at t={peak:.2f} (L*={jet.max():.1f}), not at either end")
     assert 0.3 < peak < 0.7
     assert round(res["viridis"]["min"]) == 15 and round(res["viridis"]["max"]) == 91
+    assert round(res["viridis"]["first"], 1) == 14.9 and round(res["viridis"]["last"], 1) == 90.9
+    assert round(res["gray"]["first"], 1) == 0.0 and round(res["gray"]["last"], 1) == 100.0
+    assert round(res["jet"]["first"], 1) == 12.9 and round(res["jet"]["last"], 1) == 25.4
+    assert round(jet.max(), 1) == 95.9 and round(peak, 2) == 0.64
+    assert res["jet"]["direction_changes"] == 3
 
 
 def example_3_palette_lightness() -> None:
@@ -91,6 +103,8 @@ def example_3_palette_lightness() -> None:
     assert gap_tab < 12, "red and green differ mainly in hue, which is what CVD removes"
     assert gap_oi > 20, "blue and orange also differ strongly in lightness"
     assert round(gap_tab) == 11 and round(gap_oi) == 25
+    assert round(lt["tab:red"], 1) == 46.8 and round(lt["tab:green"], 1) == 57.9
+    assert round(lo["blue"], 1) == 46.0 and round(lo["orange"], 1) == 70.6
 
 
 def example_4_pie_angles() -> None:
@@ -107,9 +121,13 @@ def example_5_dual_axis_trends() -> None:
     a = np.cumsum(rng.normal(0.3, 1, 120))
     b = np.cumsum(rng.normal(0.3, 1, 120))
     r_levels = np.corrcoef(a, b)[0, 1]
+    n_changes = len(np.diff(a))
     r_changes = np.corrcoef(np.diff(a), np.diff(b))[0, 1]
+    se_changes = 1 / np.sqrt(n_changes)
     print(f"ex5 independent trending series: corr(levels)={r_levels:.2f}")
-    print(f"ex5 corr(changes)={r_changes:.2f}")
+    print(f"ex5 corr(changes)={r_changes:.2f} over {n_changes} changes, se={se_changes:.2f}")
+    assert len(a) == 120 and n_changes == 119
+    assert round(se_changes, 2) == 0.09
     assert r_levels > 0.8 and abs(r_changes) < 0.15
     assert round(r_levels, 2) == 0.92 and round(r_changes, 2) == 0.13
 

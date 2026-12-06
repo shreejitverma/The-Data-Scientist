@@ -237,7 +237,7 @@ With $n$ inputs forward mode would need $n$ passes, reverse mode still one.
 - **Checking at a special point.**
   At $w = 0$ or exactly at a kink, a wrong gradient can look right; check at a random point.
 - **Forming the Hessian when you only need products.**
-  A $d \times d$ Hessian is infeasible for large $d$; Hessian-vector products cost about two gradients via autodiff, which is what second-order and quasi-Newton methods use ([optimization](04-Optimization-for-Machine-Learning.md)).
+  A $d \times d$ Hessian is infeasible for large $d$; Hessian-vector products cost about two gradients via autodiff, which is what Newton-CG and other truncated-Newton methods use ([optimization](04-Optimization-for-Machine-Learning.md)).
 - **Assuming autograd differentiates the math.**
   It differentiates the code: non-differentiable operations (rounding, argmax, in-place edits) silently give zero or wrong gradients.
 

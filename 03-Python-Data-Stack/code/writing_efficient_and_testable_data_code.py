@@ -201,12 +201,14 @@ def example_3_property_test() -> None:
         df = random_frame(rng)
         if not shares_sum_to_one_per_group(share_within_group_buggy, df):
             failures.append((i, df))
-    first_i, first = failures[0]
+    first_i, _ = failures[0]
     smallest = min((df for _, df in failures), key=len)
     print(f"ex3 buggy version failed {len(failures)} of 500 random cases; first at case {first_i}")
     print(f"ex3 smallest failing input ({len(smallest)} row):\n{smallest}")
     assert len(failures) == 264
+    assert first_i == 1
     assert len(smallest) == 1 and smallest["x"].iloc[0] == 0.0
+    assert share_within_group_buggy(smallest).isna().all()
 
     rng = np.random.default_rng(0)
     assert all(
@@ -264,15 +266,15 @@ def example_4_profile_then_fix() -> None:
     assert t_slow > 10 * t_fast
 
 
+GOLDEN_DIGEST = "1545aca22bd39c89"
+
+
 def example_5_golden_output() -> None:
     """A regression test pins a fingerprint of a deterministic output."""
     out = country_share(add_revenue(clean_orders(raw_fixture())))
     digest = hashlib.sha256(out.round(12).to_csv().encode()).hexdigest()[:16]
-    again = hashlib.sha256(
-        country_share(add_revenue(clean_orders(raw_fixture()))).round(12).to_csv().encode()
-    ).hexdigest()[:16]
     print(f"ex5 golden fingerprint={digest}")
-    assert digest == again
+    assert digest == GOLDEN_DIGEST
 
 
 if __name__ == "__main__":
