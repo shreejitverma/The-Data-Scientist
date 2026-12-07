@@ -164,7 +164,7 @@ Links: A to B, A to C, B to C, C to A, D to C, with $\alpha = 0.85$.
 
 - D has no in-links, so it gets only the teleport mass: $0.15/4 = 0.038$.
 - The equations are $r_A = 0.0375 + 0.85\, r_C$, $r_B = 0.0375 + 0.85\, r_A/2$ and $r_C = 0.0375 + 0.85(r_A/2 + r_B + r_D)$.
-- Power iteration converges in 56 steps (to a tolerance of $10^{-12}$) to A 0.373, B 0.196, C 0.394, D 0.038, matching `nx.pagerank`.
+- Power iteration converges in about 56 steps (to a tolerance of $10^{-12}$) to A 0.373, B 0.196, C 0.394, D 0.038, matching `nx.pagerank`.
 - A and B each have one in-link, but A's comes from C, the top page, with its full vote, while B gets half of A's vote: A scores almost twice B.
 
 ### Example 2: centrality in Zachary's karate club
@@ -191,7 +191,7 @@ The club network (34 members, 78 friendships, density 0.139) split in two after 
 | The real two-way split | 2 | 0.358 | 1 |
 | Kernighan-Lin bisection (2 parts) | 2 | - | 0.772 |
 
-- Louvain finds a higher-modularity partition than the one the club actually split into: it subdivides each faction.
+- Louvain finds a higher-modularity partition than the one the club actually split into: it splits the club into 4 groups that mostly, but not entirely, nest within the factions: one group mixes members of both.
 - When the number of groups is known, a two-way cut recovers the real split far better (ARI 0.772).
 - Modularity is a structural objective, not ground truth; the "right" communities depend on the question.
 

@@ -187,10 +187,10 @@ Training uses 400 queries; testing uses 300 fresh ones; both models get the same
 | :--- | :--- |
 | Random order | 0.366 |
 | Text match only (BM25-like) | 0.546 |
-| Pointwise `LGBMRegressor` on grades | 0.751 |
-| `LGBMRanker`, LambdaRank objective | **0.771** |
+| Pointwise `LGBMRegressor` on grades | about 0.751 |
+| `LGBMRanker`, LambdaRank objective | **about 0.771** |
 
-- Learning from several features is the big win: from 0.546 to over 0.75.
+- Learning from several features is the big win: from 0.546 to about 0.75.
 - The listwise objective adds about 0.02 on top, because it only cares about the order within each query and puts its effort into the top of each list.
   The pointwise model must also explain why absolute text-match scores differ between queries, which is irrelevant to ranking.
 - The gap is modest here; it grows when labels are noisy across queries (different judges) or when the top few positions matter most.

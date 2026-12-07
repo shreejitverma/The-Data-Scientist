@@ -77,8 +77,9 @@ def example_2_leakage_screen() -> None:
     for col, a in ranked[:4]:
         print(f"ex2 single-feature AUC {col:26s} {a:.3f}")
     assert ranked[0][0] == "days_since_cancel_request" and ranked[0][1] > 0.94
-    assert ranked[1][1] < 0.70, "no honest single feature comes close"
+    assert ranked[1][1] < 0.65, "no honest single feature comes close"
     assert round(aucs["day_mins"], 3) == 0.640 and round(aucs["custserv_calls"], 3) == 0.608
+    assert round(ranked[0][1], 3) == 0.944 and round(aucs["intl_plan"], 3) == 0.609
 
 
 def example_3_split_variance(n_splits: int = 30) -> None:
@@ -103,6 +104,8 @@ def example_3_split_variance(n_splits: int = 30) -> None:
     assert round(np.mean(base_acc), 3) == 0.855
     assert round(a.mean(), 2) == 0.82 and 0.01 < a.std(ddof=1) < 0.03
     assert a.max() - a.min() > 0.05
+    fitted = [a.mean(), a.std(ddof=1), a.min(), a.max()]
+    assert np.allclose(fitted, [0.819, 0.016, 0.784, 0.843], rtol=0, atol=0.001)
 
 
 if __name__ == "__main__":

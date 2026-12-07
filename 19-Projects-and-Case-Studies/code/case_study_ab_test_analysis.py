@@ -122,6 +122,8 @@ def step_1_srm() -> pd.DataFrame:
     print(f"step1 logged users control={nc} treatment={nt} share_t={nt / (nc + nt):.4f}")
     print(f"step1 SRM chi-square p={p_raw:.1e}")
     assert p_raw < 1e-6, "a 3 percent bot share dropped from one arm must trip the SRM check"
+    assert (nc, nt) == (60_185, 58_069) and round(nt / (nc + nt), 4) == 0.4911
+    assert f"{p_raw:.1e}" == "7.6e-10"
     z = (nt - (nc + nt) / 2) / np.sqrt((nc + nt) * 0.25)
     print(f"step1 treatment shortfall z-score={z:.2f}")
     assert round(z, 1) == -6.2
@@ -129,7 +131,7 @@ def step_1_srm() -> pd.DataFrame:
     bots = raw.loc[raw["is_bot"], "arm"].value_counts().reindex(["control", "treatment"])
     bots = bots.fillna(0).astype(int)
     print(f"step1 bots by arm: control={bots['control']} treatment={bots['treatment']}")
-    assert bots["treatment"] == 0 and bots["control"] > 1000
+    assert bots["treatment"] == 0 and bots["control"] == 1783
 
     human = raw[~raw["is_bot"]]
     hc = human["arm"].value_counts()
@@ -138,13 +140,18 @@ def step_1_srm() -> pd.DataFrame:
     n_h = int(hc["control"] + hc["treatment"])
     print(f"step1 humans total={n_h} treatment share={hc['treatment'] / n_h:.4f}")
     assert p_human > 0.05 and n_h == 116_471 and round(hc["treatment"] / n_h, 4) == 0.4986
+    assert hc["control"] == 58_402 and round(p_human, 2) == 0.33
 
+    plat_shares = {}
     for plat, g in raw.groupby("platform"):
         c = g["arm"].value_counts()
         share_t = c["treatment"] / len(g)
+        plat_shares[plat] = round(float(share_t), 4)
         p_plat = srm_pvalue(c["control"], c["treatment"])
         print(f"step1 SRM by platform {plat}: treatment share={share_t:.4f} p={p_plat:.1e}")
         assert share_t < 0.5, "every platform leans the same way: not a platform bug"
+
+    assert plat_shares == {"android": 0.4954, "ios": 0.491, "web": 0.4894}
 
     # The biased read: bots (zero revenue) dilute control only, flattering treatment.
     t = raw["arm"].eq("treatment").to_numpy()
@@ -183,6 +190,15 @@ def step_2_primary(df: pd.DataFrame) -> None:
     assert round(raw.lift, 4) == 0.0336 and round(adj.lift, 4) == 0.0300
     assert round(reduction, 3) == 0.262 and round(adj.se / raw.se, 3) == 0.859
     assert abs(adj.lift - true_lift) < abs(raw.lift - true_lift)
+    assert round(true_lift, 4) == 0.028
+    assert (round(raw.control_mean, 2), round(raw.diff, 2), round(raw.se, 3)) == (
+        27.15,
+        0.91,
+        0.344,
+    )
+    assert [round(v, 4) for v in (*raw.lift_ci, *adj.lift_ci)] == [0.0088, 0.0585, 0.0087, 0.0514]
+    assert (round(raw.p, 3), round(adj.p, 3)) == (0.008, 0.006)
+    assert (round(rho, 3), round(rho**2, 3), round(theta, 3)) == (0.512, 0.262, 0.236)
 
     # Welch's t-test from scipy agrees with the normal-approximation p-value at this n.
     tt = stats.ttest_ind(y[t], y[~t], equal_var=False)
@@ -190,6 +206,9 @@ def step_2_primary(df: pd.DataFrame) -> None:
 
     conv = welch(df["converted"].to_numpy().astype(float), t)
     print(f"step2 conversion control={conv.control_mean:.4f} lift={conv.lift:.2%} p={conv.p:.3f}")
+    assert (round(conv.control_mean, 4), round(conv.lift, 4), round(conv.p, 3)) == (
+        0.3411, 0.0166, 0.041,
+    )  # fmt: skip
 
 
 def step_3_guardrail(df: pd.DataFrame) -> None:
@@ -207,6 +226,9 @@ def step_3_guardrail(df: pd.DataFrame) -> None:
     # is underpowered, which is inconclusive rather than harmful.
     assert e.p > 0.05 and upper > GUARDRAIL_MARGIN
     assert round(upper * 100, 2) == 0.33
+    print(f"step3 CI half-width={(upper - e.diff) * 100:.3f}pp")
+    assert round((upper - e.diff) * 100, 2) == 0.20
+    assert (round(e.control_mean, 4), round(e.diff * 100, 3), round(e.p, 2)) == (0.0095, 0.129, 0.2)
 
 
 def step_4_segments(df: pd.DataFrame) -> None:
@@ -238,6 +260,18 @@ def step_4_segments(df: pd.DataFrame) -> None:
     assert named["user_type=new"][1] > 0.05
     assert abs(named["user_type=new"][0]) < 0.03
     assert all(named[f"platform={k}"][1] > 0.05 for k in ["web", "ios", "android"])
+    table = {
+        r[0]: (r[1], round(r[2], 4), round(r[3], 3), round(h, 3))
+        for r, h in zip(rows, holm, strict=True)
+    }
+    assert table == {
+        "user_type=new": (35_284, -0.021, 0.353, 0.625),
+        "user_type=returning": (81_187, 0.0538, 0.0, 0.0),
+        "platform=android": (23_128, 0.0253, 0.312, 0.625),
+        "platform=ios": (35_281, 0.0325, 0.097, 0.291),
+        "platform=web": (58_062, 0.0303, 0.048, 0.193),
+    }
+    assert named["user_type=returning"][1] < 1e-4 and rows[1][3] < 1e-4
 
 
 def step_5_power(reps: int = 200) -> None:

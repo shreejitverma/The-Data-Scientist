@@ -1,19 +1,336 @@
 ---
 type: concept
 level: core
-track: [ml]
-status: seed
-prereqs: []
+track: [analyst, product, ml]
+status: solid
+prereqs: [distance-similarity-and-kernels, the-machine-learning-problem-setup]
 est_hours: 3
-sources: []
+sources: [Hastie Tibshirani and Friedman - The Elements of Statistical Learning 2nd ed ch 14, Rousseeuw - Silhouettes - Journal of Computational and Applied Mathematics 1987, Tibshirani Walther and Hastie - Estimating the number of clusters via the gap statistic - JRSS B 2001, Hubert and Arabie - Comparing partitions - Journal of Classification 1985, Vinh Epps and Bailey - Information theoretic measures for clusterings comparison - JMLR 2010, https://scikit-learn.org/stable/modules/clustering.html]
 ---
 
 # Clustering Overview and Evaluation
 
-> [!info] Seed note
-> This note is in the writing backlog: the scope below is what the finished note will cover.
-> See [Note Conventions](../00-Start-Here/Note-Conventions.md) for the structure every solid note follows.
+Clustering finds groups without being told what the groups are, which means nothing tells you whether it found the right ones.
+This note is about what clustering can promise, which algorithm family encodes which idea of a "cluster", and how to judge a result when there is no ground truth.
 
-## Scope
+## TL;DR
 
-- what clustering can and cannot do, families, internal metrics (silhouette, Davies-Bouldin, Calinski-Harabasz), external (ARI, NMI), choosing k, stability.
+- Every clustering algorithm returns clusters, even on pure noise: the first question is whether there is structure at all, not how many clusters there are.
+- Each family (centroid, hierarchical, density, mixture, graph) encodes its own definition of a cluster; choosing the algorithm is choosing that definition.
+- Internal indices (silhouette, Calinski-Harabasz, Davies-Bouldin) reward compact, convex, well-separated groups, so they are biased toward k-means-shaped answers.
+- External indices (ARI, AMI) compare against known labels and are corrected for chance; plain NMI is not and rises with the number of clusters.
+- Choose $k$ with several signals together: an index curve, a null reference such as the gap statistic, stability under resampling, and above all whether the clusters are useful for the decision.
+
+## Learning objectives
+
+- Explain what clustering can and cannot tell you, and name the five main algorithm families with the cluster shape each assumes.
+- Compute a silhouette value by hand and interpret silhouette, Calinski-Harabasz and Davies-Bouldin scores.
+- Choose between ARI, NMI and AMI when labels exist, and explain why NMI needs a chance correction.
+- Choose the number of clusters with an index curve, the gap statistic and resampling stability, and recognize when the honest answer is "one".
+- Validate a segmentation by its usefulness: profiling, actionability and downstream lift.
+
+## Core concepts
+
+### What clustering is for
+
+Clustering partitions $n$ points into groups so that points in a group are more similar to each other than to points in other groups.
+That sentence hides the hard part: "similar" depends on the features, their scaling and the distance (see [Distance, Similarity and Kernels](../02-Math-for-Data-Science/03-Distance-Similarity-and-Kernels.md)), and "group" depends on the algorithm.
+
+Typical uses in practice:
+
+- **Segmentation**: customers, stores or products grouped for different treatment (see [Customer Analytics and Segmentation](../15-Applied-Domains/07-Customer-Analytics-Churn-CLV-and-Segmentation.md)).
+- **Exploration**: summarizing a large dataset into a handful of prototypes you can read.
+- **Preprocessing**: cluster ids or distances to centroids as features, vector quantization, building search indexes.
+- **Deduplication and grouping**: near-duplicate documents, sessions, or embeddings.
+
+> [!tip] Intuition
+> Clustering is a lens, not a measurement.
+> Two analysts with different features or distances will get different, equally "valid" clusters from the same rows.
+> The test of a clustering is whether it helps someone decide something.
+
+Kleinberg (2002) proved that no clustering function can be simultaneously scale-invariant, rich (able to produce any partition) and consistent (unchanged when within-cluster distances shrink and between-cluster distances grow).
+Every algorithm gives up one of those properties, which is a formal way of saying there is no single correct notion of a cluster.
+
+### The families and what each assumes
+
+| Family | Examples | A cluster is... | Shape it finds | Needs $k$? | Note |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Centroid | k-means, k-medoids | Points nearest a prototype | Convex, similar size | Yes | [k-Means](02-k-Means-and-Variants.md) |
+| Hierarchical | Agglomerative (Ward, average, single) | A branch of a merge tree | Depends on linkage | Cut the tree | [Hierarchical](03-Hierarchical-Clustering.md) |
+| Density | DBSCAN, HDBSCAN, OPTICS | A dense region separated by sparse space | Arbitrary, with noise | No | [Density-based](04-Density-Based-Clustering-DBSCAN-and-HDBSCAN.md) |
+| Model-based | Gaussian mixtures | Points generated by one component | Ellipsoids, soft membership | Yes, chosen by BIC | [GMM and EM](05-Gaussian-Mixture-Models-and-EM.md) |
+| Graph and spectral | Spectral clustering, Louvain | A well-connected subgraph | Arbitrary, via a similarity graph | Usually | [Graph analytics](../15-Applied-Domains/03-Graph-Analytics-and-Network-Science.md) |
+
+```mermaid
+flowchart TD
+    A[What do you need?] --> B{Every point must get a cluster?}
+    B -- no, noise is expected --> C[Density: HDBSCAN or DBSCAN]
+    B -- yes --> D{Need membership probabilities?}
+    D -- yes --> E[Gaussian mixture, choose components by BIC]
+    D -- no --> F{Need a hierarchy or a small n under about 10k?}
+    F -- yes --> G[Agglomerative: Ward for compact groups, average for general]
+    F -- no --> H{Clusters roughly convex after scaling?}
+    H -- yes --> I[k-means or mini-batch k-means]
+    H -- no --> J[HDBSCAN, or spectral clustering on a kNN graph]
+```
+
+### Internal indices: judging without labels
+
+Internal indices score a partition from the data alone.
+All three common ones reward the same thing: tight clusters far from each other.
+
+**Silhouette** (Rousseeuw 1987).
+For point $i$, let $a(i)$ be the mean distance to the other points in its own cluster and $b(i)$ the mean distance to the points of the nearest other cluster:
+
+$$
+s(i) = \frac{b(i) - a(i)}{\max\{a(i), b(i)\}} \in [-1, 1].
+$$
+
+$s(i)$ near 1 means well placed, near 0 means on a boundary, negative means probably misassigned.
+The mean silhouette summarizes a partition; the per-point values, plotted by cluster, show which clusters are weak.
+Cost is $O(n^2)$ distances, so subsample above a few tens of thousands of rows (`silhouette_score(..., sample_size=...)`).
+
+**Calinski-Harabasz** (variance ratio).
+With between-cluster scatter $B$ and within-cluster scatter $W$,
+
+$$
+\text{CH} = \frac{\operatorname{tr}(B)/(k-1)}{\operatorname{tr}(W)/(n-k)} ,
+$$
+
+an $F$-statistic-like ratio; higher is better, it is cheap, and it has no upper bound, so compare it only across $k$ on the same data.
+
+**Davies-Bouldin**.
+With $s_j$ the mean distance of cluster $j$'s points to its centroid $c_j$,
+
+$$
+\text{DB} = \frac{1}{k}\sum_{i=1}^{k} \max_{j \neq i} \frac{s_i + s_j}{\lVert c_i - c_j \rVert} ,
+$$
+
+the average worst-case ratio of spread to separation; lower is better and 0 is ideal.
+
+> [!warning] Internal indices have a shape bias
+> Silhouette, CH and DB all measure compactness around a center.
+> They prefer convex blobs, so they will rate a k-means partition of two interlocking moons above the true moons (Example 4).
+> Never use them to compare a density-based clustering with a centroid-based one.
+
+### External indices: judging against labels
+
+When some ground truth exists (a labeled sample, a planted structure, a previous segmentation), compare partitions with indices that ignore label names.
+
+**Adjusted Rand index** (Hubert and Arabie 1985).
+The Rand index is the fraction of point pairs on which two partitions agree (same cluster in both, or different in both).
+Random partitions already agree on many pairs, so ARI subtracts the expected value under a permutation model:
+
+$$
+\text{ARI} = \frac{\text{RI} - \mathbb{E}[\text{RI}]}{\max \text{RI} - \mathbb{E}[\text{RI}]} .
+$$
+
+ARI is 1 for identical partitions, about 0 for independent ones, and can be slightly negative.
+
+**Mutual information family** (see [Information Theory for ML](../02-Math-for-Data-Science/02-Information-Theory-for-ML.md)).
+NMI divides the mutual information $I(U, V)$ by an average of the entropies $H(U)$ and $H(V)$.
+It is not chance-corrected: as the number of clusters grows, random labels share more information with the truth by accident.
+AMI (Vinh, Epps and Bailey 2010) applies the same correction as ARI and is the safer default.
+
+| Index | Range | Chance-corrected | Prefer when |
+| :--- | :--- | :--- | :--- |
+| ARI | At most 1, about 0 at chance, can be negative | Yes | Clusters of similar size; the most common default |
+| AMI | about 0 at chance, up to 1 | Yes | Unbalanced cluster sizes; comparing different $k$ |
+| NMI | $[0, 1]$ | No | Only with the same, small number of clusters |
+| Purity | $[0, 1]$ | No | Never for choosing $k$: $k = n$ scores 1 |
+
+> [!warning] External labels are not the truth either
+> A clustering that disagrees with the product taxonomy may have found something the taxonomy missed.
+> Use external indices to check that an algorithm recovers planted structure, not to define what the right segments are.
+
+### Choosing the number of clusters
+
+There is no universally correct $k$; there is a $k$ that is supported by the data and useful for the decision.
+Combine these signals:
+
+1. **Index curves**: silhouette or CH against $k$, looking for a clear peak rather than a marginal maximum.
+   The elbow of the k-means inertia curve is the weakest of these signals, because inertia always decreases.
+2. **A null reference**: the gap statistic (Tibshirani, Walther and Hastie 2001) compares $\log W_k$, the log within-cluster sum of squares, with its expectation under uniform data in the same bounding box:
+   $$
+   \text{Gap}(k) = \mathbb{E}^{*}[\log W_k] - \log W_k ,
+   $$
+   and picks the smallest $k$ with $\text{Gap}(k) \ge \text{Gap}(k+1) - s_{k+1}$, where $s_{k+1}$ is the simulation standard error.
+   Unlike the indices, it can answer $k = 1$: there is no structure.
+3. **Stability** (Ben-Hur, Elisseeff and Guyon 2002): cluster two random subsamples and measure ARI on the points they share.
+   A real cluster boundary reappears; an arbitrary cut moves.
+   Stability is necessary but not sufficient: symmetric noise can be cut the same way every time.
+4. **Usefulness**: profile each cluster (feature means, sizes, example members), check that a domain expert can name it, and check that it changes a decision.
+
+```mermaid
+flowchart LR
+    A[Scale and choose features] --> B[Is there structure? gap statistic, Hopkins, look at a 2-D projection]
+    B -- no --> X[Stop: report that the data is one continuum]
+    B -- yes --> C[Fit a range of k or min_cluster_size]
+    C --> D[Index curves plus stability]
+    D --> E[Profile and name clusters]
+    E --> F{Actionable and stable?}
+    F -- no --> A
+    F -- yes --> G[Ship with a monitoring plan for drift in cluster sizes]
+```
+
+## Worked examples
+
+All numbers below are computed in [code/clustering_overview_and_evaluation.py](code/clustering_overview_and_evaluation.py).
+
+### Example 1: a silhouette by hand
+
+Five points on a line, clustered as $\{1, 2, 3\}$ and $\{8, 9\}$.
+For the point at 3:
+
+- $a = \operatorname{mean}(|3-1|, |3-2|) = 1.5$.
+- $b = \operatorname{mean}(|3-8|, |3-9|) = 5.5$.
+- $s = (5.5 - 1.5)/5.5 \approx 0.727$.
+
+It is the weakest point of its cluster, being nearest the other group.
+The mean silhouette over all five points is 0.813, matching `silhouette_score`.
+
+### Example 2: choosing k on four blobs
+
+600 points from four Gaussian blobs, two of which sit close together, clustered by k-means for $k = 2, \dots, 7$.
+The scores come from k-means fits, so they are quoted to about two decimals and CH to about three significant figures:
+
+| $k$ | Silhouette | CH | DB | ARI vs truth |
+| :--- | :--- | :--- | :--- | :--- |
+| 2 | 0.59 | 850 | 0.80 | 0.50 |
+| 3 | 0.76 | 2,240 | 0.34 | 0.71 |
+| **4** | **0.81** | **7,640** | **0.27** | **1.00** |
+| 5 | 0.68 | 6,340 | 0.60 | 0.92 |
+| 6 | 0.58 | 5,620 | 0.82 | 0.82 |
+| 7 | 0.45 | 5,300 | 0.99 | 0.72 |
+
+All three indices and the gap statistic pick $k = 4$, and the result recovers the planted blobs essentially exactly (ARI above 0.99).
+Note how good $k = 3$ also looks (silhouette about 0.76): merging the two close blobs is a defensible coarser answer, which is why a single "best $k$" is often the wrong question.
+
+### Example 3: NMI rewards many clusters
+
+Against true labels with 4 groups, assign each of 600 points a uniformly random cluster:
+
+| Random clusters | ARI | NMI | AMI |
+| :--- | :--- | :--- | :--- |
+| 4 | -0.001 | 0.005 | -0.001 |
+| 50 | 0.000 | 0.054 | 0.002 |
+| 200 | 0.001 | 0.177 | 0.010 |
+
+With 200 random clusters, NMI reports 0.18 of "shared information" for labels that carry none.
+ARI and AMI stay at zero, which is why they are the defaults for comparing partitions with different numbers of clusters.
+All three indices are invariant to renaming labels: a permuted copy of the truth scores 1 on each of them.
+
+### Example 4: silhouette prefers the wrong answer on moons
+
+On 500 points from two interleaved half-moons:
+
+- The true labels have silhouette about 0.33.
+- k-means with $k = 2$ cuts the moons with a straight line, gets ARI about 0.25 against the truth, and scores silhouette about 0.49.
+
+![Two moons: true labels versus k-means, with silhouette and ARI](assets/silhouette-moons-trap.png)
+
+The index is not broken; it measures compactness around centers, and the moons are not compact.
+This is why you choose the algorithm from what a cluster means in the domain, not by maximizing an internal index across algorithms.
+
+### Example 5: clustering pure noise
+
+600 points uniform on the unit square have no clusters.
+k-means still returns them, and the usual checks look reassuring:
+
+- The best silhouette is about 0.41 at $k = 4$, a value many tutorials would call "reasonable structure".
+- Stability at $k = 4$ is about 0.94: the square is cut into the same four quadrants almost every time, by symmetry.
+- The gap statistic picks $k = 1$: the within-cluster scatter is no smaller than for uniform reference data.
+
+On the four-blob data, by contrast, stability is above 0.99 at both $k = 3$ and $k = 4$ and drops to about 0.85 at $k = 5$, where an arbitrary split appears.
+
+![Silhouette and gap statistic against k for blobs and for uniform noise](assets/choosing-k-blobs-vs-uniform.png)
+
+> [!example] In code
+> `gap_statistic` and `stability` in the example file are short, dependency-free implementations you can reuse on your own data.
+
+## Pitfalls
+
+- **Clustering before asking whether structure exists.**
+  Check a null reference (the gap statistic, or a 2-D projection with [PCA](06-PCA-in-Practice.md)) before tuning $k$; "the data is a continuum" is a valid and useful finding.
+- **Forgetting to scale.**
+  Distance-based clustering on raw features clusters on whichever column has the largest units; standardize, or choose weights deliberately (see [k-Means](02-k-Means-and-Variants.md)).
+- **Comparing algorithms with an internal index.**
+  Silhouette favors convex clusters, so it will crown k-means over a correct density-based answer; compare on usefulness or on planted structure instead.
+- **Reading silhouette thresholds as universal.**
+  Rules like "above 0.5 is strong" come from low-dimensional examples; uniform noise reached about 0.41 here, and in high dimensions all values shrink.
+- **Using NMI or purity to choose $k$.**
+  Both grow with the number of clusters; use ARI or AMI.
+- **Treating cluster labels as stable ids.**
+  Refitting renumbers clusters and shifts boundaries; match clusters across runs (for example by Hungarian matching on centroids) before tracking them over time.
+- **Over-interpreting clusters as types.**
+  Segments cut from a continuum are useful bins, not natural kinds; say so when presenting them.
+- **Ignoring cluster sizes.**
+  A "clustering" with one cluster holding 95 percent of the points is usually an outlier detector in disguise.
+
+## Flashcards
+
+#flashcards/ds/unsup
+
+Define the silhouette of a point.
+?
+$s = (b - a)/\max(a, b)$, where $a$ is the mean distance to its own cluster and $b$ the mean distance to the nearest other cluster.
+Near 1 is well placed, near 0 is on a boundary, negative is probably misassigned.
+
+Why can an internal index rate a wrong clustering above the true one?
+?
+Silhouette, Calinski-Harabasz and Davies-Bouldin reward compact, convex, well-separated clusters.
+On non-convex truth such as two moons, k-means scores about 0.49 against about 0.33 for the true labels.
+
+Why is NMI a poor choice for comparing clusterings with different numbers of clusters?
+?
+It is not corrected for chance and rises with the number of clusters: 200 random clusters scored NMI 0.18 against unrelated labels.
+Use ARI or AMI, which are about 0 at chance.
+
+What does the gap statistic compare, and what can it answer that silhouette cannot?
+?
+The log within-cluster scatter against its expectation under uniform reference data in the same box.
+It can choose $k = 1$, meaning no cluster structure.
+
+Is high resampling stability proof of real clusters?
+?
+No.
+Uniform noise on a square gave stability about 0.94 at $k = 4$, because the symmetric quadrant split is reproducible.
+Stability is necessary, not sufficient.
+
+Which index is lower-is-better: Davies-Bouldin or Calinski-Harabasz?
+?
+Davies-Bouldin (average ratio of spread to separation, 0 is ideal).
+Calinski-Harabasz is a variance ratio where higher is better.
+
+Name five clustering families and the cluster shape each assumes.
+?
+Centroid (convex, similar size), hierarchical (depends on linkage), density (arbitrary shape plus noise), model-based mixtures (ellipsoids with soft membership), graph or spectral (well-connected subgraphs).
+
+What does Kleinberg's impossibility theorem say about clustering?
+?
+No clustering function can be scale-invariant, rich and consistent at the same time, so every algorithm trades one away and there is no single correct notion of a cluster.
+
+What makes a segmentation good in a business setting?
+?
+It is stable, each segment can be named and profiled, and the segments are treated differently in a way that changes outcomes.
+Index values are secondary.
+
+## Connections
+
+- Before this: [Distance, Similarity and Kernels](../02-Math-for-Data-Science/03-Distance-Similarity-and-Kernels.md) for the distances clustering depends on, and [The Machine Learning Problem Setup](../08-Machine-Learning-Foundations/01-The-Machine-Learning-Problem-Setup.md) for where unsupervised learning sits.
+- Next: the algorithms, starting with [k-Means and Variants](02-k-Means-and-Variants.md), then [Hierarchical](03-Hierarchical-Clustering.md), [Density-based](04-Density-Based-Clustering-DBSCAN-and-HDBSCAN.md) and [Gaussian Mixtures](05-Gaussian-Mixture-Models-and-EM.md).
+- Used in: [Customer Analytics and Segmentation](../15-Applied-Domains/07-Customer-Analytics-Churn-CLV-and-Segmentation.md) and [ML interview questions](../18-Interview-Playbook/03-Machine-Learning-Interview-Questions.md).
+- In The-Distinguished-Engineer: [clustering embeddings for corpus cartography](https://github.com/shreejitverma/The-Distinguished-Engineer/blob/main/13-Agentic-AI/Agentic_AI_Zero_to_Godhood/Volume_02_Working_With_LLMs/Chapter_05_Embeddings.md) applies these ideas to text embeddings.
+- Labs: [Unsupervised Learning in Python](../90-Archive/08-Machine-Learning/Unsupervised-Learning-in-Python) (clustering for dataset exploration) and [Cluster Analysis in Python](../90-Archive/08-Machine-Learning/Cluster-Analysis-in-Python).
+
+## Further reading
+
+- Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, 2nd ed., section 14.3: cluster analysis, dissimilarities and the main algorithms.
+- Jain, "Data clustering: 50 years beyond K-means", *Pattern Recognition Letters* 31 (2010): a readable survey of families and open problems.
+- Rousseeuw, "Silhouettes: a graphical aid to the interpretation and validation of cluster analysis", *Journal of Computational and Applied Mathematics* 20 (1987).
+- Tibshirani, Walther and Hastie, "Estimating the number of clusters in a data set via the gap statistic", *Journal of the Royal Statistical Society B* 63 (2001).
+- Hubert and Arabie, "Comparing partitions", *Journal of Classification* 2 (1985): the adjusted Rand index.
+- Vinh, Epps and Bailey, "Information theoretic measures for clusterings comparison", *JMLR* 11 (2010): why NMI needs adjusting.
+- Kleinberg, "An impossibility theorem for clustering", NeurIPS (2002).
+- von Luxburg, Williamson and Guyon, "Clustering: science or art?", *JMLR Workshop and Conference Proceedings* 27 (2012).
+- [scikit-learn user guide: clustering and clustering performance evaluation](https://scikit-learn.org/stable/modules/clustering.html).

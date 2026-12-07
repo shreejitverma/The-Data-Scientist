@@ -35,12 +35,14 @@ def example_1_test_set_reuse(n_test: int = 200, n_models: int = 100, reps: int =
     bt, fr = np.mean(best_test), np.mean(fresh)
     print(f"ex1 best-of-{n_models} test accuracy={bt:.3f} same model on fresh data={fr:.3f}")
     assert round(bt, 2) == 0.59 and abs(fr - 0.5) < 0.01
+    assert (round(bt, 3), round(fr, 3)) == (0.588, 0.498)
 
 
 def example_2_metric_uncertainty(n_boot: int = 2000) -> None:
     """Bootstrap 95 percent intervals for a test AUC of about 0.80 at two test-set sizes."""
     rng = np.random.default_rng(1)
     widths = {}
+    summary = {}
     for n in (300, 3000):
         y = (rng.random(n) < 0.2).astype(int)
         s = rng.normal(size=n) + 1.2 * y  # separation chosen to give an AUC near 0.80
@@ -52,11 +54,13 @@ def example_2_metric_uncertainty(n_boot: int = 2000) -> None:
                 boots.append(auc(y[i], s[i]))
         lo, hi = np.percentile(boots, [2.5, 97.5])
         widths[n] = hi - lo
+        summary[n] = (round(point, 3), round(lo, 3), round(hi, 3))
         print(f"ex2 n={n:5d} AUC={point:.3f} 95% CI=({lo:.3f}, {hi:.3f}) width={hi - lo:.3f}")
     ratio = widths[300] / widths[3000]
     print(f"ex2 width ratio={ratio:.2f} (sqrt(10)={np.sqrt(10):.2f})")
     assert round(widths[300], 3) == 0.122 and round(widths[3000], 3) == 0.041
-    assert abs(ratio - np.sqrt(10)) < 0.6
+    assert abs(ratio - np.sqrt(10)) < 0.6 and round(ratio, 2) == 2.95
+    assert summary == {300: (0.797, 0.735, 0.857), 3000: (0.793, 0.771, 0.813)}
 
 
 def example_3_baseline_headline() -> None:

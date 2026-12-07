@@ -80,7 +80,7 @@ It is the Mann-Whitney $U$ statistic divided by $n_+ n_-$.
 Because it compares positives only with negatives, it does not change when you add more negatives; that invariance is a strength for comparing rankers and a weakness when positives are rare.
 
 Average precision (AP, the usual estimate of PR AUC) averages precision at each recall level reached by a true positive.
-Its baseline is $\pi$, not 0.5, so a PR AUC of 0.32 at $\pi = 0.05$ is six times better than random while the matching ROC AUC of 0.85 sounds merely good.
+Its baseline is $\pi$, not 0.5, so a PR AUC of 0.31 at $\pi \approx 0.05$ is about six times better than random while the matching ROC AUC of 0.84 sounds merely good.
 
 ![ROC and precision-recall curves for the same model on data with 5 percent positives](assets/roc-vs-pr-imbalanced.png)
 
@@ -156,7 +156,7 @@ The model flags 50 and catches 15 of the 20 frauds.
 - $F_1 = 2(0.30)(0.75)/(1.05) \approx 0.429$.
 - Accuracy $= (15 + 945)/1000 = 0.96$, which is worse than the 0.98 earned by never flagging anything.
 
-Accuracy says the model is worse than useless; precision and recall say it catches three quarters of fraud at the price of 35 manual reviews, which may be an excellent trade.
+Accuracy says the model is worse than useless; precision and recall say it catches three quarters of fraud at the price of 50 manual reviews, 35 of them false alarms, which may be an excellent trade.
 
 ### Example 2: ROC AUC by counting pairs
 
@@ -172,13 +172,15 @@ $\text{AUC} = 10/12 \approx 0.833$, matching `roc_auc_score`.
 ### Example 3: the cost-optimal threshold
 
 A logistic regression is fit on 20,000 cases with about 5 percent positives, drawn from a true logistic model so the fitted probabilities are calibrated.
-On a held-out half it scores ROC AUC 0.85, PR AUC 0.32 and log loss 0.162.
+A further 10,000 cases form a validation set for choosing the threshold, and the last 10,000 are a test set scored once.
+On the test set it scores ROC AUC about 0.84, PR AUC about 0.31 and log loss about 0.16.
 A missed positive costs 10 and a false alarm costs 1.
 
 - Theory says flag when $p > 1/11 \approx 0.091$.
-- Sweeping thresholds from 0.01 to 0.99 on the test set, the cheapest is 0.10, right next to the theory value.
-- Expected cost at the default 0.5 is 9,899; at 0.09 it is 6,518; at the best threshold it is 6,371.
-- Moving the threshold from 0.5 to the cost-optimal value cuts the cost by 36 percent with the same model.
+- Sweeping thresholds from 0.01 to 0.99 on the validation set, the cheapest is 0.10, right next to the theory value.
+- On the test set, expected cost at the default 0.5 is about 5,000; at 0.09 it is about 3,300; at the validation-tuned 0.10 it is about 3,200.
+- Moving the threshold from 0.5 to the validation-tuned value cuts the test cost by about 36 percent with the same model.
+- The validation-tuned threshold costs within 3 percent of the best threshold found by peeking at the test set, so the honest choice gives up almost nothing.
 
 The model did not change; the decision rule did.
 

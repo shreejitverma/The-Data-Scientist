@@ -57,6 +57,12 @@ def example_1_distances() -> None:
         k = 1 / np.cos(np.radians(lat))
         print(f"ex1 mercator lat={lat:2d} length scale={k:.2f} area scale={k**2:.2f}")
     assert round(1 / np.cos(np.radians(60)) ** 2, 2) == 4.0
+    assert (
+        round(1 / np.cos(np.radians(45)), 2) == 1.41
+        and round(1 / np.cos(np.radians(45)) ** 2, 2) == 2.0
+    )
+    assert round(1 / np.cos(np.radians(60)), 2) == 2.0
+    assert round(1 / np.cos(np.radians(70)) ** 2, 2) == 8.55
 
 
 BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz"
@@ -99,6 +105,7 @@ def example_2_geohash() -> None:
     assert (a, b) == ("ebpbpb", "s00000") and round(gap) == 22
     sizes = {p: round(360 / 2 ** ((5 * p + 1) // 2) * 111.195, 3) for p in (5, 6, 7)}
     assert sizes == {5: 4.886, 6: 1.222, 7: 0.153}
+    assert round(180 / 2 ** (5 * 6 // 2) * 111.195, 3) == 0.611
 
 
 def example_3_spatial_join() -> None:
@@ -158,9 +165,12 @@ def example_4_morans_i() -> None:
         res[name] = (obs, p)
         print(f"ex4 {name}: Moran's I={obs:.3f} permutation p={p:.3f}")
     print(f"ex4 expected I under no autocorrelation={-1 / (n * n - 1):.4f}")
-    assert round(res["smoothed field"][0], 3) == 0.916 and res["smoothed field"][1] == 0.001
-    assert abs(res["white noise"][0]) < 0.05 and res["white noise"][1] > 0.05
-    assert res["checkerboard"][0] == -1.0
+    assert abs(res["smoothed field"][0] - 0.916) < 0.001 and res["smoothed field"][1] == 0.001
+    assert (
+        abs(res["white noise"][0] - (-0.019)) < 0.001 and abs(res["white noise"][1] - 0.618) < 0.005
+    )
+    assert res["checkerboard"] == (-1.0, 0.001)
+    assert round(-1 / (n * n - 1), 4) == -0.0025
 
 
 def example_5_spatial_cv() -> None:
@@ -188,8 +198,11 @@ def example_5_spatial_cv() -> None:
     r2_lin = r2_score(y[~west], lin.predict(X[~west][:, [2]]))
     print(f"ex5 random 5-fold R2={random_cv.mean():.3f} spatial 5-fold R2={spatial_cv.mean():.3f}")
     print(f"ex5 R2 on an unseen region: forest={r2_new_region:.3f} covariate-only={r2_lin:.3f}")
-    assert round(random_cv.mean(), 3) == 0.758 and round(spatial_cv.mean(), 3) == 0.473
-    assert round(r2_new_region, 3) == -0.854 and round(r2_lin, 3) == -0.027
+    # Forest scores move in the third decimal across platforms (the blurred field differs in its
+    # last bits, which flips near-tied splits), so they are asserted within 0.02 to 0.1.
+    assert abs(random_cv.mean() - 0.76) < 0.02 and abs(spatial_cv.mean() - 0.47) < 0.03
+    assert abs(r2_new_region - (-0.85)) < 0.1 and abs(r2_lin - (-0.027)) < 0.001
+    assert random_cv.mean() - spatial_cv.mean() > 0.2 and r2_new_region < r2_lin < 0
     assert abs(spatial_cv.mean() - r2_new_region) < abs(random_cv.mean() - r2_new_region)
 
 

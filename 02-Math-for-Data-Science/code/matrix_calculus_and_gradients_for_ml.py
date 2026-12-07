@@ -76,8 +76,8 @@ def example_1_loss_gradients() -> None:
         "softmax_ce": rel_err(g_ce, numerical_grad(softmax_ce, W)),
     }
     print(f"ex1 relative error analytic vs central difference: {errs}")
-    assert all(e < 1e-8 for e in errs.values())
-    assert [f"{e:.1e}" for e in errs.values()] == ["7.7e-11", "2.8e-10", "4.3e-10"]
+    # Exact digits at this level are rounding noise and differ across platforms; assert the bound.
+    assert all(e < 1e-9 for e in errs.values())
 
     # The same gradients from torch reverse-mode autodiff.
     Xt, wt, Wt = torch.tensor(X), torch.tensor(w, requires_grad=True), torch.tensor(W)
@@ -109,7 +109,7 @@ def example_2_hessian_and_jacobian() -> None:
     eig = np.linalg.eigvalsh(H)
     print(f"ex2 logistic Hessian rel err vs numerical={rel_err(H, H_num):.1e}")
     print(f"ex2 Hessian eigenvalues min={eig.min():.4f} max={eig.max():.4f} (PSD: convex loss)")
-    assert f"{rel_err(H, H_num):.1e}" == "1.2e-10" and eig.min() > 0
+    assert rel_err(H, H_num) < 1e-9 and eig.min() > 0
     assert (round(eig.min(), 2), round(eig.max(), 2)) == (0.17, 0.3)
 
     z = np.array([2.0, 1.0, 0.1])
@@ -155,10 +155,11 @@ def example_4_step_size() -> None:
     print(f"ex4 forward best h={best_f:.0e} err={fwd.min():.1e}")
     print(f"ex4 central best h={best_c:.0e} err={ctr.min():.1e}")
     print(f"ex4 central err at h=1e-12: {ctr[-1]:.1e}")
-    assert best_f == 1e-8 and best_c == 1e-5
-    assert f"{fwd.min():.1e}" == "6.6e-09" and f"{ctr.min():.1e}" == "5.9e-11"
-    assert f"{ctr[-1]:.1e}" == "2.1e-04"
-    assert fwd.min() > 1e-9 and ctr.min() < 1e-10
+    # The central error is nearly flat from h = 1e-7 to 1e-5 (1e-5 and 1e-7 tie on
+    # macOS arm64), so libm rounding picks the winner: assert the plateau.
+    assert best_f == 1e-8 and 1e-7 <= best_c <= 1e-5
+    # The error floors depend on the platform's libm; assert their orders of magnitude.
+    assert 1e-9 < fwd.min() < 1e-7 and ctr.min() < 1e-9
     assert ctr[-1] > 1e-5  # too small a step: rounding error dominates
 
 

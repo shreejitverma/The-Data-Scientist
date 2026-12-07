@@ -134,7 +134,7 @@ A reviewer who can run your project in five minutes trusts it.
 | Rendered notebook | Exploratory work | Clean it: no dead cells, no 200-line outputs |
 | Resume bullet | All | Lead with the outcome and the number |
 
-A strong resume bullet names the problem, the method and a measured result: "Forecast daily demand for 10 products with a global LightGBM model; cut error 44 percent against the seasonal-naive baseline in a 6-origin backtest."
+A strong resume bullet names the problem, the method and a measured result: "Forecast daily demand for 10 products with a global LightGBM model; cut error about 44 percent against the seasonal-naive baseline in a 6-origin backtest."
 Resume craft in general is covered in [The-Distinguished-Engineer's resume guide](https://github.com/shreejitverma/The-Distinguished-Engineer/blob/main/06-Interview-Prep/02-Resume/resume_guide.md).
 
 ## Worked examples

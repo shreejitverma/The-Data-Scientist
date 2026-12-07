@@ -52,7 +52,7 @@ Mercator's scale factor is $1/\cos\phi$, so at 60 degrees north lengths are doub
 That is why Greenland looks the size of Africa.
 
 > [!warning] Buffers and areas in degrees are meaningless
-> `point.buffer(0.01)` in EPSG:4326 makes an ellipse that is 1.1 km tall and half as wide in Oslo.
+> `point.buffer(0.01)` in EPSG:4326 makes an ellipse in Oslo that reaches 1,112 m north and south of the point but only 557 m east and west.
 > Reproject to a local metric CRS (`gdf.to_crs(gdf.estimate_utm_crs())`) before buffering, measuring area or clustering with Euclidean distance.
 
 ### Distances on the sphere
@@ -191,8 +191,8 @@ On a 20 by 20 grid with rook contiguity weights, each tested against 999 random 
 
 | Field | Moran's I | Permutation p-value |
 | :--- | :--- | :--- |
-| Smoothed noise (Gaussian blur, sigma 2 cells) | 0.916 | 0.001 |
-| White noise | -0.019 | 0.618 |
+| Smoothed noise (Gaussian blur, sigma 2 cells) | about 0.916 | 0.001 |
+| White noise | about -0.019 | about 0.62 |
 | Checkerboard of 0s and 1s | -1.000 | 0.001 |
 
 The expected value under no autocorrelation is $-1/399 = -0.0025$.
@@ -205,13 +205,15 @@ A random forest uses the two coordinates and the covariate.
 
 | Validation | $R^2$ |
 | :--- | :--- |
-| Random 5-fold CV | 0.758 |
-| Spatial 5-fold CV on 25 blocks of 24 by 24 cells | 0.473 |
-| Train on the west 60 percent, test on the east 40 percent | -0.854 |
-| Same split, linear model on the covariate only | -0.027 |
+| Random 5-fold CV | about 0.76 |
+| Spatial 5-fold CV on 25 blocks of 24 by 24 cells | 0.44 to 0.50 |
+| Train on the west 60 percent, test on the east 40 percent | -0.95 to -0.75 |
+| Same split, linear model on the covariate only | about -0.027 |
+
+Forest scores move slightly across platforms, so the spatial and new-region rows give the ranges the example asserts.
 
 - Random K-fold says the model explains three quarters of the variance; that is interpolation between neighbors.
-- Spatial blocks cut the estimate to 0.47, much closer to the truth for new places.
+- Spatial blocks cut the estimate to between 0.44 and 0.50, much closer to the truth for new places.
 - Predicting a whole new region is harder still: the forest extrapolates the coordinates of the western edge and does far worse than predicting the mean, while the location-free model is merely uninformative.
   The block size must match how far deployment is from the training data, and coordinate features should be dropped when the model must travel.
 

@@ -120,6 +120,8 @@ def example_1_attribution() -> None:
     s_last, s_phi, s_true = share(last), share(phi), share(true_vec)
     assert total == 10144 and no_touch == 597
     assert [round(v, 3) for v in s_last] == [0.074, 0.103, 0.143, 0.679]
+    assert [round(v, 3) for v in share(first)] == [0.579, 0.207, 0.095, 0.119]
+    assert [round(v, 3) for v in share(linear)] == [0.279, 0.207, 0.163, 0.35]
     assert [round(v, 3) for v in s_phi] == [0.243, 0.174, 0.147, 0.436]
     assert [round(v, 3) for v in s_true] == [0.478, 0.187, 0.281, 0.054]
     assert [round(truth[c]) for c in CHANNELS] == [1020, 399, 600, 116]
@@ -155,10 +157,11 @@ def example_2_geo_experiment() -> None:
         f"(truth {true_iroas:.2f})"
     )
     assert round(naive, 3) == 0.576
-    assert round(lift, 4) == 0.0689 and round(se, 4) == 0.0181
-    assert lo < np.log(1.04) < hi
-    assert round(iroas(lift), 2) == 3.47 and round(true_iroas, 2) == 2.01
-    assert round(iroas(lo), 2) == 1.72 and round(iroas(hi), 2) == 5.16
+    assert abs(lift - 0.0689) < 0.0001 and abs(se - 0.0181) < 0.0001
+    assert abs(lo - 0.034) < 0.001 and abs(hi - 0.104) < 0.001
+    assert lo < np.log(1.04) < hi and round(np.log(1.04), 3) == 0.039
+    assert abs(iroas(lift) - 3.47) < 0.01 and round(true_iroas, 2) == 2.01
+    assert abs(iroas(lo) - 1.72) < 0.01 and abs(iroas(hi) - 5.16) < 0.01
 
 
 def adstock(x: np.ndarray, decay: float) -> np.ndarray:
@@ -284,33 +287,27 @@ def example_3_mmm_and_budget() -> None:
     print(
         "ex3 marginal response per extra unit at the optimum " + " ".join(f"{m:.2f}" for m in marg)
     )
-    assert fit.success and round(resid_sd, 1) == 40.0
-    assert {c: round(est[c]["decay"], 2) for c in TRUE_MMM} == {
-        "tv": 0.70,
-        "search": 0.03,
-        "social": 0.30,
-    }
-    assert {c: round(v, 2) for c, v in roi_est.items()} == {
-        "tv": 9.26,
-        "search": 8.21,
-        "social": 3.26,
-    }
+    assert fit.success and abs(resid_sd - 40.0) < 0.1
+    fitted = {"tv": (0.70, 162, 9.26), "search": (0.03, 19, 8.21), "social": (0.30, 65, 3.26)}
+    for c, (decay, half, roi) in fitted.items():
+        assert abs(est[c]["decay"] - decay) < 0.01 and abs(est[c]["half"] - half) < 1, c
+        assert abs(roi_est[c] - roi) < 0.01, c
     assert {c: round(v, 2) for c, v in roi_true.items()} == {
         "tv": 9.46,
         "search": 6.76,
         "social": 3.38,
     }
-    assert {c: round(v, 2) for c, v in roi_lin.items()} == {
-        "tv": 1.69,
-        "search": 4.41,
-        "social": 1.66,
-    }
+    assert all(
+        abs(roi_lin[c] - v) < 0.01 for c, v in {"tv": 1.69, "search": 4.41, "social": 1.66}.items()
+    )
+    assert round(1 / (1 - TRUE_MMM["tv"]["decay"]), 1) == 3.3
     print(f"ex3 search ROI overstatement={roi_est['search'] / roi_true['search'] - 1:.3f}")
     assert round(roi_est["search"] / roi_true["search"] - 1, 1) == 0.2
     assert round(budget, 1) == 117.8
     assert np.round(current, 1).tolist() == [40.0, 35.2, 42.7]
-    assert np.round(alloc, 1).tolist() == [66.7, 32.4, 18.7]
-    assert round(gain_est, 3) == 0.057 and round(gain_true, 3) == 0.055
+    assert np.allclose(alloc, [66.7, 32.4, 18.7], atol=0.1)
+    assert abs(gain_est - 0.057) < 0.001 and abs(gain_true - 0.055) < 0.001
+    assert abs(np.mean(marg) - 3.32) < 0.01
     assert max(marg) - min(marg) < 0.05, "at the optimum every channel's marginal return is equal"
 
 

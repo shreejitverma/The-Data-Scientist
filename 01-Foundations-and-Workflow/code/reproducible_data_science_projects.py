@@ -62,17 +62,29 @@ def example_2_seed_variance() -> None:
     for name, v in [("split", s), ("model", m)]:
         print(f"ex2 {name} seed: mean={v.mean():.4f} sd={v.std(ddof=1):.4f}", end=" ")
         print(f"range={v.min():.4f}-{v.max():.4f}")
-    assert round(s.min(), 3) == 0.916 and round(s.max(), 3) == 0.986
-    summary = {
-        name: [round(float(f(v)), 4) for f in (np.mean, np.min, np.max)] + [round(v.std(ddof=1), 4)]
-        for name, v in [("split", s), ("model", m)]
+    # Even with every seed fixed, tree building sums floats in a platform-dependent order, so
+    # the model-seed mean is 0.9699 on macOS and 0.9696 on Linux: assert within a tolerance.
+    # One test row is 1/143 of accuracy; the model-seed extremes may move by one row.
+    n_test = len(y_te)
+    one_row = 1 / n_test
+    expected = {
+        "split": (0.955, 0.019),
+        "model": (0.970, 0.007),
     }
-    assert summary == {
-        "split": [0.9549, 0.9161, 0.986, 0.0185],
-        "model": [0.9699, 0.958, 0.986, 0.0065],
-    }
+    for name, v in [("split", s), ("model", m)]:
+        mean, sd = expected[name]
+        assert abs(v.mean() - mean) < 0.002 and abs(v.std(ddof=1) - sd) < 0.002
+    split_lo, split_hi = round(s.min() * n_test), round(s.max() * n_test)
+    print(f"ex2 split seed: {split_lo} to {split_hi} of {n_test} test rows correct")
+    print(f"ex2 split seed range: {100 * (s.max() - s.min()):.1f} points")
+    assert n_test == 143
+    assert abs(s.min() - 131 / n_test) <= one_row and abs(s.max() - 141 / n_test) <= one_row
+    assert f"{131 / n_test:.3f} {141 / n_test:.3f}" == "0.916 0.986"
+    assert abs((s.max() - s.min()) - 10 / n_test) <= 2 * one_row
+    assert abs(m.min() - 137 / n_test) <= one_row and abs(m.max() - 141 / n_test) <= one_row
+    assert f"{137 / n_test:.2f} {141 / n_test:.2f}" == "0.96 0.99"
     assert s.std(ddof=1) > 2 * m.std(ddof=1)
-    assert round(s.std(ddof=1) / m.std(ddof=1)) == 3
+    assert 2.2 < s.std(ddof=1) / m.std(ddof=1) < 3.6
 
 
 def content_hash(df: pd.DataFrame) -> str:

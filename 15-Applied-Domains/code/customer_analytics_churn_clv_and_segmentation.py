@@ -133,6 +133,8 @@ def example_1_rfm_segments(s: pd.DataFrame) -> None:
     assert round(table.loc["champions", "customers"] / len(rfm), 2) == 0.14
     assert round(table.loc["at risk", "buy_rate"], 2) == 0.03
     assert round(table.loc["lapsed", "buy_rate"], 2) == 0.11
+    assert [round(v, 2) for v in table.buy_rate] == [0.56, 0.26, 0.13, 0.11, 0.03]
+    assert [round(v, 2) for v in table.share_of_value] == [0.57, 0.24, 0.07, 0.12, 0.0]
 
 
 def example_2_churn_definition(tx: pd.DataFrame, s: pd.DataFrame) -> None:
@@ -202,17 +204,18 @@ def example_3_bgnbd_and_churn_model(s: pd.DataFrame) -> None:
         f"ex3 AUC recency only={auc_recency:.3f} BG/NBD expected purchases={auc_bg:.3f} "
         f"logistic RFM (half split)={auc_lr:.3f}"
     )
-    assert round(r, 3) == 0.254 and round(alpha, 2) == 4.08
-    assert round(a, 3) == 1.217 and round(b, 2) == 4.18
-    assert round(a / (a + b), 3) == 0.225 and round(TRUE["a"] / (TRUE["a"] + TRUE["b"]), 3) == 0.242
-    assert actual.sum() == 1932 and round(exp_hold.sum()) == 1846 and round(naive.sum()) == 3421
-    assert round(mae_bg, 3) == 0.521 and round(mae_naive, 3) == 0.753
+    assert abs(r - 0.254) < 0.001 and abs(alpha - 4.08) < 0.01
+    assert abs(a - 1.217) < 0.001 and abs(b - 4.18) < 0.01
+    assert abs(a / (a + b) - 0.225) < 0.001
+    assert round(TRUE["a"] / (TRUE["a"] + TRUE["b"]), 3) == 0.242
+    assert actual.sum() == 1932 and abs(exp_hold.sum() - 1846) < 2 and round(naive.sum()) == 3421
+    assert abs(mae_bg - 0.521) < 0.001 and round(mae_naive, 3) == 0.753
     assert round(naive.sum() / actual.sum() - 1, 2) == 0.77
-    assert round(pa_recent, 3) == 0.842 and round(pa_silent, 3) == 0.026
+    assert abs(pa_recent - 0.842) < 0.001 and abs(pa_silent - 0.026) < 0.001
     assert y.sum() == 3142 and round(y.mean(), 2) == 0.79
-    assert round(auc_recency, 3) == 0.738 and round(auc_bg, 3) == 0.753
-    assert round(auc_lr, 3) == 0.734
-    assert round(auc_rec_half, 3) == 0.746 and round(auc_bg_half, 3) == 0.763
+    assert round(auc_recency, 3) == 0.738 and abs(auc_bg - 0.753) < 0.001
+    assert abs(auc_lr - 0.734) < 0.001
+    assert round(auc_rec_half, 3) == 0.746 and abs(auc_bg_half - 0.763) < 0.001
     assert p_alive.min() > 0
 
 

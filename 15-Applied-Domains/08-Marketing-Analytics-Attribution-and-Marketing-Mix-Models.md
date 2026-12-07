@@ -195,15 +195,15 @@ The true lift of each channel is known, so incremental conversions can be comput
 - Last touch gives search 68 percent of the credit for a channel that causes 5 percent of incremental conversions; it sits last in every journey that includes it, and it reaches users who already intended to buy.
 - Shapley is less extreme, but still gives search 44 percent: its coalition values compare exposed with unexposed users, and search exposure is a proxy for intent.
   By efficiency its credits add up to 6,389 conversions, three times the true incremental total.
-- Display is undercredited by every observational method because part of its effect flows through the searches it prompts.
+- Display is undercredited by last touch, linear and Shapley because search exposure proxies purchase intent and takes the credit for intent-driven conversions; first touch, which ignores later touches, overcredits it.
 
 ### Example 2: a geo experiment
 
 60 regions with very different sizes are randomized, 30 to run a campaign for the post period; the true lift is 4 percent of sales and spend is 2 percent of each treated region's baseline sales.
 
 - Comparing average post-period sales between groups says $+57.6$ percent: randomization balanced the expected sizes, but with 30 regions per arm and log-normal sizes the realized groups differ enormously.
-- Regressing $\log(\text{post})$ on $\log(\text{pre})$ and treatment gives a lift of 0.0689 (log scale) with robust standard error 0.0181, 95 percent CI $[0.034, 0.104]$, which contains the truth $\log 1.04 = 0.039$.
-- iROAS is estimated at 3.47 with CI $[1.72, 5.16]$; the truth is 2.01.
+- Regressing $\log(\text{post})$ on $\log(\text{pre})$ and treatment gives a lift of about 0.0689 (log scale) with robust standard error about 0.0181, 95 percent CI about $[0.034, 0.104]$, which contains the truth $\log 1.04 = 0.039$.
+- iROAS is estimated at about 3.47 with CI about $[1.72, 5.16]$; the truth is 2.01.
 
 The adjusted analysis is unbiased, but 60 units give a wide interval: plan the number of regions and the test length with a power analysis, and report the interval, not just the point estimate.
 
@@ -213,20 +213,20 @@ Three years of weekly data (156 weeks) are simulated with trend, yearly seasonal
 
 | Channel | True decay $\theta$ | Fitted $\theta$ | True half-saturation $K$ | Fitted $K$ | True ROI | Fitted ROI | Naive linear coefficient |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| TV | 0.70 | 0.70 | 150 | 162 | 9.46 | 9.26 | 1.69 |
-| Search | 0.10 | 0.03 | 40 | 19 | 6.76 | 8.21 | 4.41 |
-| Social | 0.30 | 0.30 | 60 | 65 | 3.38 | 3.26 | 1.66 |
+| TV | 0.70 | about 0.70 | 150 | about 162 | 9.46 | about 9.26 | about 1.69 |
+| Search | 0.10 | about 0.03 | 40 | about 19 | 6.76 | about 8.21 | about 4.41 |
+| Social | 0.30 | about 0.30 | 60 | about 65 | 3.38 | about 3.26 | about 1.66 |
 
-- Nonlinear least squares recovers TV and social well; the residual standard deviation is 40.0, equal to the noise.
+- Nonlinear least squares recovers TV and social well; the residual standard deviation is about 40.0, equal to the noise.
 - Search is weakly identified: its spend never varied enough to pin down saturation, so the fitted curve saturates too early and overstates average ROI by about 20 percent.
   That is the case for informative priors and experiment calibration.
-- A linear regression on raw spend reports TV at 1.69 per unit against a true 9.46: it sees only the same-week effect and misses the 3.3-fold carryover.
+- A linear regression on raw spend reports TV at about 1.69 per unit against a true 9.46: it sees only the same-week effect and misses the 3.3-fold carryover.
 
 Budget allocation keeps the weekly budget of 117.8 fixed and maximizes long-run media-driven sales under the fitted curves:
 
-- Current mix (TV, search, social): 40.0, 35.2, 42.7; optimal: 66.7, 32.4, 18.7.
-- The model predicts a 5.7 percent gain in media-driven sales; under the true curves the same reallocation gains 5.5 percent.
-- At the optimum the marginal return of every channel is 3.32 per extra unit: social was overfunded relative to its saturation, TV underfunded relative to its carryover.
+- Current mix (TV, search, social): 40.0, 35.2, 42.7; optimal: about 66.7, 32.4, 18.7.
+- The model predicts about a 5.7 percent gain in media-driven sales; under the true curves the same reallocation gains about 5.5 percent.
+- At the optimum the marginal return of every channel is about 3.32 per extra unit: social was overfunded relative to its saturation, TV underfunded relative to its carryover.
 
 ## Pitfalls
 

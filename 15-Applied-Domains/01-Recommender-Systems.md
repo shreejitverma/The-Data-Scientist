@@ -218,15 +218,15 @@ The noise floor for test RMSE is therefore about 0.5.
 | :--- | :--- | :--- |
 | Global mean | - | 0.998 |
 | Regularized user and item biases | - | 0.811 |
-| ALS rank 4, $\lambda = 5$ | 0.539 | **0.681** |
-| ALS rank 20, $\lambda = 5$ | 0.501 | 0.697 |
-| ALS rank 4, $\lambda = 50$ | 0.757 | 0.811 |
-| ALS rank 20, $\lambda = 0.1$ | 0.034 | 1.105 |
+| ALS rank 4, $\lambda = 5$ | about 0.539 | **about 0.681** |
+| ALS rank 20, $\lambda = 5$ | about 0.501 | about 0.697 |
+| ALS rank 4, $\lambda = 50$ | about 0.757 | about 0.811 |
+| ALS rank 20, $\lambda = 0.1$ | about 0.034 | about 1.105 |
 
 - Biases alone cut test RMSE by 19 percent; this is the baseline every factor model must beat.
-- The right rank and penalty cut test error another 16 percent.
-- Too much shrinkage zeroes the factors and collapses to the bias model (0.811 again).
-- Too little, with too many factors, memorizes the training ratings (0.034) and is worse on new ratings than predicting the global mean.
+- The right rank and penalty cut test error about another 16 percent.
+- Too much shrinkage zeroes the factors and collapses to the bias model (about 0.811 again).
+- Too little, with too many factors, memorizes the training ratings (about 0.034) and is worse on new ratings than predicting the global mean.
   With about 25 ratings per user, 20 free parameters per user are far too many without a penalty.
 
 ### Example 3: ranking metrics for one list

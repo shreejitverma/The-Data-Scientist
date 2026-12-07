@@ -30,6 +30,7 @@ SEED = 0
 OFFER_COST = 50.0  # dollars per contacted customer: a bill credit plus agent time
 SAVE_RATE = 0.30  # share of would-be churners who stay because of the offer
 HORIZON_MONTHS = 12  # revenue a saved customer brings, in months of their current bill
+SPLIT_SD = 0.016  # test-AUC SD across 30 splits, from end_to_end_project_checklist.py
 
 
 def load() -> pd.DataFrame:
@@ -67,6 +68,11 @@ def build_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, np.nda
     )
     y = df["Churn?"].eq("True.").astype(int).to_numpy()
     assert base.notna().all().all() and set(np.unique(y)) == {0, 1}
+    charges = ["Day Charge", "Eve Charge", "Night Charge", "Intl Charge"]
+    dropped = [*charges, "State", "Area Code"]
+    assert len(df.columns) == len(base.columns) + len(dropped) + 2  # plus Phone and the label
+    print(f"features kept={base.shape[1]} redundant or unreliable dropped={len(dropped)} of 21")
+    assert set(dropped) <= set(df.columns) and len(set(dropped)) == 6
     return base, engineered, y, monthly.to_numpy()
 
 
@@ -78,15 +84,21 @@ def step_1_audit(df: pd.DataFrame) -> None:
     assert df.isna().sum().sum() == 0 and df.duplicated().sum() == 0
     assert df["Phone"].is_unique, "Phone is a row identifier, never a feature"
 
+    medians = {}
     for period in ["Day", "Eve", "Night", "Intl"]:
         rate = df[f"{period} Charge"] / df[f"{period} Mins"].replace(0, np.nan)
         print(f"audit {period} charge per minute median={rate.median():.3f} sd={rate.std():.5f}")
         assert rate.std() < 1e-3, "charge is a fixed tariff times minutes: redundant column"
+        medians[period] = round(rate.median(), 3)
+        if period == "Day":
+            assert round(rate.std(), 5) == 0.00003
+    assert medians == {"Day": 0.17, "Eve": 0.085, "Night": 0.045, "Intl": 0.27}
 
     codes = df["Area Code"].value_counts()
     states_per_code = df.groupby("Area Code")["State"].nunique()
     print(f"audit area codes={codes.to_dict()} states per code={states_per_code.to_dict()}")
     assert len(codes) == 3 and (states_per_code >= 50).all(), "three California codes, all states"
+    assert df["State"].nunique() == 51 and (states_per_code == 51).all()
 
 
 def step_2_eda(df: pd.DataFrame) -> None:
@@ -107,6 +119,8 @@ def step_2_eda(df: pd.DataFrame) -> None:
     assert round(service[True], 3) == 0.517 and round(service[False], 3) == 0.113
     assert round(vmail["yes"], 3) == 0.087 and round(vmail["no"], 3) == 0.167
     assert round(top, 2) == 0.63 and rest < 0.12
+    assert (round(top, 3), round(rest, 3)) == (0.63, 0.091)
+    assert round(monthly[decile == 9].min(), 2) == 73.01
     assert round(monthly.mean(), 2) == 59.45
 
 
@@ -144,6 +158,7 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
 
     # Step 3: compare candidates on out-of-fold predictions inside the training set only.
     oof = {}
+    metrics = {}
     for name, (est, feats) in models().items():
         X = frames[feats].iloc[tr]
         p = cross_val_predict(est, X, y[tr], cv=cv, method="predict_proba")[:, 1]
@@ -154,12 +169,22 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
             brier_score_loss(y[tr], p),
         )
         print(f"cv {name:22s} roc_auc={auc:.3f} pr_auc={ap:.3f} brier={brier:.4f}")
+        metrics[name] = (auc, ap, brier)
     cv_auc = {k: roc_auc_score(y[tr], v) for k, v in oof.items()}
     cv_ap = {k: average_precision_score(y[tr], v) for k, v in oof.items()}
     assert round(cv_auc["dummy (prior)"], 2) == 0.50
     assert cv_ap["gradient boosting"] > cv_ap["logistic + 2 features"] > cv_ap["logistic"]
     assert cv_ap["gradient boosting"] > 1.8 * cv_ap["logistic"]
-    assert round(cv_ap["gradient boosting"], 3) == 0.845 and round(cv_ap["logistic"], 3) == 0.444
+    dummy = metrics.pop("dummy (prior)")
+    assert (round(dummy[0], 3), round(dummy[1], 3), round(dummy[2], 4)) == (0.498, 0.144, 0.1239)
+    expected = {
+        "logistic": (0.806, 0.444, 0.1010),
+        "logistic + 2 features": (0.845, 0.458, 0.0994),
+        "gradient boosting": (0.905, 0.845, 0.0435),
+    }
+    for name, (auc, ap, brier) in expected.items():
+        got = metrics[name]
+        assert np.allclose(got[:2], (auc, ap), rtol=0, atol=0.001) and abs(got[2] - brier) < 1e-4
 
     # Step 4: choose the decision rule on out-of-fold predictions, then read the test set once.
     p_oof = oof["gradient boosting"]
@@ -168,7 +193,7 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
     best_t = float(grid[int(np.argmax(oof_profit))])
     breakeven = OFFER_COST / (SAVE_RATE * HORIZON_MONTHS * monthly.mean())
     print(f"threshold best global on OOF={best_t:.2f} break-even at mean bill={breakeven:.3f}")
-    assert best_t == 0.14 and round(breakeven, 3) == 0.234
+    assert abs(best_t - 0.14) < 0.015 and round(breakeven, 3) == 0.234
 
     est = models()["gradient boosting"][0].fit(base.iloc[tr], y[tr])
     p_te = est.predict_proba(base.iloc[te])[:, 1]
@@ -187,10 +212,12 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
         "model, per-customer EV rule": ev_contact(p_te, mt, SAVE_RATE),
     }
     results = {}
+    counts = {}
     for name, contact in strategies.items():
         pr = profit(yt, contact, mt, SAVE_RATE)
         caught = int(((yt == 1) & contact).sum())
         results[name] = pr
+        counts[name] = (int(contact.sum()), caught)
         print(
             f"test {name:30s} contacted={contact.sum():4d} churners hit={caught:3d} "
             f"profit=${pr:,.0f}"
@@ -200,18 +227,41 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
     assert results["rule: intl plan or 4+ calls"] > 0
     assert best_model > 1.5 * results["rule: intl plan or 4+ calls"]
     assert results["model, per-customer EV rule"] > results["model, threshold 0.5"]
-    assert round(results["model, per-customer EV rule"]) == 19367
     assert round(results["rule: intl plan or 4+ calls"]) == 7004
-    assert round(auc_te, 3) == 0.956 and round(ap_te, 3) == 0.924
+    assert counts["rule: intl plan or 4+ calls"] == (146, 69)
+    assert round(results["contact everybody"]) == -13_235 and counts["contact everybody"] == (
+        834,
+        121,
+    )
+    model_rows = {
+        "model, threshold 0.5": (110, 102, 18_661),
+        f"model, OOF threshold {best_t:.2f}": (135, 109, 19_066),
+        "model, per-customer EV rule": (125, 108, 19_367),
+    }
+    for name, (n_contact, n_hit, pr) in model_rows.items():
+        assert abs(counts[name][0] - n_contact) <= 1 and abs(counts[name][1] - n_hit) <= 1
+        assert abs(results[name] - pr) < 100
+    assert abs(auc_te - 0.956) < 0.001 and abs(ap_te - 0.924) < 0.001
+    gap = auc_te - cv_auc["gradient boosting"]
+    print(f"test ROC AUC minus CV ROC AUC={gap:.3f}, {gap / SPLIT_SD:.1f} split-noise SDs")
+    assert abs(gap - 0.051) < 0.002 and 2.5 < gap / SPLIT_SD < 3.5
+    model_profits = [results[name] for name in model_rows]
+    print(
+        f"test best model / rule profit={best_model / results['rule: intl plan or 4+ calls']:.2f}, "
+        f"model rules max/min - 1={max(model_profits) / min(model_profits) - 1:.3f}"
+    )
+    assert 2.5 < best_model / results["rule: intl plan or 4+ calls"] < 3
+    assert max(model_profits) / min(model_profits) - 1 < 0.05
 
     # Step 5: sensitivity of the decision rule to the least certain assumption, the save rate.
-    for s in [0.15, 0.30, 0.50]:
+    for s, n_contact, pr in [(0.15, 116, 6_689), (0.30, 125, 19_367), (0.50, 135, 36_277)]:
         c = ev_contact(p_te, mt, s)
         print(
             f"sensitivity save_rate={s:.2f} contacted={c.sum():3d} "
             f"profit=${profit(yt, c, mt, s):,.0f}"
         )
         assert profit(yt, c, mt, s) > 0
+        assert abs(c.sum() - n_contact) <= 1 and abs(profit(yt, c, mt, s) - pr) < 100
 
     imp = permutation_importance(
         est, base.iloc[te], yt, scoring="average_precision", n_repeats=5, random_state=SEED
@@ -221,6 +271,10 @@ def step_3_to_5(base: pd.DataFrame, eng: pd.DataFrame, y: np.ndarray, monthly: n
     for i in order[:5]:
         print(f"importance {base.columns[i]:16s} drop in PR AUC={imp.importances_mean[i]:.3f}")
     assert set(top[:3]) <= {"day_mins", "custserv_calls", "intl_plan", "eve_mins", "intl_calls"}
+    top5 = [base.columns[i] for i in order[:5]]
+    assert top5 == ["day_mins", "intl_plan", "custserv_calls", "intl_calls", "vmail_plan"]
+    drops = imp.importances_mean[order[:5]]
+    assert np.allclose(drops, [0.457, 0.303, 0.267, 0.138, 0.135], rtol=0, atol=0.001)
 
 
 if __name__ == "__main__":

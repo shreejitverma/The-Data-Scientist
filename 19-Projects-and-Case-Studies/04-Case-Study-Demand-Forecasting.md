@@ -16,9 +16,9 @@ This case study forecasts 28 days of daily demand for ten simulated store items,
 ## TL;DR
 
 - Evaluate with rolling origins (here 6 origins of 28 days), never a single split, and always against naive and seasonal-naive baselines.
-- Exponential smoothing removes 15.5 percent of the seasonal-naive error (WAPE 0.318 against 0.376); it cannot see the promotion calendar.
-- A global LightGBM model with calendar, promotion and horizon-safe lag features removes 44.0 percent (WAPE 0.211, MASE 0.633).
-- Every lag feature must be at least as old as the forecast horizon; a rolling mean computed without a shift silently uses the target day and improves the backtest from 0.219 to 0.196 WAPE for a model that cannot run in production.
+- Exponential smoothing removes about 15.5 percent of the seasonal-naive error (WAPE about 0.318 against 0.376); it cannot see the promotion calendar.
+- A global LightGBM model with calendar, promotion and horizon-safe lag features removes about 44.0 percent (WAPE about 0.211, MASE about 0.633).
+- Every lag feature must be at least as old as the forecast horizon; a rolling mean computed without a shift silently uses the target day and improves the backtest from about 0.219 to about 0.196 WAPE for a model that cannot run in production.
 - MAPE is undefined whenever a slow-moving item has a zero-demand day; use WAPE and MASE.
 
 ## Problem
@@ -110,33 +110,33 @@ This mimics production, where the model is refit each cycle; see [Forecast Evalu
 | Naive (last day) | 0.420 | 20.03 | 1.155 | -0.077 |
 | Seasonal naive (last week) | 0.376 | 18.58 | 1.065 | +0.011 |
 | 28-day mean | 0.313 | 14.97 | 0.869 | +0.022 |
-| ETS (damped trend, weekly) | 0.318 | 15.42 | 0.875 | +0.013 |
-| LightGBM, global | **0.211** | **9.61** | **0.633** | -0.006 |
-| Average of ETS and LightGBM | 0.236 | 10.98 | 0.690 | +0.004 |
+| ETS (damped trend, weekly) | about 0.318 | about 15.42 | about 0.875 | about +0.013 |
+| LightGBM, global | about **0.211** | about **9.61** | about **0.633** | about -0.006 |
+| Average of ETS and LightGBM | about 0.236 | about 10.98 | about 0.690 | about +0.004 |
 
-- **Forecast value added** against the planners' seasonal naive: ETS removes 15.5 percent of the error, LightGBM 44.0 percent.
+- **Forecast value added** against the planners' seasonal naive: ETS removes about 15.5 percent of the error, LightGBM about 44.0 percent.
 - The flat 28-day mean already beats both naive rules: copying one noisy week copies its noise, while averaging four weeks cancels most of it.
 - ETS does no better than the 28-day mean, because the error it cannot remove comes from promotions it does not know about, and a promotion inside its training window distorts its level and seasonal estimates.
 - LightGBM wins because the promotion calendar is a known future input; pooling items into one global model also lets it learn the promotion effect from many more events than any single item has.
-- Averaging with ETS hurts here (0.236 against 0.211): combination helps when the members make different errors of similar size, not when one member is blind to the main driver.
-- All methods have bias within 8 percent; LightGBM's -0.6 percent is the smallest.
+- Averaging with ETS hurts here (about 0.236 against about 0.211): combination helps when the members make different errors of similar size, not when one member is blind to the main driver.
+- All methods have bias within 8 percent; LightGBM (about -0.6 percent) and its average with ETS (about +0.4 percent) are the closest to zero.
 
 ### The leakage trap, measured
 
-At the final origin, the honest LightGBM scores WAPE 0.219.
-Adding one feature, a 7-day rolling mean computed with `rolling(7).mean()` and no shift, lowers it to 0.196.
+At the final origin, the honest LightGBM scores WAPE about 0.219.
+Adding one feature, a 7-day rolling mean computed with `rolling(7).mean()` and no shift, lowers it to about 0.196.
 That feature includes the target day's own demand: the improvement is real in the backtest and impossible in production.
 A backtest that improves when you add "recent demand" features should be checked by recomputing every feature as of the forecast origin; see [Data Leakage](../08-Machine-Learning-Foundations/04-Data-Leakage.md).
 
 ### MAPE fails on slow movers
 
-The two slow movers have zero-demand days, so $|y_t - \hat y_t| / y_t$ is infinite for every method and MAPE is undefined.
+The two slow movers have zero-demand days, so $|y_t - \hat y_t| / y_t$ divides by zero on those days and MAPE is undefined for every method.
 Dropping the zero days instead makes MAPE ignore exactly the days where over-forecasting is most costly.
 WAPE and MASE stay defined and comparable across fast and slow items.
 
 ## Lessons
 
-- **Beat the baseline the business uses.** The win is measured as error removed against seasonal naive, here 44 percent, which planners can translate into safety stock.
+- **Beat the baseline the business uses.** The win is measured as error removed against seasonal naive, here about 44 percent, which planners can translate into safety stock.
 - **Use rolling origins.** One holdout window is one sample; six origins pool 1,680 item-days and cover different seasons.
 - **Known future inputs beat clever extrapolation.** A promotion calendar is worth more than any smoothing method that cannot see it.
 - **Every feature must exist at forecast time.** Build lags at least one horizon old, or forecast recursively and accept the compounding error.

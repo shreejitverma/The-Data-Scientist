@@ -171,7 +171,8 @@ Before writing a scraper, open the browser's network tab: many "HTML" sites load
 ### robots.txt, terms and the law
 
 `robots.txt` at the site root tells crawlers which paths they may fetch (RFC 9309, 2022).
-Rules are grouped by `User-agent`; the most specific (longest) matching path rule wins; `Crawl-delay` is a widely used but non-standard extension.
+Rules are grouped by `User-agent`; under RFC 9309 the most specific (longest) matching path rule wins; `Crawl-delay` is a widely used but non-standard extension.
+Older parsers, including `urllib.robotparser` in Python 3.12 and early 3.13 releases, apply the first matching rule instead, so put a narrow `Allow` before the broad `Disallow` it carves out of.
 It is a request, not access control, and honoring it is the minimum of good conduct, not the maximum.
 
 Legality depends on jurisdiction, the site's terms, whether you log in, and what the data contains.
@@ -238,7 +239,7 @@ A naive `drop_duplicates` would hide the duplicate but not the miss.
 
 ### Example 4: reading robots.txt
 
-The file disallows `/private/` and `/search` for every agent, allows `/search/about`, sets `Crawl-delay: 5`, and blocks `BadBot` entirely.
+The file allows `/search/about` and then disallows `/private/` and `/search` for every agent, sets `Crawl-delay: 5`, and blocks `BadBot` entirely.
 Python's `urllib.robotparser` answers:
 
 | Agent and path | Allowed? |
@@ -246,7 +247,7 @@ Python's `urllib.robotparser` answers:
 | research-bot `/products/42` | yes |
 | research-bot `/private/report` | no |
 | research-bot `/search?q=tv` | no |
-| research-bot `/search/about` | yes: the longer `Allow` rule beats the shorter `Disallow` |
+| research-bot `/search/about` | yes: the `Allow` is both longer and listed first, so longest-match and first-match parsers agree |
 | BadBot `/products/42` | no |
 
 and `crawl_delay("research-bot")` returns 5.

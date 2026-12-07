@@ -155,9 +155,9 @@ def example_3_offset_drift() -> None:
 
 ROBOTS = """
 User-agent: *
+Allow: /search/about
 Disallow: /private/
 Disallow: /search
-Allow: /search/about
 Crawl-delay: 5
 
 User-agent: BadBot
@@ -182,8 +182,9 @@ def example_4_robots() -> None:
         "BadBot /products/42": False,
     }
     assert rp.crawl_delay("research-bot") == 5
-    # The most specific (longest) matching rule wins, as RFC 9309 specifies, so the narrower
-    # Allow beats the broader Disallow even though it comes later in the file.
+    # RFC 9309 says the longest matching rule wins; Python 3.12 and early 3.13 releases apply
+    # the first matching rule instead. Listing the narrow Allow first gives the same answer
+    # under both readings, which is why real robots.txt files put exceptions first.
     assert rp.can_fetch("research-bot", "https://shop.test/search/about") is True
 
 

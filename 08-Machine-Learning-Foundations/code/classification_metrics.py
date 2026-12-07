@@ -38,6 +38,9 @@ def example_1_confusion_matrix() -> None:
     assert round(precision, 2) == 0.30 and recall == 0.75
     assert round(f1, 3) == 0.429
     assert accuracy == 0.96 and always_negative_accuracy == 0.98
+    false_alarms = 0.01 * 999
+    print(f"ex1 1 positive in 1,000 at FPR 1%: {false_alarms:.2f} false alarms per true catch")
+    assert round(false_alarms) == 10
 
     y_true = np.r_[np.ones(20), np.zeros(980)]
     y_pred = np.r_[np.ones(15), np.zeros(5), np.ones(35), np.zeros(945)]
@@ -61,55 +64,83 @@ def example_2_auc_by_hand() -> None:
 
 
 def logistic_data(n: int = 40_000, seed: int = 0):
-    """Labels drawn from a true logistic model, so a fitted logistic regression is calibrated."""
+    """Labels drawn from a true logistic model, so a fitted logistic regression is calibrated.
+
+    Returns a 50/25/25 train/validation/test split, stratified on the label.
+    """
     rng = np.random.default_rng(seed)
     X = rng.normal(size=(n, 5))
     logits = X @ np.array([1.2, -0.8, 0.6, 0.0, 0.0]) - 3.8
-    y = rng.random(n) < 1 / (1 + np.exp(-logits))
-    return train_test_split(X, y.astype(int), test_size=0.5, stratify=y, random_state=seed)
+    y = (rng.random(n) < 1 / (1 + np.exp(-logits))).astype(int)
+    X_tr, X_rest, y_tr, y_rest = train_test_split(
+        X, y, test_size=0.5, stratify=y, random_state=seed
+    )
+    X_va, X_te, y_va, y_te = train_test_split(
+        X_rest, y_rest, test_size=0.5, stratify=y_rest, random_state=seed
+    )
+    return X_tr, y_tr, X_va, y_va, X_te, y_te
+
+
+def expected_cost(y: np.ndarray, p: np.ndarray, t: float, cost_fp: float, cost_fn: float):
+    pred = p >= t
+    fp = np.sum(pred & (y == 0))
+    fn = np.sum(~pred & (y == 1))
+    return float(cost_fp * fp + cost_fn * fn)
 
 
 def example_3_threshold_choice() -> None:
-    """Pick the threshold that minimizes expected cost when a miss costs 10x a false alarm."""
-    X_tr, X_te, y_tr, y_te = logistic_data()
-    p = LogisticRegression(max_iter=1000).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+    """Pick the threshold that minimizes expected cost when a miss costs 10x a false alarm.
+
+    The threshold is tuned on the validation split and scored once on the test split.
+    """
+    X_tr, y_tr, X_va, y_va, X_te, y_te = logistic_data()
+    model = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)
+    p_va, p_te = model.predict_proba(X_va)[:, 1], model.predict_proba(X_te)[:, 1]
 
     cost_fp, cost_fn = 1.0, 10.0
-    thresholds = np.linspace(0.01, 0.99, 99)
-    costs = []
-    for t in thresholds:
-        pred = p >= t
-        fp = np.sum(pred & (y_te == 0))
-        fn = np.sum(~pred & (y_te == 1))
-        costs.append(cost_fp * fp + cost_fn * fn)
-    best = thresholds[int(np.argmin(costs))]
-    cost_at_half = costs[int(np.argmin(np.abs(thresholds - 0.5)))]
+    thresholds = np.round(np.linspace(0.01, 0.99, 99), 2)
+    val_costs = [expected_cost(y_va, p_va, t, cost_fp, cost_fn) for t in thresholds]
+    best = float(thresholds[int(np.argmin(val_costs))])
     theory = cost_fp / (cost_fp + cost_fn)
-    cost_at_theory = costs[int(np.argmin(np.abs(thresholds - theory)))]
-    print(f"ex3 positive rate={y_te.mean():.3f} roc_auc={roc_auc_score(y_te, p):.3f}")
-    print(f"ex3 pr_auc={average_precision_score(y_te, p):.3f} log_loss={log_loss(y_te, p):.3f}")
-    print(f"ex3 best threshold={best:.2f} theory={theory:.3f}")
-    print(f"ex3 cost at 0.5={cost_at_half:.0f} cost at 0.09={cost_at_theory:.0f}")
-    print(f"ex3 cost at best={min(costs):.0f} saving vs 0.5={1 - min(costs) / cost_at_half:.0%}")
+    rounded_theory = round(theory, 2)
+    test_at_half = expected_cost(y_te, p_te, 0.5, cost_fp, cost_fn)
+    test_at_theory = expected_cost(y_te, p_te, rounded_theory, cost_fp, cost_fn)
+    test_at_best = expected_cost(y_te, p_te, best, cost_fp, cost_fn)
+    test_oracle = min(expected_cost(y_te, p_te, t, cost_fp, cost_fn) for t in thresholds)
+    saving = 1 - test_at_best / test_at_half
+    sizes = (len(y_tr), len(y_va), len(y_te))
+    roc, pr = roc_auc_score(y_te, p_te), average_precision_score(y_te, p_te)
+    ll = log_loss(y_te, p_te)
+    print(f"ex3 rows: train={sizes[0]} validation={sizes[1]} test={sizes[2]}")
+    print(f"ex3 test positive rate={y_te.mean():.3f} roc_auc={roc:.3f}")
+    print(f"ex3 test pr_auc={pr:.3f} ({pr / y_te.mean():.1f}x the positive rate) log_loss={ll:.3f}")
+    print(f"ex3 best threshold on validation={best:.2f} theory={theory:.3f}")
+    print(
+        f"ex3 test cost at 0.5={test_at_half:.0f} at {rounded_theory}={test_at_theory:.0f} "
+        f"at validation-tuned {best:.2f}={test_at_best:.0f}"
+    )
+    print(f"ex3 test cost at the best threshold chosen on test itself={test_oracle:.0f}")
+    print(f"ex3 saving vs 0.5 on test={saving:.0%}")
+    assert sizes == (20_000, 10_000, 10_000)
     assert 0.04 < y_te.mean() < 0.07
-    assert round(roc_auc_score(y_te, p), 2) == 0.85
-    assert round(average_precision_score(y_te, p), 2) == 0.32
-    assert round(1 - min(costs) / cost_at_half, 2) == 0.36
-    assert round(log_loss(y_te, p), 3) == 0.162
-    assert round(best, 2) == 0.10
-    assert round(cost_at_half) == 9899
-    assert round(cost_at_theory) == 6518
-    assert round(min(costs)) == 6371
+    assert abs(roc - 0.84) < 0.01
+    assert abs(pr - 0.31) < 0.01 and round(pr / y_te.mean()) == 6
+    assert abs(ll - 0.16) < 0.005
+    assert round(theory, 3) == 0.091 and rounded_theory == 0.09
+    assert best == 0.10
+    assert np.allclose(
+        [test_at_half, test_at_theory, test_at_best], [5_000, 3_300, 3_200], rtol=0.01
+    )
+    assert abs(saving - 0.36) < 0.02
     assert abs(best - theory) <= 0.03, "calibrated model: optimal cutoff near c_fp/(c_fp+c_fn)"
-    assert cost_at_theory <= 1.03 * min(costs)
-    assert min(costs) < 0.8 * cost_at_half
+    assert test_at_best <= 1.03 * test_oracle
 
 
 def figure(out: Path) -> None:
     import matplotlib.pyplot as plt
     from sklearn.metrics import precision_recall_curve, roc_curve
 
-    X_tr, X_te, y_tr, y_te = logistic_data()
+    X_tr, y_tr, _, _, X_te, y_te = logistic_data()
     p = LogisticRegression(max_iter=1000).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
     fpr, tpr, _ = roc_curve(y_te, p)
     prec, rec, _ = precision_recall_curve(y_te, p)

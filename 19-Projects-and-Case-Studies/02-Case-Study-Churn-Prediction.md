@@ -17,8 +17,8 @@ This case study takes the archive telecom churn table from raw CSV to a costed c
 
 - The deliverable is a decision rule ("who gets a retention offer"), so the model is judged by campaign profit, not by AUC alone.
 - The audit finds three problems before any modeling: an identifier column, four charge columns that are exact multiples of minutes, and area codes that contradict the states.
-- Gradient boosting reaches a cross-validated PR AUC of 0.845 against 0.444 for logistic regression, because churn here is driven by thresholds and interactions (heavy daytime use, four or more service calls).
-- Contacting customers whose expected saved revenue exceeds the $50 offer cost earns $19,367 on the 834-customer test set, versus $7,004 for a hand-written rule and a $13,235 loss for contacting everyone.
+- Gradient boosting reaches a cross-validated PR AUC of about 0.845 against about 0.444 for logistic regression, because churn here is driven by thresholds and interactions (heavy daytime use, four or more service calls).
+- Contacting customers whose expected saved revenue exceeds the $50 offer cost earns about $19,400 on the 834-customer test set, versus $7,004 for a hand-written rule and a $13,235 loss for contacting everyone.
 - The threshold is chosen on out-of-fold training predictions and the test set is read once.
 
 ## Problem
@@ -119,9 +119,9 @@ flowchart LR
 | Model | ROC AUC | PR AUC | Brier |
 | :--- | :--- | :--- | :--- |
 | Dummy (prior) | 0.498 | 0.144 | 0.1239 |
-| Logistic regression | 0.806 | 0.444 | 0.1010 |
-| Logistic regression + 2 engineered features | 0.845 | 0.458 | 0.0994 |
-| Gradient boosting | 0.905 | 0.845 | 0.0435 |
+| Logistic regression | about 0.806 | about 0.444 | about 0.1010 |
+| Logistic regression + 2 engineered features | about 0.845 | about 0.458 | about 0.0994 |
+| Gradient boosting | about 0.905 | about 0.845 | about 0.0435 |
 
 The engineered features help the linear model only a little, because one threshold flag per variable cannot express interactions such as "heavy day use without an international plan".
 Gradient boosting nearly doubles PR AUC and cuts the Brier score by more than half: it ranks better and its probabilities are better.
@@ -129,36 +129,38 @@ PR AUC is the headline ranking metric here because positives are 14.5 percent of
 
 ### The decision rule
 
-On out-of-fold training predictions, the single global threshold that maximizes profit is 0.14, well below the 0.234 break-even at the average bill.
+On out-of-fold training predictions, the single global threshold that maximizes profit is about 0.14, well below the 0.234 break-even at the average bill.
 The reason is visible in the EDA: churners skew toward the highest bills, so a save is worth more than the average customer suggests.
 The per-customer rule $p_i \cdot s \cdot 12\, m_i > c$ captures this directly and needs no tuning at all.
 
 ### Test set, read once
 
-The refit model scores ROC AUC 0.956 and PR AUC 0.924 on the 834 held-out customers, somewhat above the CV estimates; with 121 test churners that gap is within the split-to-split noise shown in [the project checklist](01-End-to-End-Project-Checklist.md).
+The refit model scores ROC AUC about 0.956 and PR AUC about 0.924 on the 834 held-out customers, above the CV estimates.
+The ROC AUC gap of about 0.051 is about 3 times the 0.016 split-to-split standard deviation measured for the logistic model in [the project checklist](01-End-to-End-Project-Checklist.md), so this test split is probably a favorable draw.
+Plan with the CV numbers, and read the test-set profits below as somewhat optimistic.
 
 | Strategy | Contacted | Churners reached | Campaign profit |
 | :--- | :--- | :--- | :--- |
 | Contact nobody | 0 | 0 | $0 |
 | Contact everybody | 834 | 121 | -$13,235 |
 | Rule: international plan or 4+ service calls | 146 | 69 | $7,004 |
-| Model, threshold 0.5 | 110 | 102 | $18,661 |
-| Model, OOF-tuned threshold 0.14 | 135 | 109 | $19,066 |
-| Model, per-customer expected-value rule | 125 | 108 | $19,367 |
+| Model, threshold 0.5 | about 110 | about 102 | about $18,700 |
+| Model, OOF-tuned threshold (about 0.14) | about 135 | about 109 | about $19,100 |
+| Model, per-customer expected-value rule | about 125 | about 108 | about $19,400 |
 
 - A blanket offer loses money: 713 of the 834 offers go to customers who were staying anyway.
 - The hand-written rule is profitable, but it misses 52 of the 121 churners and spends 77 of its 146 offers on non-churners.
 - The model nearly triples the rule's profit.
-- The three model-based rules differ by about 4 percent, because this model is sharp: most customers sit near 0 or near 1, so few fall in the band where the threshold matters.
+- The three model-based rules differ by less than 5 percent, because this model is sharp: most customers sit near 0 or near 1, so few fall in the band where the threshold matters.
   With a weaker model the threshold choice moves profit far more.
 
 ### Sensitivity to the save rate
 
 | Save rate | Contacted | Profit |
 | :--- | :--- | :--- |
-| 0.15 | 116 | $6,689 |
-| 0.30 | 125 | $19,367 |
-| 0.50 | 135 | $36,277 |
+| 0.15 | about 116 | about $6,700 |
+| 0.30 | about 125 | about $19,400 |
+| 0.50 | about 135 | about $36,300 |
 
 The recommendation (run the campaign with the model) holds across the plausible range, and the contact list barely changes.
 What changes is the business case, which is why the save rate should be measured with a holdout group in the first campaign: randomly withhold the offer from some flagged customers and compare their churn with the contacted group.
@@ -170,11 +172,11 @@ Permutation importance on the test set, measured as the drop in PR AUC when a fe
 
 | Feature | Drop in PR AUC |
 | :--- | :--- |
-| Day minutes | 0.457 |
-| International plan | 0.303 |
-| Customer-service calls | 0.267 |
-| International calls | 0.138 |
-| Voicemail plan | 0.135 |
+| Day minutes | about 0.457 |
+| International plan | about 0.303 |
+| Customer-service calls | about 0.267 |
+| International calls | about 0.138 |
+| Voicemail plan | about 0.135 |
 
 These match the EDA and suggest actions beyond the offer: heavy day users may be on the wrong price plan, and four or more service calls signal an unresolved problem that support could escalate.
 Importance is not causation; see [Model Interpretability](../08-Machine-Learning-Foundations/13-Model-Interpretability-and-Explainability.md) for why correlated features share credit unpredictably.
@@ -182,7 +184,7 @@ Importance is not causation; see [Model Interpretability](../08-Machine-Learning
 ## Lessons
 
 - **Start from the decision and its economics.** The cost model turned a vague "predict churn" into a ranking problem with a profit metric and a threshold rule.
-- **Audit before modeling.** Three of 21 columns were redundant or unreliable, and one was an identifier; each would have produced a misleading model or a misleading importance plot.
+- **Audit before modeling.** Six of 21 columns were redundant or unreliable (four charge columns, `State` and `Area Code`), and one was an identifier; each would have produced a misleading model or a misleading importance plot.
 - **Let the EDA shape suggest the model family.** Step-shaped churn rates said "trees" before any fitting.
 - **Tune the decision rule on out-of-fold predictions.** The test set stays a one-time read, so the reported profit is honest.
 - **Report the business result next to the uncertainty that drives it.** The save rate is a guess until a holdout measures it; the sensitivity table makes that visible.
@@ -213,7 +215,7 @@ Why did gradient boosting nearly double the PR AUC of logistic regression on thi
 ?
 Churn depends on thresholds and interactions (top-decile bills, four or more service calls, international plan), which trees capture and a linear model on raw features cannot.
 
-Why is the profit-optimal global threshold (0.14) below the break-even probability at the average bill (0.234)?
+Why is the profit-optimal global threshold (about 0.14) below the break-even probability at the average bill (0.234)?
 ?
 Churners skew toward high bills, so the value of a save among likely churners is above average and a lower probability already pays for the offer.
 
